@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets: never commit keys
+.env
+
+# Big files: datasets, trained models, local database
+data/
+models/
+*.npz
+*.pt
+*.joblib
+db.sqlite3
+
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
