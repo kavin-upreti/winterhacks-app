@@ -1,0 +1,12 @@
+{% extends "triage/base.html" %}
+{% block content %}
+{% if found.urgency == "hospital_now" %}<h1>Go to a hospital now</h1><p><a href="tel:112">Call 112</a> · <a href="tel:108">Call 108 (ambulance)</a></p>
+{% elif found.urgency == "doctor_today" %}<h1>See a doctor today</h1>
+{% else %}<h1>You can care for this at home</h1>{% endif %}
+{% if stopped_early %}<p>We stopped early, so we're being extra careful. <a href="{% url 'triage:question' %}">Answer a few more questions</a> for a more exact answer.</p>{% endif %}
+{% if not found.matched %}<p><strong>Your answers don't match the injuries we know well. Please see a doctor.</strong></p>{% endif %}
+<h2>Most likely: <a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a></h2>
+<p>[PLACEHOLDER: steps for {{ found.best.advice_group }}, one at a time]</p>
+{% if found.also %}<p>Could also be: {% for injury in found.also %}<a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if warning_signs %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.text }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

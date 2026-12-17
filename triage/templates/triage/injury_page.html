@@ -1,0 +1,7 @@
+{% extends "triage/base.html" %}
+{% block title %}{{ injury.name }}{% endblock %}
+{% block content %}
+<h1>{{ injury.name }}</h1>
+<p>[PLACEHOLDER: full page for {{ injury.id }}: what it is, steps, what not to do, sources]</p>
+{% if warning_signs %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.text }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

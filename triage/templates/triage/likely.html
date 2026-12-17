@@ -1,0 +1,6 @@
+{% extends "triage/base.html" %}
+{% block content %}
+<h1>What it could be, so far</h1>
+<ul>{% for injury, percent in options %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a> ({{ percent }}%)</li>{% endfor %}</ul>
+<p><a href="{% url 'triage:question' %}">Keep answering for a clearer answer</a> · <a href="{% url 'triage:result' %}">Get the advice now</a></p>
+{% endblock %}

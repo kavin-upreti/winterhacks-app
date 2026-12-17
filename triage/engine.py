@@ -74,7 +74,8 @@ class Check:
 
     child: bool
     scores: dict[str, float]
-    answers: dict[str, str] = field(default_factory=dict)
+    answers: dict[str, str] = field(default_factory=dict)  # in the order they were given
+    start_with: dict = field(default_factory=dict)  # start()'s arguments, so undo can replay everything
     points: int = 0  # seriousness points so far
     questions_asked: int = 0  # only the ones asked to tell injuries apart
 
@@ -221,7 +222,7 @@ def start(
         if known_injury not in injuries:
             raise ValueError(f"unknown injury {known_injury!r}")
         scores = {i: 1.0 if i == known_injury else KNOWN_OTHERS for i in injuries}
-        return Check(child=child, scores=scores)
+        return Check(child=child, scores=scores, start_with={"child": child, "known_injury": known_injury})
 
     scores = {}
     for injury in injuries.values():
@@ -232,7 +233,8 @@ def start(
             photo_score = min(max(photo_scores.get(injury.photo_family, 0.0), 0.0), 1.0)  # keep it within 0..1
             score *= 1 + photo_score * PHOTO_STRENGTH[photo_sure]
         scores[injury.id] = score
-    return Check(child=child, scores=rescaled(scores))
+    start_with = {"category": category, "child": child, "photo_scores": photo_scores, "photo_sure": photo_sure}
+    return Check(child=child, scores=rescaled(scores), start_with=start_with)
 
 
 def next_question(check: Check) -> Question | None:
@@ -307,6 +309,28 @@ def result(check: Check) -> Result:
     if not matched:
         urgency = higher(urgency, "doctor_today")
     return Result(best=injuries[best], also=also, urgency=urgency, matched=matched)
+
+
+def undo(check: Check) -> Check:
+    """Take back the last answer: start again with the same information and replay all but the last."""
+    replayed = start(**check.start_with)
+    for question_id, reply in list(check.answers.items())[:-1]:
+        answer(replayed, question_id, reply)
+    return replayed
+
+
+def most_likely(check: Check, limit: int = 5) -> list[tuple[Injury, float]]:
+    """The likeliest injuries right now with their chance, for "show me what it could be"."""
+    injuries = load_content().injuries
+    share = shares(check)
+    ranked = sorted(share, key=share.get, reverse=True)[:limit]
+    return [(injuries[i], share[i]) for i in ranked if share[i] >= PLAUSIBLE_SHARE / 2]
+
+
+def progress(check: Check) -> str:
+    """A rough feeling of how far along we are: "nearly_done" or "a_few_more" (no exact numbers)."""
+    clear_enough = max(group_shares(check.scores).values()) >= (STOP_SHARE + 0.5) / 2
+    return "nearly_done" if clear_enough or check.questions_asked >= MAX_QUESTIONS - 2 else "a_few_more"
 
 
 def contradictions(check: Check, injury_id: str) -> int:

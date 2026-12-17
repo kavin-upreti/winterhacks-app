@@ -1,0 +1,13 @@
+{% extends "triage/base.html" %}
+{% block content %}
+<p>{% if progress == "nearly_done" %}Nearly done{% else %}Just a few more questions{% endif %}</p>
+<h1>{{ question.text }}</h1>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="question" value="{{ question.id }}">
+<p><button name="reply" value="yes">Yes</button>
+<button name="reply" value="no">No</button>
+<button name="reply" value="not_sure">Not sure</button></p>
+</form>
+{% if can_undo %}<form method="post" action="{% url 'triage:undo' %}">{% csrf_token %}<button>Undo last answer</button></form>{% endif %}
+<p><a href="{% url 'triage:likely' %}">Show what it could be</a> · <a href="{% url 'triage:result' %}">Skip to the advice</a></p>
+{% endblock %}

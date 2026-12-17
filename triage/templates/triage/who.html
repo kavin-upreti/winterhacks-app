@@ -1,0 +1,9 @@
+{% extends "triage/base.html" %}
+{% block content %}
+<h1>Who is hurt?</h1>
+<form method="post">{% csrf_token %}
+<p><button name="who" value="me">Me</button></p>
+<p><button name="who" value="child">My child</button></p>
+<p><button name="who" value="someone">Someone else</button></p>
+</form>
+{% endblock %}

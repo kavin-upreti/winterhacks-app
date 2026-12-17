@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Injury check{% endblock %}</title>
+</head>
+<body>
+<!-- No design yet on purpose: plain pages until the flow works. All wording is a draft. -->
+{% block content %}{% endblock %}
+<hr>
+<p><a href="{% url 'triage:home' %}">Start over</a> · <a href="{% url 'triage:injury_list' %}">All injuries</a></p>
+<p><small>This is first-aid help, not a diagnosis. In an emergency call 112.</small></p>
+</body>
+</html>

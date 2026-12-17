@@ -120,3 +120,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# why: keep uploaded photos in memory only (never written to a temp file on disk); 20 MB is above any phone photo
+FILE_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
+# why: progress is kept in a signed cookie in the visitor's own browser, so the server stores nothing about anyone
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"

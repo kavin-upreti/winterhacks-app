@@ -1,0 +1,16 @@
+{% extends "triage/base.html" %}
+{% block content %}
+<h1>Add a photo (optional)</h1>
+{% if message == "too_dark" %}<p><strong>The photo is too dark. Try again in better light.</strong></p>
+{% elif message == "too_blurry" %}<p><strong>The photo is blurry. Hold still and try again.</strong></p>
+{% elif message == "unreadable" %}<p><strong>We couldn't open that photo. Try another one.</strong></p>
+{% elif message == "not_recognised" %}<p><strong>This doesn't look like an injury photo. We'll carry on without it.</strong></p>
+{% endif %}
+<p>Your photo is checked and then thrown away. We never save it.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if not can_continue %}<p><input type="file" name="photo" accept="image/*"></p>
+<p><button>Check photo</button></p>{% endif %}
+<p><button name="skip" value="1">{% if can_continue %}Continue{% else %}Skip the photo{% endif %}</button></p>
+</form>
+<!-- TODO: crop box so the user can drag around the injury -->
+{% endblock %}

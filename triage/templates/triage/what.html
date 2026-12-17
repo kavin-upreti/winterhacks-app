@@ -1,0 +1,7 @@
+{% extends "triage/base.html" %}
+{% block content %}
+<h1>What happened?</h1>
+<form method="post">{% csrf_token %}
+{% for category in categories %}<p><button name="category" value="{{ category.id }}">{{ category.label }}</button></p>{% endfor %}
+</form>
+{% endblock %}

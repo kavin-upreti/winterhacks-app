@@ -1,0 +1,6 @@
+{% extends "triage/base.html" %}
+{% block content %}
+<h1>[APP NAME]</h1>
+<p><a href="{% url 'triage:who' %}">Check an injury</a></p>
+<p><a href="{% url 'triage:injury_list' %}">All injuries</a></p>
+{% endblock %}

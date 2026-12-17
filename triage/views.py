@@ -1,2 +1,216 @@
+"""The screens of the injury check, in the order people see them.
 
-# Create your views here.
+Progress lives in the visitor's session (a temporary per-browser memory): no accounts, nothing saved.
+  session["flow"]  = what they told us before the questions (child, category, photo result, ...)
+  session["check"] = the akinator's state (engine.Check as a plain dict)
+"""
+
+from dataclasses import asdict
+
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
+
+from triage import content, engine, photo
+
+BITE_CATEGORY = "bitten"
+REPLIES = (engine.YES, engine.NO, engine.NOT_SURE)
+
+
+# ---------- session helpers ----------
+
+
+def get_flow(request) -> dict:
+    return request.session.get("flow", {})
+
+
+def save_flow(request, **values) -> None:
+    request.session["flow"] = {**get_flow(request), **values}
+
+
+def get_check(request) -> engine.Check | None:
+    saved = request.session.get("check")
+    return engine.Check(**saved) if saved else None
+
+
+def save_check(request, check: engine.Check) -> None:
+    request.session["check"] = asdict(check)
+
+
+def begin_questions(request, known_injury: str | None = None):
+    """Start the akinator with everything we know so far, then go to the first question."""
+    flow = get_flow(request)
+    if known_injury:
+        check = engine.start(child=flow.get("child", False), known_injury=known_injury)
+    else:
+        check = engine.start(
+            category=flow.get("category"),
+            child=flow.get("child", False),
+            photo_scores=flow.get("photo_scores"),
+            photo_sure=flow.get("photo_sure", False),
+        )
+    save_check(request, check)
+    return redirect("triage:question")
+
+
+# ---------- screens ----------
+
+
+def home(request):
+    return render(request, "triage/home.html")
+
+
+def who(request):
+    """Step 1: who's hurt. A new check always starts here, so old progress is cleared."""
+    if request.method == "POST":
+        who_is_hurt = request.POST.get("who")
+        if who_is_hurt in ("me", "child", "someone"):
+            request.session.flush()
+            save_flow(request, child=who_is_hurt == "child")
+            return redirect("triage:what")
+    return render(request, "triage/who.html")
+
+
+def what(request):
+    """Step 2: what happened."""
+    if "child" not in get_flow(request):
+        return redirect("triage:who")
+    if request.method == "POST":
+        category = request.POST.get("category")
+        if category in content.categories():
+            save_flow(request, category=category)
+            return redirect("triage:danger")
+    return render(request, "triage/what.html", {"categories": content.categories().values()})
+
+
+def danger(request):
+    """Step 3: danger check. Any yes or not sure goes straight to the emergency page."""
+    category = get_flow(request).get("category")
+    if category not in content.categories():
+        return redirect("triage:what")
+    checks = content.danger_checks_for(category)
+    error = ""
+    if request.method == "POST":
+        replies = [request.POST.get(check.id) for check in checks]
+        if all(reply in REPLIES for reply in replies):
+            if any(reply in (engine.YES, engine.NOT_SURE) for reply in replies):
+                return redirect("triage:emergency")
+            if category == BITE_CATEGORY:
+                return redirect("triage:which_bite")
+            if content.categories()[category].photo_helps:
+                return redirect("triage:photo")
+            return begin_questions(request)
+        error = "Please answer every question."
+    return render(
+        request,
+        "triage/danger.html",
+        {"category": content.categories()[category], "checks": checks, "error": error},
+    )
+
+
+def which_bite(request):
+    """Bites: people usually know what bit them, so we ask instead of guessing."""
+    bites = [i for i in engine.load_content().injuries.values() if BITE_CATEGORY in i.categories]
+    if request.method == "POST":
+        picked = request.POST.get("injury")
+        if picked in {bite.id for bite in bites}:
+            return begin_questions(request, known_injury=picked)
+        if picked == "unknown":
+            return redirect("triage:photo")
+    return render(request, "triage/which_bite.html", {"bites": bites})
+
+
+def photo_step(request):
+    """Step 4 (optional): a photo. Too dark/blurry -> try again; not recognised -> carry on without it."""
+    if "category" not in get_flow(request):
+        return redirect("triage:what")
+    message = ""
+    if request.method == "POST":
+        if "skip" in request.POST:
+            return begin_questions(request)
+        upload = request.FILES.get("photo")
+        result = photo.check_upload(upload) if upload else None
+        if result is None:
+            message = "unreadable"
+        elif result.status in ("too_dark", "too_blurry"):
+            message = result.status
+        elif result.status == "not_recognised":
+            return render(request, "triage/photo.html", {"message": "not_recognised", "can_continue": True})
+        else:
+            save_flow(request, photo_scores=result.scores, photo_sure=result.status == "sure")
+            return begin_questions(request)
+    return render(request, "triage/photo.html", {"message": message})
+
+
+def question(request):
+    """Step 5: the akinator, one question at a time."""
+    check = get_check(request)
+    if check is None:
+        return redirect("triage:who")
+    if request.method == "POST":
+        question_id, reply = request.POST.get("question"), request.POST.get("reply")
+        if question_id in engine.load_content().questions and reply in REPLIES:
+            engine.answer(check, question_id, reply)
+            save_check(request, check)
+        return redirect("triage:question")
+
+    next_up = engine.next_question(check)
+    if next_up is None:
+        return redirect("triage:result")
+    return render(
+        request,
+        "triage/question.html",
+        {"question": next_up, "progress": engine.progress(check), "can_undo": bool(check.answers)},
+    )
+
+
+@require_POST
+def undo(request):
+    check = get_check(request)
+    if check and check.answers:
+        save_check(request, engine.undo(check))
+    return redirect("triage:question")
+
+
+def likely(request):
+    """'Show me what it could be' at any point."""
+    check = get_check(request)
+    if check is None:
+        return redirect("triage:who")
+    options = [(injury, round(share * 100)) for injury, share in engine.most_likely(check)]
+    return render(request, "triage/likely.html", {"options": options})
+
+
+def result(request):
+    """Step 6: the advice. If they skipped early, say so and offer to answer a few more."""
+    check = get_check(request)
+    if check is None:
+        return redirect("triage:who")
+    found = engine.result(check)
+    stopped_early = engine.next_question(check) is not None
+    return render(
+        request,
+        "triage/result.html",
+        {"found": found, "warning_signs": warning_signs(found.best), "stopped_early": stopped_early},
+    )
+
+
+def warning_signs(injury: engine.Injury) -> list[engine.Question]:
+    """The warning-sign questions that apply to this injury: the 'see a doctor if...' list."""
+    data = engine.load_content()
+    return [q for q in data.questions.values() if q.seriousness and data.cells.get((injury.id, q.id))]
+
+
+def emergency(request):
+    return render(request, "triage/emergency.html")
+
+
+def injury_list(request):
+    return render(request, "triage/injury_list.html", {"injuries": engine.load_content().injuries.values()})
+
+
+def injury_page(request, injury_id: str):
+    injury = engine.load_content().injuries.get(injury_id)
+    if injury is None:
+        raise Http404("No such injury")
+    return render(request, "triage/injury_page.html", {"injury": injury, "warning_signs": warning_signs(injury)})
