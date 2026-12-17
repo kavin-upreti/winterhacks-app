@@ -305,10 +305,20 @@ def result(check: Check) -> Result:
     for injury in plausible:
         urgency = higher(urgency, injuries[injury].child_urgency if check.child else injuries[injury].urgency)
 
+    # why: if they skipped before we asked about warning signs, we can't say "home care" safely
+    if warning_signs_left(check):
+        urgency = higher(urgency, "doctor_today")
+
     matched = contradictions(check, best) < NO_MATCH_AFTER
     if not matched:
         urgency = higher(urgency, "doctor_today")
     return Result(best=injuries[best], also=also, urgency=urgency, matched=matched)
+
+
+def warning_signs_left(check: Check) -> bool:
+    """True if a warning sign that applies to the current contenders hasn't been asked yet."""
+    still_in = contenders(check)
+    return any(q.seriousness and can_ask(q, check, still_in) for q in load_content().questions.values())
 
 
 def undo(check: Check) -> Check:

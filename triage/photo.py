@@ -1,10 +1,12 @@
 """Connects the web app to the photo classifier. The photo is read in memory and never saved."""
 
+import logging
 from functools import cache
 
+from django.conf import settings
 from PIL import Image, UnidentifiedImageError
 
-MAX_PHOTO_BYTES = 15 * 1024 * 1024  # 15 MB, bigger than any normal phone photo
+log = logging.getLogger(__name__)
 
 
 @cache
@@ -18,10 +20,12 @@ def classifier():
 
 def check_upload(upload):
     """Run the photo check on an uploaded file. Returns a PhotoResult, or None if it isn't a readable image."""
-    if upload.size > MAX_PHOTO_BYTES:
+    if upload.size > settings.FILE_UPLOAD_MAX_MEMORY_SIZE:
         return None
+    photo_classifier = classifier()  # why: outside the try, so a missing model file is a loud error, not "bad photo"
     try:
         with Image.open(upload) as photo:
-            return classifier().check(photo)
-    except (UnidentifiedImageError, OSError):
+            return photo_classifier.check(photo)
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        log.info("unreadable photo upload")
         return None

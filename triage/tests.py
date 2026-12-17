@@ -44,7 +44,8 @@ class FlowTests(TestCase):
         self.client.post(reverse("triage:photo"), {"skip": "1"})
         first = self.client.get(reverse("triage:question")).context["question"].id
         self.client.post(reverse("triage:question"), {"question": first, "reply": "yes"})
-        self.client.post(reverse("triage:undo"))
+        self.client.post(reverse("triage:undo"), {"last": first})
+        self.client.post(reverse("triage:undo"), {"last": first})  # a double-tap must not undo more
         self.assertEqual(self.client.get(reverse("triage:question")).context["question"].id, first)
 
     def test_known_bite_skips_guessing(self):
@@ -58,6 +59,24 @@ class FlowTests(TestCase):
         self.answer_danger("no")
         self.client.post(reverse("triage:photo"), {"skip": "1"})
         self.assertContains(self.client.get(reverse("triage:result")), "We stopped early")
+
+    def test_skipping_before_warning_signs_is_never_home_care(self):
+        for category in ("fell", "hit", "cut"):
+            self.start(category=category)
+            self.answer_danger("no")
+            self.client.post(reverse("triage:photo"), {"skip": "1"})
+            self.assertNotContains(self.client.get(reverse("triage:result")), "care for this at home")
+
+    def test_danger_check_cannot_be_skipped(self):
+        self.start(category="cut")
+        self.assertRedirects(self.client.post(reverse("triage:photo"), {"skip": "1"}), reverse("triage:what"))
+        self.assertRedirects(self.client.post(reverse("triage:which_bite"), {"injury": "snake_bite"}), reverse("triage:what"))
+
+    def test_old_session_starts_over_instead_of_crashing(self):
+        session = self.client.session
+        session["check"] = {"child": False, "scores": {"gone_injury": 1.0}, "answers": {}}
+        session.save()
+        self.assertRedirects(self.client.get(reverse("triage:question")), reverse("triage:who"))
 
     def test_pages_without_a_check_send_you_to_the_start(self):
         self.assertRedirects(self.client.get(reverse("triage:question")), reverse("triage:who"))

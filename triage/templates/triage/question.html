@@ -8,6 +8,6 @@
 <button name="reply" value="no">No</button>
 <button name="reply" value="not_sure">Not sure</button></p>
 </form>
-{% if can_undo %}<form method="post" action="{% url 'triage:undo' %}">{% csrf_token %}<button>Undo last answer</button></form>{% endif %}
+{% if last_answered %}<form method="post" action="{% url 'triage:undo' %}">{% csrf_token %}<input type="hidden" name="last" value="{{ last_answered }}"><button>Undo last answer</button></form>{% endif %}
 <p><a href="{% url 'triage:likely' %}">Show what it could be</a> · <a href="{% url 'triage:result' %}">Skip to the advice</a></p>
 {% endblock %}

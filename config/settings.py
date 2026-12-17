@@ -125,3 +125,5 @@ STATIC_URL = 'static/'
 FILE_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 # why: progress is kept in a signed cookie in the visitor's own browser, so the server stores nothing about anyone
 SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+# why: only the in-memory handler, so an oversized upload is dropped instead of spilling to a temp file on disk
+FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler"]

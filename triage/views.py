@@ -29,8 +29,18 @@ def save_flow(request, **values) -> None:
 
 
 def get_check(request) -> engine.Check | None:
+    """The saved check, or None if there is none or it's from an older version of the app."""
     saved = request.session.get("check")
-    return engine.Check(**saved) if saved else None
+    if not saved:
+        return None
+    try:
+        check = engine.Check(**saved)
+    except TypeError:
+        return None
+    # why: an old cookie may know different injuries, or lack what undo needs: start over instead of crashing
+    if set(check.scores) != set(engine.load_content().injuries) or not check.start_with:
+        return None
+    return check
 
 
 def save_check(request, check: engine.Check) -> None:
@@ -78,7 +88,8 @@ def what(request):
     if request.method == "POST":
         category = request.POST.get("category")
         if category in content.categories():
-            save_flow(request, category=category)
+            # why: a new category means a new check: forget any photo and danger answers from before
+            save_flow(request, category=category, photo_scores=None, photo_sure=False, danger_ok=False)
             return redirect("triage:danger")
     return render(request, "triage/what.html", {"categories": content.categories().values()})
 
@@ -95,6 +106,7 @@ def danger(request):
         if all(reply in REPLIES for reply in replies):
             if any(reply in (engine.YES, engine.NOT_SURE) for reply in replies):
                 return redirect("triage:emergency")
+            save_flow(request, danger_ok=True)
             if category == BITE_CATEGORY:
                 return redirect("triage:which_bite")
             if content.categories()[category].photo_helps:
@@ -110,6 +122,9 @@ def danger(request):
 
 def which_bite(request):
     """Bites: people usually know what bit them, so we ask instead of guessing."""
+    flow = get_flow(request)
+    if flow.get("category") != BITE_CATEGORY or not flow.get("danger_ok"):
+        return redirect("triage:what")
     bites = [i for i in engine.load_content().injuries.values() if BITE_CATEGORY in i.categories]
     if request.method == "POST":
         picked = request.POST.get("injury")
@@ -122,11 +137,13 @@ def which_bite(request):
 
 def photo_step(request):
     """Step 4 (optional): a photo. Too dark/blurry -> try again; not recognised -> carry on without it."""
-    if "category" not in get_flow(request):
+    if not get_flow(request).get("danger_ok"):
         return redirect("triage:what")
     message = ""
     if request.method == "POST":
         if "skip" in request.POST:
+            # why: "skip" after a "not recognised" photo must not reuse an older photo's scores
+            save_flow(request, photo_scores=None, photo_sure=False)
             return begin_questions(request)
         upload = request.FILES.get("photo")
         result = photo.check_upload(upload) if upload else None
@@ -160,14 +177,19 @@ def question(request):
     return render(
         request,
         "triage/question.html",
-        {"question": next_up, "progress": engine.progress(check), "can_undo": bool(check.answers)},
+        {
+            "question": next_up,
+            "progress": engine.progress(check),
+            "last_answered": list(check.answers)[-1] if check.answers else "",
+        },
     )
 
 
 @require_POST
 def undo(request):
     check = get_check(request)
-    if check and check.answers:
+    # why: only undo the answer the user saw as "last", so a double-tap can't take back two answers
+    if check and check.answers and list(check.answers)[-1] == request.POST.get("last"):
         save_check(request, engine.undo(check))
     return redirect("triage:question")
 
