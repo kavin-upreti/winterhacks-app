@@ -1,7 +1,7 @@
 <form method="post" action="{% url 'triage:who' %}">{% csrf_token %}
 <ul class="choices">
-  <li><button class="choice" name="who" value="me">Me</button></li>
-  <li><button class="choice" name="who" value="child">My child</button></li>
-  <li><button class="choice" name="who" value="someone">Someone else</button></li>
+  <li><button class="choice" name="who" value="me">{% include "triage/_pict.html" with name="me" %}<span>Me</span></button></li>
+  <li><button class="choice" name="who" value="child">{% include "triage/_pict.html" with name="child" %}<span>My child</span></button></li>
+  <li><button class="choice" name="who" value="someone">{% include "triage/_pict.html" with name="someone" %}<span>Someone else</span></button></li>
 </ul>
 </form>

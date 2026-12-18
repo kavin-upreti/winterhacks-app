@@ -1,0 +1,49 @@
+{% extends "triage/base.html" %}
+{% block title %}Guess the injury · Patti{% endblock %}
+{% block content %}
+<h1>Guess the injury</h1>
+<p class="lead gap-top">Patti usually asks the questions. This time she shows you how someone answered them, and you work out what happened. Ask for fewer clues to score more.</p>
+<noscript><p class="note warn gap-top">This game needs JavaScript. You can still read every injury in the <a href="{% url 'triage:injury_list' %}">first-aid guide</a>.</p></noscript>
+
+<div class="guess-game section" data-guess-game data-rounds="5" data-max="{{ max_clues }}" hidden>
+  <p class="myth-score" data-guess-score aria-live="polite"></p>
+  <div class="guess-stage">
+  <div>
+  {% for puzzle in puzzles %}
+  <article class="guess-card" data-puzzle data-answer="{{ puzzle.answer.id }}" hidden>
+    <div class="guess-head">{% include "triage/_pict.html" with name=puzzle.answer.categories.0 %}<h2 tabindex="-1">What happened to them?</h2></div>
+    <ol class="clues">
+      {% for clue in puzzle.clues %}<li{% if not forloop.first %} hidden{% endif %}><span>{{ clue.question }}</span> <b class="clue-{{ clue.answer }}">{% if clue.answer == "yes" %}Yes{% else %}No{% endif %}</b></li>
+      {% endfor %}
+    </ol>
+    {% if puzzle.clues|length > 1 %}<button type="button" class="btn btn-quiet btn-small" data-more>Show another clue</button>{% endif %}
+    <ul class="guess-options">
+      {% for option in puzzle.options %}<li><button type="button" class="btn btn-quiet" data-pick="{{ option.id }}">{{ option.name }}</button></li>
+      {% endfor %}
+    </ul>
+    <div class="guess-answer" data-reveal hidden>
+      <p class="myth-verdict" data-verdict></p>
+      <p><a href="{% url 'triage:injury_page' puzzle.answer.id %}">{{ puzzle.answer.name }}</a> <span class="muted">· {% with level=puzzle.answer.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></p>
+      <button type="button" class="btn btn-main btn-small" data-next>Next</button>
+    </div>
+  </article>
+  {% empty %}
+  <p class="note" data-guess-none>No puzzles right now. Try the <a href="{% url 'triage:myths' %}">myth game</a> instead.</p>
+  {% endfor %}
+  <div class="myth-end" data-guess-end hidden>
+    <h2 data-guess-final tabindex="-1"></h2>
+    <p class="gap-top" data-guess-note></p>
+    <div class="actions gap-top"><button type="button" class="btn btn-main" data-guess-again>Play again</button><a class="btn btn-quiet" href="{% url 'triage:myths' %}">Try Myth or fact?</a></div>
+  </div>
+  </div>
+  <aside class="side-box">
+    <h2>How it works</h2>
+    <ul class="plain">
+      <li>Guess with one clue for {{ max_clues }} points. Each extra clue costs a point.</li>
+      <li>Every clue is a real question Patti asks in a check, and the answer someone with that injury would give.</li>
+      <li>The picture shows what happened: a burn, a cut, a fall, a bite.</li>
+    </ul>
+  </aside>
+  </div>
+</div>
+{% endblock %}

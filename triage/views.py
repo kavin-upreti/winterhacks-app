@@ -16,7 +16,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.views.decorators.http import require_POST
 
-from triage import content, engine, hindi, photo, speech, understand
+from triage import content, engine, games, hindi, photo, speech, understand
 from triage.wording import is_you, person
 
 log = logging.getLogger(__name__)
@@ -139,7 +139,10 @@ def what(request):
             return redirect("triage:danger")
     return render(
         request, "triage/what.html",
-        {"categories": content.categories().values(), "message": message, "max_story": understand.MAX_TEXT},
+        {
+            "categories": content.categories().values(), "message": message, "max_story": understand.MAX_TEXT,
+            "unsure": request.GET.get("unsure") == "1",
+        },
     )
 
 
@@ -505,6 +508,11 @@ def prepare(request):
 def myths(request):
     """The myth-buster game: true or myth, then the real answer and its source."""
     return render(request, "triage/myths.html", {"myths": content.myths(), "topics": content.MYTH_TOPICS})
+
+
+def guess(request):
+    """Guess the injury: Patti's questions in reverse (see games.py)."""
+    return render(request, "triage/guess.html", {"puzzles": games.puzzles(), "max_clues": games.MAX_CLUES})
 
 
 def injury_list(request):

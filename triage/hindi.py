@@ -80,9 +80,27 @@ def catalog() -> dict[str, str]:
     return {en: hi for en, hi in loaded.items() if isinstance(hi, str) and hi.strip()}
 
 
+NAME_SPELLINGS = ("पैटी", "पट्टि", "पट्टी")  # how Nova sometimes writes "Patti" in Devanagari
+
+
+def keep_names(translations: dict[str, str]) -> dict[str, str]:
+    """Write the app's name as "Patti" wherever the English has it.
+
+    why: Nova often turns it into पैटी or पट्टी, and पट्टी is also the ordinary word for a bandage,
+    so only texts whose English says "Patti" are changed.
+    """
+    fixed = {}
+    for english, hindi_text in translations.items():
+        if "Patti" in english:
+            for spelling in NAME_SPELLINGS:
+                hindi_text = hindi_text.replace(spelling, "Patti")
+        fixed[english] = hindi_text
+    return fixed
+
+
 def save_catalog(translations: dict[str, str]) -> None:
     """Write hi.json in one step (temp file + rename), so a stopped run never leaves half a file."""
-    text = json.dumps(dict(sorted(translations.items())), ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(dict(sorted(keep_names(translations).items())), ensure_ascii=False, indent=1) + "\n"
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=CATALOG.parent, suffix=".tmp", delete=False) as out:
         out.write(text)
     os.replace(out.name, CATALOG)

@@ -8,9 +8,9 @@
 <section class="section" id="numbers">
   <h2>Numbers to save</h2>
   <ul class="numbers">
-    <li><a href="tel:112"><b>112</b><span>All emergencies: police, fire and ambulance</span></a></li>
-    <li><a href="tel:108"><b>108</b><span>Ambulance (in most states)</span></a></li>
-    <li><a href="tel:1800116117"><b>1800 116 117</b><span>Poison helpline, AIIMS Delhi. Free, open 24 hours</span></a></li>
+    <li><a href="tel:112">{% include "triage/_pict.html" with name="emergency" %}<b>112</b><span>All emergencies: police, fire and ambulance</span></a></li>
+    <li><a href="tel:108">{% include "triage/_pict.html" with name="ambulance" %}<b>108</b><span>Ambulance (in most states)</span></a></li>
+    <li><a href="tel:1800116117">{% include "triage/_pict.html" with name="phone" %}<b>1800 116 117</b><span>Poison helpline, AIIMS Delhi. Free, open 24 hours</span></a></li>
   </ul>
   <p class="source">Poison helpline: <a href="https://aiims.edu/index.php/en/npic_intro" target="_blank" rel="noopener">aiims.edu</a></p>
 </section>
@@ -22,7 +22,7 @@
     <p class="kit-count" data-kit-count hidden></p>
     {% include "triage/_kit_list.html" with items=kit %}
     <h2 class="section" style="margin-top:48px">Medicines to keep</h2>
-    <p class="muted" style="margin-top:8px">Always follow the dose on the packet. Never give aspirin to anyone under 16. A chemist can tell you what's right for your family.</p>
+    <p class="muted" style="margin-top:8px">Brand names are examples: any brand with the same medicine in it works the same. Always follow the dose on the packet. A chemist can tell you what's right for your family.</p>
     {% include "triage/_kit_list.html" with items=medicines %}
   </section>
   <aside class="side">
@@ -32,8 +32,17 @@
         <li>Keep medicines high up or locked away, out of children's reach.</li>
         <li>Store them somewhere cool and dry.</li>
         <li>Check the dates now and then. Medicines go out of date, so don't buy too much.</li>
+        <li>Some medicines people keep at home, like Ondem for vomiting or antibiotic tablets, need a doctor's prescription. Only use them the way a doctor told you to.</li>
       </ul>
       <p class="source">Source: <a href="https://www.nhsgrampian.org/your-health/home-medicine-cabinet/" target="_blank" rel="noopener">nhsgrampian.org</a></p>
+    </section>
+    <section class="side-box dont">
+      <h2>Careful with these</h2>
+      <ul class="plain">
+        <li>Disprin is aspirin. Never give it to anyone under 16, and don't take it for a bruise, a cut or bleeding: it thins the blood.</li>
+        <li>With a fever that could be dengue, use only paracetamol. Ibuprofen, aspirin and diclofenac can make bleeding more likely.</li>
+      </ul>
+      <p class="source">Sources: <a href="https://www.nhs.uk/medicines/aspirin-for-pain-relief/" target="_blank" rel="noopener">nhs.uk</a>, <a href="https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue" target="_blank" rel="noopener">who.int</a></p>
     </section>
   </aside>
 </div>

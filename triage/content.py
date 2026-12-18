@@ -202,6 +202,8 @@ class KitItem:
     id: str  # for the browser to remember what's ticked
     section: str  # "kit" or "medicine"
     item: str
+    brands: str  # common Indian brands, as examples ("" = none)
+    look_for: str  # the ingredient to look for on any brand's label ("" = none)
     why: str
     source: str
 
@@ -214,7 +216,7 @@ def kit() -> list[KitItem]:
     for row in read_csv("kit.csv"):
         if row["section"] not in ("kit", "medicine") or not row["source"].startswith("https://") or not row["id"]:
             raise ValueError(f"kit.csv: bad id, section or source for {row['item']!r}")
-        found.append(KitItem(row["id"], row["section"], row["item"], row["why"], row["source"]))
+        found.append(KitItem(row["id"], row["section"], row["item"], row["brands"], row["look_for"], row["why"], row["source"]))
     if len({item.id for item in found}) != len(found):
         raise ValueError("kit.csv: ids must be unique")
     return found

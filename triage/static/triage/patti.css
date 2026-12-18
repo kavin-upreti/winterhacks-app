@@ -21,6 +21,7 @@
   --blue: #315D72;
   --copper: #D99C70;
   --sand: #A59882;
+  --green: #3D7A58; /* why: only for 'you got it right' in the games (the user asked: green, never red) */
 
   --text: var(--ink);
   --ground: var(--paper);
@@ -31,13 +32,16 @@
   --sunk: color-mix(in oklab, var(--paper) 92%, var(--sand));
   --blue-soft: color-mix(in oklab, var(--blue) 20%, var(--paper));
   --copper-soft: color-mix(in oklab, var(--copper) 24%, var(--paper));
+  --green-soft: color-mix(in oklab, var(--green) 12%, var(--paper));
   /* why: copper itself is too light for small text on paper, so text uses copper mixed into ink */
   --copper-text: color-mix(in oklab, var(--copper) 50%, var(--ink));
   --link: var(--blue);
 
   --font: "Bricolage Grotesque", "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
-  --r-control: 14px;
-  --r-panel: 22px;
+  /* why: soft round boxes read as a template; a printed first-aid chart has square corners and ink rules */
+  --r-control: 4px;
+  --r-panel: 4px;
+  --rule: 3px solid var(--ink);
   --tap: 56px;
   --wrap: 1160px;
   --gutter: clamp(20px, 4vw, 40px);
@@ -46,6 +50,7 @@
 
 /* Hospital now: the whole page turns to deep navy. Calm, not alarming: no red, nothing flashing. */
 body.serious {
+  --rule: 3px solid var(--paper);
   --text: var(--paper);
   --ground: var(--ink);
   --muted: color-mix(in oklab, var(--paper) 72%, var(--ink));
@@ -112,7 +117,7 @@ p { margin: 0; }
 .nav { display: flex; gap: 4px; flex: 1; min-width: 0; }
 .nav a {
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 0;
   color: var(--text);
   text-decoration: none;
   font-weight: 500;
@@ -120,7 +125,7 @@ p { margin: 0; }
   white-space: nowrap;
 }
 .nav a:hover { background: var(--sunk); }
-.nav a[aria-current="page"] { background: var(--sunk); box-shadow: inset 0 -2px 0 var(--copper); }
+.nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--copper); }
 
 .call {
   flex: none;
@@ -128,8 +133,8 @@ p { margin: 0; }
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 99px;
-  border: 1px solid color-mix(in oklab, var(--copper) 70%, transparent);
+  border-radius: var(--r-control);
+  border: 2px solid var(--copper);
   color: var(--text);
   text-decoration: none;
   font-weight: 500;
@@ -212,37 +217,46 @@ button { font: inherit; color: inherit; }
 body.serious .btn-main { background: var(--copper); color: var(--ink); }
 body.serious .btn-main:hover { background: color-mix(in oklab, var(--copper) 85%, var(--paper)); }
 
-.btn-quiet { background: var(--raised); border-color: var(--line); color: var(--text); }
-.btn-quiet:hover { background: var(--raised-hover); }
+.btn-quiet { background: transparent; border: 2px solid currentColor; color: var(--text); }
+.btn-quiet:hover { background: var(--sunk); }
 .btn-wide { width: 100%; }
 .btn-small { min-height: 44px; font-size: 16px; padding: 0 16px; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* a tappable row: used for "who", "what happened", "which bite", places */
-.choices { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* a tappable row of the chart: used for "who", "what happened", "which bite", places */
+.choices { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--rule); }
+.choices li { border-bottom: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); }
 .choice {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 18px;
   width: 100%;
-  min-height: 64px;
-  padding: 12px 20px;
+  min-height: 72px;
+  padding: 12px 8px 12px 4px;
   text-align: left;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  font-size: 18px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 20px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 80ms ease-out;
+  transition: background-color 120ms ease-out;
 }
+.choice::after { content: "→"; grid-column: 3; color: var(--muted); transition: transform 120ms ease-out; }
+.choice:hover { background: var(--sunk); }
+.choice:hover::after { transform: translateX(4px); color: var(--text); }
+.choice > :not(.pict) { grid-column: 2; }
 .choice small { font-size: 15px; font-weight: 400; color: var(--muted); line-height: 1.35; }
-.choice:hover { background: var(--raised-hover); border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
-.choice:active { transform: scale(0.98); }
-.choices.two { grid-template-columns: 1fr 1fr; }
-.choices.two li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.choice-unsure { color: var(--muted); }
+.choices.two { grid-template-columns: 1fr 1fr; column-gap: 40px; }
+@media (max-width: 640px) { .choices.two { grid-template-columns: 1fr; } }
+
+/* a Health Icons pictogram, drawn in the text colour (mask), so it works on light and dark pages */
+.pict { display: block; grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; background: currentColor; -webkit-mask: var(--pict) center / contain no-repeat; mask: var(--pict) center / contain no-repeat; }
 
 textarea, input[type="file"] { font: inherit; color: inherit; }
 textarea {
@@ -263,7 +277,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* why: only messages that need action get a background; plain info stays plain text */
 .note.warn { padding: 14px 18px; border-radius: var(--r-control); background: var(--copper-soft); color: var(--ink); }
 
-.panel { padding: 24px; border-radius: var(--r-panel); border: 1px solid var(--line); background: var(--raised); }
+.panel { padding: 18px 0 0; border-top: var(--rule); }
 .panel h2 { font-size: 19px; }
 
 /* ---------- home ---------- */
@@ -274,11 +288,16 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hero-who { margin-top: 36px; }
 .hero-who h2 { font-size: 19px; margin-bottom: 12px; }
 .hero-who .choices { grid-template-columns: repeat(3, 1fr); }
-.hero-who .choice { align-items: center; text-align: center; }
+.hero-who .choices { column-gap: 0; }
+.hero-who li + li { border-left: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); }
+.hero-who .choice { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 18px 8px; gap: 10px; }
+.hero-who .choice .pict { grid-row: auto; }
+.hero-who .choice > :not(.pict) { grid-column: 1; }
+.hero-who .choice::after { display: none; }
 .hero-note { margin-top: 16px; font-size: 15px; color: var(--muted); }
 
 /* the demo: a scripted check playing on its own, so people see what Patti does before they start */
-.demo { margin: 0; padding: 24px; border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(17 38 51 / .05), 0 18px 40px -24px rgb(17 38 51 / .25); }
+.demo { margin: 0; padding: 24px; border-radius: var(--r-panel); background: var(--raised); border: 2px solid var(--ink); }
 .demo-said { font-size: 15px; color: var(--muted); }
 .demo-said q { color: var(--text); font-style: normal; }
 .demo-q { margin-top: 16px; font-size: 22px; font-weight: 600; line-height: 1.25; min-height: 2.5em; }
@@ -411,23 +430,35 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* ---------- result + injury pages ---------- */
 
 .verdict { display: grid; gap: 20px; }
+/* the verdict, set like a rubber stamp on the chart: the one bold mark on the page */
+.stamp h1 {
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 18px 10px;
+  border: 5px double currentColor;
+  border-radius: 4px;
+  font-size: clamp(28px, 3.4vw, 40px);
+  rotate: -1.2deg;
+}
+.stamp.home h1 { color: var(--blue); }
+.stamp.doctor_today h1 { color: var(--copper-text); }
 .verdict .best { font-size: 18px; }
 
 /* the ruler: Patti's one signature, the same three steps everywhere */
 .ruler {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
   max-width: 560px;
-  padding: 4px;
-  border-radius: calc(var(--r-control) + 4px);
-  border: 1px solid var(--line);
+  border: 2px solid currentColor;
+  border-radius: var(--r-control);
   margin: 0;
+  padding: 0;
   list-style: none;
 }
+.ruler li + li { border-left: 1px solid var(--line); }
 .ruler li {
   display: flex; align-items: center; justify-content: center;
-  min-height: 40px; padding: 4px 6px; border-radius: var(--r-control);
+  min-height: 40px; padding: 4px 6px;
   text-align: center; font-size: 14px; line-height: 1.2; color: var(--muted);
 }
 .ruler li.here { color: var(--paper); font-weight: 500; }
@@ -440,8 +471,16 @@ body.serious .ruler li.here.hospital_now { background: var(--paper); color: var(
 @media (min-width: 520px) { .calls { grid-template-columns: 1fr 1fr; } }
 
 .steps { counter-reset: step; list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 18px; }
-.steps li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; gap: 8px; font-size: 19px; line-height: 1.5; }
-.steps li::before { content: counter(step); font-weight: 650; color: var(--copper-text); font-variant-numeric: tabular-nums; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 44px 1fr; gap: 14px; font-size: 19px; line-height: 1.5; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.steps li:last-child { border-bottom: 0; }
+.steps li::before {
+  content: counter(step);
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--ink); color: var(--paper);
+  font-weight: 650; font-size: 19px; font-variant-numeric: tabular-nums;
+}
+body.serious .steps li::before { background: var(--paper); color: var(--ink); }
 
 .plain { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .plain li::marker { color: var(--sand); }
@@ -449,8 +488,8 @@ body.serious .ruler li.here.hospital_now { background: var(--paper); color: var(
 .listen {
   display: inline-flex; align-items: center; gap: 10px;
   margin-top: 12px; min-height: 44px; padding: 0 16px 0 12px;
-  border-radius: 99px; border: 1px solid var(--line); background: var(--raised);
-  font-size: 15px; font-weight: 500; cursor: pointer;
+  border-radius: var(--r-control); border: 2px solid currentColor; background: transparent;
+  font-size: 16px; font-weight: 500; cursor: pointer;
 }
 .listen:hover { background: var(--raised-hover); }
 .listen svg { width: 20px; height: 20px; color: var(--blue); }
@@ -459,11 +498,11 @@ body.serious .listen svg { color: var(--copper); }
 
 .source { margin-top: 20px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 
-.side-box { padding: 22px 24px; border-radius: var(--r-panel); background: var(--sunk); }
+.side-box { padding: 16px 0 0; border-top: var(--rule); }
 .side-box h2 { font-size: 18px; letter-spacing: 0; }
 .side-box .plain { font-size: 16px; }
-.side-box.dont { background: var(--copper-soft); color: var(--ink); }
-body.serious .side-box.dont { background: color-mix(in oklab, var(--copper) 22%, var(--ink)); color: var(--paper); }
+.side-box.dont { border-top-color: var(--copper); }
+.side-box.dont h2 { color: var(--copper-text); }
 
 .related { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
 .related a { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); font-size: 16px; }
@@ -516,7 +555,7 @@ body.serious .timer-run { background: color-mix(in oklab, var(--blue) 30%, var(-
 
 .myth-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 16px; max-width: 820px; }
 .playing .myth-list { margin-top: 0; }
-.myth-card { padding: clamp(24px, 4vw, 44px); border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); display: grid; gap: 20px; }
+.myth-card { padding: clamp(24px, 4vw, 44px); border-radius: var(--r-panel); background: var(--raised); border: 2px solid var(--ink); display: grid; gap: 20px; }
 .myth-topic { font-size: 15px; color: var(--muted); }
 .myth-claim { font-size: clamp(26px, 3.4vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
 .myth-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 480px; }
@@ -524,53 +563,81 @@ body.serious .timer-run { background: color-mix(in oklab, var(--blue) 30%, var(-
 .myth-answer { display: grid; gap: 8px; }
 .myth-answer summary { cursor: pointer; color: var(--link); font-weight: 500; }
 .playing .myth-answer summary { display: none; }
-.myth-answer[open] { padding: 20px 22px; border-radius: var(--r-control); background: var(--blue-soft); }
+.myth-answer[open] { padding: 20px 22px; border-radius: var(--r-control); background: var(--sunk); }
 .myth-answer p + p { margin-top: 8px; }
 .myth-answer .source { margin-top: 12px; }
-.myth-verdict { font-size: 20px; font-weight: 650; color: var(--blue); }
-.myth-card[data-answer="myth"] .myth-answer[open] { background: var(--copper-soft); }
-.myth-card[data-answer="myth"] .myth-verdict { color: var(--copper-text); }
+.myth-verdict { font-size: 20px; font-weight: 650; }
+.myth-card.right .myth-answer[open] { background: var(--green-soft); }
+.myth-card.right .myth-verdict { color: var(--green); }
 .myth-card.wrong .myth-verdict::before { content: "✗ "; }
 .myth-card.right .myth-verdict::before { content: "✓ "; }
 .myth-card [data-myth-next] { justify-self: start; }
 
-.myth-side { display: grid; gap: 12px; align-content: start; padding: 24px; border-radius: var(--r-panel); background: var(--sunk); }
+.myth-side { display: grid; gap: 12px; align-content: start; padding-top: 16px; border-top: var(--rule); }
 .myth-side h2 { font-size: 18px; letter-spacing: 0; }
 .dots { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .dots li { width: 22px; height: 22px; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--ink) 20%, transparent); }
 .dots li.now { border-color: var(--ink); }
-.dots li.right { background: var(--blue); border-color: var(--blue); }
-.dots li.wrong { background: var(--copper); border-color: var(--copper); }
+.dots li.right { background: var(--green); border-color: var(--green); }
+.dots li.wrong { background: var(--muted); border-color: var(--muted); }
 @media (min-width: 960px) {
   .playing .myth-stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
 }
 
-.myth-end { max-width: 820px; padding: clamp(24px, 4vw, 44px); border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); }
+.myth-end { max-width: 820px; padding: clamp(24px, 4vw, 44px); border-radius: var(--r-panel); background: var(--raised); border: 2px solid var(--ink); }
 .myth-end-score { font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -0.02em; margin-bottom: 8px; }
+
+/* ---------- guess the injury ---------- */
+
+.guess-card { display: grid; gap: 20px; max-width: 820px; padding: clamp(24px, 4vw, 44px); border: 2px solid var(--ink); border-radius: var(--r-panel); background: var(--raised); }
+@media (min-width: 960px) { .guess-stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; } }
+.guess-head { display: flex; align-items: center; gap: 14px; }
+.guess-head .pict { width: 44px; height: 44px; }
+.clues { margin: 0; padding: 0; list-style: none; border-top: var(--rule); }
+.clues li { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 19px; }
+.clues b { font-weight: 650; }
+.clues .clue-yes { color: var(--blue); }
+.clues .clue-no { color: var(--muted); }
+.guess-card [data-more] { justify-self: start; }
+.guess-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.guess-options .btn { width: 100%; min-height: 64px; text-align: left; justify-content: flex-start; line-height: 1.3; padding: 10px 18px; }
+.guess-options .btn:disabled { cursor: default; opacity: 0.55; }
+.guess-options .btn.is-answer { opacity: 1; border-color: var(--green); background: var(--green-soft); color: var(--ink); }
+.guess-card.wrong .btn.picked { opacity: 1; }
+.guess-answer { display: grid; gap: 10px; padding: 20px 22px; border-radius: var(--r-control); background: var(--sunk); }
+.guess-card.right .guess-answer { background: var(--green-soft); }
+.guess-card.right .myth-verdict { color: var(--green); }
+.guess-answer .btn { justify-self: start; }
+@media (max-width: 640px) { .guess-options { grid-template-columns: 1fr; } }
 
 /* ---------- be prepared ---------- */
 
 .numbers { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
-.numbers a { display: grid; gap: 2px; padding: 20px 22px; border-radius: var(--r-panel); border: 1px solid var(--line); background: var(--raised); color: var(--text); text-decoration: none; }
+.numbers a { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; padding: 16px 0; border-top: var(--rule); color: var(--text); text-decoration: none; }
+.numbers a .pict { width: 32px; height: 32px; }
+.numbers a > :not(.pict) { grid-column: 2; }
 .numbers a:hover { background: var(--raised-hover); }
 .numbers b { font-size: 30px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .numbers span { color: var(--muted); font-size: 15px; }
-.numbers li:first-child a { border-color: var(--copper); background: var(--copper-soft); color: var(--ink); }
-.numbers li:first-child span { color: color-mix(in oklab, var(--ink) 70%, var(--copper)); }
+.numbers li:first-child a { border-top-color: var(--copper); }
+.numbers a:hover b { text-decoration: underline; text-decoration-thickness: 2px; }
 
 .kit { list-style: none; margin: 16px 0 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
 .kit li { border-bottom: 1px solid var(--line); }
 .kit label { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 0; cursor: pointer; }
 .kit input { width: 22px; height: 22px; margin: 2px 0 0; }
-.kit span { display: grid; gap: 2px; }
+.kit label > span { display: grid; gap: 2px; }
 .kit strong { font-weight: 500; }
 .kit small { font-size: 15px; color: var(--muted); }
+.kit-brands { font-style: normal; font-size: 15px; }
+.kit-brands > span:not(.brand-names) { color: var(--muted); }
+.kit-brands b { font-weight: 500; color: var(--text); }
 .kit small a { font-size: 13px; }
 .kit input:checked + span strong { color: var(--blue); }
 .kit-count { margin-top: 12px; font-weight: 500; color: var(--blue); }
 
 .winter-grid { display: grid; gap: 16px; margin-top: 16px; }
-.winter-grid article { display: grid; gap: 8px; align-content: start; padding: 22px 24px; border-radius: var(--r-panel); background: var(--sunk); }
+.winter-grid article { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: var(--rule); }
 .winter-grid h3 { font-size: 19px; }
 .winter-grid .source { margin-top: 4px; }
 @media (min-width: 720px) {
@@ -632,8 +699,7 @@ body.serious .timer-run { background: color-mix(in oklab, var(--blue) 30%, var(-
   .top .wrap { flex-wrap: wrap; gap: 8px 16px; padding-block: 12px; }
   .nav { order: 3; flex-basis: 100%; overflow-x: auto; margin-inline: -8px; }
   .call { margin-left: auto; }
-  .hero-who .choices { grid-template-columns: 1fr; }
-  .hero-who .choice { align-items: flex-start; text-align: left; }
+  .hero-who .choice { padding: 14px 4px; font-size: 17px; }
   .steps-bar li { font-size: 0; }
   .steps-bar li::before { font-size: 13px; }
   .steps-bar li.now { font-size: 13px; }

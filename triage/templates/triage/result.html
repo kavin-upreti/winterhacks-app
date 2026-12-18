@@ -7,7 +7,7 @@
 {% if found.urgency != "hospital_now" %}{% include "triage/_steps_bar.html" with step=5 %}{% endif %}
 <div class="split">
   <div>
-    <section class="verdict">
+    <section class="verdict stamp {{ found.urgency }}">
       <h1>{% if found.urgency == "hospital_now" %}Go to a hospital now{% elif found.urgency == "doctor_today" %}See a doctor today{% else %}You can care for this at home{% endif %}</h1>
       {% with level=found.urgency %}{% include "triage/_ruler.html" %}{% endwith %}
       {% if found.urgency == "hospital_now" %}{% include "triage/_calls.html" %}{% endif %}

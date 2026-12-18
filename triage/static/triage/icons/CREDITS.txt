@@ -1,0 +1,5 @@
+Pictograms from Health Icons (https://healthicons.org), public domain (CC0 1.0).
+Renamed for Patti: burned=conditions/burn, cut=objects/bandage-adhesive, fell=devices/cast, hit=conditions/pain,
+bitten=zoonoses/animal-snake, cold=devices/cold-chain, unsure=symbols/question, cream=medications/topical-medicine,
+phone=objects/phone, ambulance=vehicles/ambulance, medicines=medications/medicines, me=people/person,
+child=people/child-care, someone=people/man, emergency=specialties/accident-and_emergency.

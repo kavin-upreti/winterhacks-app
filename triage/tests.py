@@ -690,3 +690,31 @@ class HindiTests(TestCase):
         self.assertEqual(hindi.texts_in(page), ["Search"])
         with mock.patch.object(hindi, "catalog", return_value={"Search": "खोजें"}):
             self.assertIn('value="Search" placeholder="खोजें"', hindi.translate_page(page))
+
+
+class GuessGameTests(TestCase):
+    def test_every_puzzle_is_fair_and_in_gate_order(self):
+        from triage import games
+        data = engine.load_content()
+        for seed in range(20):
+            for puzzle in games.puzzles(seed):
+                ids = [clue.question_id for clue in puzzle.clues]
+                for option in puzzle.options:
+                    if option.id != puzzle.answer.id:
+                        rival = data.injuries[option.id]
+                        self.assertTrue(any(games.rules_out(data, rival, c.question_id, c) for c in puzzle.clues), (puzzle.answer.id, rival.id))
+                for index, clue in enumerate(puzzle.clues):
+                    gate = data.questions[clue.question_id].only_if
+                    self.assertTrue(gate is None or gate[0] in ids[:index], clue.question_id)
+
+    def test_guess_page_lists_puzzles(self):
+        page = self.client.get(reverse("triage:guess"))
+        self.assertContains(page, "data-puzzle")
+
+
+class WhatUnsureTests(TestCase):
+    def test_not_sure_shows_the_safety_note(self):
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        page = self.client.get(reverse("triage:what") + "?unsure=1")
+        self.assertContains(page, 'href="tel:112"')
+        self.assertContains(page, "call 112 now")

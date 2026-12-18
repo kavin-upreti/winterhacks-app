@@ -40,8 +40,11 @@ class Command(BaseCommand):
         """The HTML of every page and of many check paths."""
         rng = random.Random(7)  # why: the same paths every run, so runs are repeatable
         plain = Client()
-        for name in ("home", "who", "injury_list", "myths", "prepare"):
+        for name in ("home", "who", "injury_list", "myths", "prepare", "guess"):
             yield plain.get(reverse(f"triage:{name}")).content.decode()
+        who_client = Client()
+        who_client.post(reverse("triage:who"), {"who": "me"})
+        yield who_client.get(reverse("triage:what") + "?unsure=1").content.decode()
         for injury in engine.load_content().injuries:
             yield plain.get(reverse("triage:injury_page", args=[injury])).content.decode()
         for who in ("me", "someone", "child"):

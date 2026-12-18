@@ -7,13 +7,20 @@
     <h1>What happened?</h1>
     <form method="post" class="gap-top">{% csrf_token %}
     <ul class="choices two">
-    {% for category in categories %}  <li><button class="choice" name="category" value="{{ category.id }}">{{ category.label }}</button></li>
-    {% endfor %}</ul>
+    {% for category in categories %}  <li><button class="choice" name="category" value="{{ category.id }}">{% include "triage/_pict.html" with name=category.id %}<span>{{ category.label }}</span></button></li>
+    {% endfor %}  <li><a class="choice choice-unsure" href="?unsure=1#unsure">{% include "triage/_pict.html" with name="unsure" %}<span>I'm not sure what happened</span></a></li>
+    </ul>
     </form>
+
   </div>
   <aside class="side">
     <section class="panel">
       <h2>Or tell us in your own words</h2>
+      {% if unsure %}<div class="note warn" id="unsure" style="margin-top:12px">
+        <p><strong>That's okay.</strong> Describe what you can see in the box below, like where it hurts, how it looks, or what they were doing, and Patti will work it out.</p>
+        <p style="margin-top:8px">If they're struggling to breathe, can't wake up properly, or are bleeding a lot: <a href="tel:112">call 112 now</a>.</p>
+        <p style="margin-top:8px">If you still can't tell, seeing a doctor today is the safe choice.</p>
+      </div>{% endif %}
       {% if message == "couldnt_read" %}<p class="note warn" style="margin-top:12px">Sorry, we couldn't read that just now. Please tap what happened.</p>
       {% elif message == "couldnt_tell" %}<p class="note warn" style="margin-top:12px">We couldn't tell what happened from that. Please tap the closest one.</p>{% endif %}
       <form method="post" class="stack" style="margin-top:12px">{% csrf_token %}
