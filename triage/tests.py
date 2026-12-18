@@ -294,13 +294,27 @@ class CutTests(SimpleTestCase):
         found = self.run_cut(yes={"big_cut"})
         self.assertEqual((found.best.id, found.urgency), ("cut_deep", "doctor_today"))
 
-    def test_face_palm_or_numb_is_hospital_with_hospital_steps(self):
-        found = self.run_cut(yes={"face_hand_numb"})
-        self.assertEqual(found.urgency, "hospital_now")
-        self.assertEqual(found.advice.advice_group, "wound_hospital")
+    def test_deep_face_palm_or_numb_is_hospital_with_hospital_steps(self):
+        for sign in ("deep_or_face", "numb"):
+            found = self.run_cut(yes={sign})
+            self.assertEqual(found.urgency, "hospital_now", sign)
+            self.assertEqual(found.advice.advice_group, "wound_hospital", sign)
 
-    def test_dirty_wound_without_recent_tetanus_shot_needs_a_doctor(self):
-        self.assertEqual(self.run_cut(yes={"dirty", "tetanus"}).urgency, "doctor_today")
+    def test_not_sure_if_infected_still_asks_about_fever(self):
+        check = engine.start(category="cut", ruled_out=["object_stuck"])
+        asked = []
+        while (question := engine.next_question(check)) is not None:
+            asked.append(question.id)
+            engine.answer(check, question.id, "not_sure" if question.id == "infected" else "no")
+        self.assertIn("infected_sick", asked)
+
+    def test_doctor_heading_shows_doctor_steps(self):
+        found = self.run_cut(yes={"big_cut"})
+        self.assertEqual(found.urgency, "doctor_today")
+        self.assertEqual(found.advice.urgency, "doctor_today")
+
+    def test_wound_still_dirty_after_washing_needs_a_doctor(self):
+        self.assertEqual(self.run_cut(yes={"dirty"}).urgency, "doctor_today")
 
     def test_nail_poke_needs_a_doctor(self):
         found = self.run_cut(yes={"poke"})

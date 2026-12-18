@@ -45,7 +45,7 @@ wound_clean_cover,do,"Rinse it well under clean running water, and wash the skin
 wound_clean_cover,do,Pat it dry and cover it with a plaster or clean dressing. Change it if it gets wet or dirty.
 wound_clean_cover,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
 wound_clean_cover,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
-wound_clean_cover,note,"If dirt is still in it after washing, see a doctor today. Most cuts and scrapes start to heal in a few days."
+wound_clean_cover,note,"Most cuts and scrapes start to heal in a few days. If {their} last tetanus shot was more than 5 years ago and the wound was dirty, ask a doctor about a booster."
 wound_clean_cover,source,https://www.nhs.uk/conditions/cuts-and-grazes/
 wound_stitches,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise the hurt part if you can."
 wound_stitches,do,"Rinse it under clean running water, then cover it with a clean dressing."
@@ -65,7 +65,7 @@ puncture_care,source,https://www.mayoclinic.org/first-aid/first-aid-puncture-wou
 splinter_care,do,Wash the area with soap and water.
 splinter_care,do,"Grip the splinter with clean tweezers close to the skin, and pull it out at the same angle it went in."
 splinter_care,do,"Gently squeeze to let a little blood wash out any dirt. Then clean it, dry it and cover it."
-splinter_care,dont,"Don't dig for a splinter that's deep, near the eye, or breaks apart. See a doctor instead."
+splinter_care,dont,"Don't dig for a splinter that's deep, near the eye, or breaks apart, and don't try to take out glass yourself. See a doctor instead."
 splinter_care,source,https://www.sja.org.uk/first-aid-advice/splinter/
 wound_infected,do,See a doctor today. An infected wound usually needs antibiotics.
 wound_infected,do,Keep it clean and covered until then.

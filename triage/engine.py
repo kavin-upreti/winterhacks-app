@@ -210,11 +210,11 @@ def can_ask(question: Question, check: Check, still_in: list[str]) -> bool:
 def gate_open(question: Question, check: Check) -> bool:
     """True if the question's 'only if' answer was given.
 
-    why: "not sure" opens a "...=no" gate, so a doubt (e.g. "was it the sun?") never hides a warning sign
+    why: "not sure" opens every gate, so a doubt (e.g. "is it infected?") never hides a follow-up warning sign
     """
     parent, needed = question.only_if
     given = check.answers.get(parent)
-    return given == needed or (needed == NO and given == NOT_SURE)
+    return given == needed or given == NOT_SURE
 
 
 def waiting_parents(check: Check, still_in: list[str]) -> list[Question]:
@@ -290,14 +290,17 @@ def next_question(check: Check) -> Question | None:
     questions = load_content().questions.values()
     still_in = contenders(check)
 
-    # 1. warning signs first (safety beats asking fewer questions), unless it's already "hospital now"
-    if urgency_from_points(check.points) != "hospital_now":
-        for question in questions:
-            if question.seriousness and can_ask(question, check, still_in):
-                return question
-        # why: a warning sign blocked by an unanswered 'only if' question would otherwise never be asked
-        if parents := waiting_parents(check, still_in):
-            return parents[0]
+    # why: once warning signs say "hospital now", more questions can't change what they should do
+    if urgency_from_points(check.points) == "hospital_now":
+        return None
+
+    # 1. warning signs first (safety beats asking fewer questions)
+    for question in questions:
+        if question.seriousness and can_ask(question, check, still_in):
+            return question
+    # why: a warning sign blocked by an unanswered 'only if' question would otherwise never be asked
+    if parents := waiting_parents(check, still_in):
+        return parents[0]
 
     # 2. stop if the advice is clear enough, or we've asked enough
     if check.questions_asked >= MAX_QUESTIONS:
@@ -367,18 +370,18 @@ def result(check: Check) -> Result:
 def advice_for(check: Check, best: Injury, urgency: str) -> Injury:
     """The injury whose steps to show.
 
-    why: when the advice is "hospital now" but the likeliest injury is a home-care one (a worse injury
-    is still possible, or warning signs added up), its home-care steps ("heals in 2 weeks") would
-    contradict the heading. Use the likeliest hospital-level injury of the same kind instead.
+    why: when the advice is more urgent than the likeliest injury (a worse injury is still possible,
+    or warning signs added up), its steps ("heals in 2 weeks") would contradict the heading. Use the
+    likeliest injury of the same kind whose own level matches the advice instead.
     """
     injuries = load_content().injuries
 
     def level(injury: Injury) -> str:
         return injury.child_urgency if check.child else injury.urgency
 
-    if urgency != "hospital_now" or level(best) == "hospital_now":
+    if level(best) == urgency:
         return best
-    same_kind = [i for i in injuries.values() if set(i.categories) & set(best.categories) and level(i) == "hospital_now"]
+    same_kind = [i for i in injuries.values() if set(i.categories) & set(best.categories) and level(i) == urgency]
     return max(same_kind, key=lambda i: check.scores[i.id]) if same_kind else best
 
 
