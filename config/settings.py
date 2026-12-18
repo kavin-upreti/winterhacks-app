@@ -29,7 +29,8 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]  # why: crash loudly if it is missi
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 
-ALLOWED_HOSTS = []
+# why: the server's address comes from .env (e.g. its public IP); empty = only localhost while DEBUG is on
+ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if host]
 
 
 # Application definition

@@ -1,0 +1,15 @@
+# systemd keeps the app running and restarts it if it crashes or the server reboots.
+[Unit]
+Description=WinterHacks first-aid app (gunicorn)
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/winterhacks-app
+# why: ONE worker process, because the classifier needs ~1 GB and the server has 2 GB; 4 threads so a slow
+# photo check doesn't block other visitors. timeout 120: the very first photo also downloads DINOv2 (~350 MB) once.
+ExecStart=/home/ubuntu/winterhacks-app/.venv/bin/gunicorn config.wsgi --bind 127.0.0.1:8000 --workers 1 --threads 4 --timeout 120
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
