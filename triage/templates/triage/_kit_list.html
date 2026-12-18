@@ -1,0 +1,3 @@
+{% load source %}<ul class="kit">
+{% for item in items %}  <li><label><input type="checkbox" data-kit="{{ item.id }}"><span><strong>{{ item.item }}</strong><small>{{ item.why }} <a href="{{ item.source }}" target="_blank" rel="noopener">{{ item.source|site_name }}</a></small></span></label></li>
+{% endfor %}</ul>

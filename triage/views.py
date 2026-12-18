@@ -492,6 +492,15 @@ def guide_groups() -> list[tuple[content.Category, list[engine.Injury]]]:
     ]
 
 
+def prepare(request):
+    """Be prepared: emergency numbers, what to keep at home, and winter safety."""
+    items = content.kit()
+    return render(request, "triage/prepare.html", {
+        "kit": [i for i in items if i.section == "kit"],
+        "medicines": [i for i in items if i.section == "medicine"],
+    })
+
+
 def myths(request):
     """The myth-buster game: true or myth, then the real answer and its source."""
     return render(request, "triage/myths.html", {"myths": content.myths(), "topics": content.MYTH_TOPICS})

@@ -195,3 +195,23 @@ def myths() -> list[Myth]:
             raise ValueError(f"myths.csv: {row['claim']!r} needs a source link")
         found.append(Myth(row["topic"], row["claim"], row["answer"] == "myth", row["explain"], row["source"]))
     return found
+
+
+@dataclass(frozen=True)
+class KitItem:
+    id: str  # for the browser to remember what's ticked
+    section: str  # "kit" or "medicine"
+    item: str
+    why: str
+    source: str
+
+
+@cache
+def kit() -> list[KitItem]:
+    """What to keep at home, from NHS and WHO lists. why: Patti never names a dose; the packet and chemist do."""
+    found = []
+    for n, row in enumerate(read_csv("kit.csv")):
+        if row["section"] not in ("kit", "medicine") or not row["source"].startswith("https://"):
+            raise ValueError(f"kit.csv: bad section or source for {row['item']!r}")
+        found.append(KitItem(f"{row['section']}-{n}", row["section"], row["item"], row["why"], row["source"]))
+    return found

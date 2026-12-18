@@ -644,3 +644,11 @@ class MythTests(TestCase):
         page = self.client.get(reverse("triage:myths"))
         self.assertContains(page, "Myth or fact?")
         self.assertContains(page, "Tip your head back to stop a nosebleed")
+
+
+class PrepareTests(TestCase):
+    def test_prepare_page_lists_the_kit_with_sources(self):
+        page = self.client.get(reverse("triage:prepare"))
+        self.assertContains(page, "1800 116 117")
+        self.assertEqual(len(page.context["kit"]) + len(page.context["medicines"]), len(content.kit()))
+        self.assertTrue(all(item.source.startswith("https://") for item in content.kit()))

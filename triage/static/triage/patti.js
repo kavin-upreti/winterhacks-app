@@ -333,3 +333,29 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
   game.querySelector("[data-myth-again]").addEventListener("click", start);
   start();
 });
+
+// The home kit checklist: ticks are kept in this browser only (localStorage), never sent anywhere.
+(() => {
+  const boxes = [...document.querySelectorAll("[data-kit]")];
+  if (!boxes.length) return;
+  const KEY = "patti-kit";
+  const count = document.querySelector("[data-kit-count]");
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { saved = {}; }
+  const update = () => {
+    const have = boxes.filter((box) => box.checked).length;
+    if (count) {
+      count.hidden = false;
+      count.textContent = have === boxes.length ? "You have everything on the list." : `You have ${have} of ${boxes.length} things.`;
+    }
+  };
+  boxes.forEach((box) => {
+    box.checked = Boolean(saved[box.dataset.kit]);
+    box.addEventListener("change", () => {
+      saved[box.dataset.kit] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private mode: ticks just aren't remembered */ }
+      update();
+    });
+  });
+  update();
+})();

@@ -544,6 +544,36 @@ body.serious .timer-run { background: color-mix(in oklab, var(--blue) 30%, var(-
 .myth-end { max-width: 820px; padding: clamp(24px, 4vw, 44px); border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); }
 .myth-end-score { font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -0.02em; margin-bottom: 8px; }
 
+/* ---------- be prepared ---------- */
+
+.numbers { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.numbers a { display: grid; gap: 2px; padding: 20px 22px; border-radius: var(--r-panel); border: 1px solid var(--line); background: var(--raised); color: var(--text); text-decoration: none; }
+.numbers a:hover { background: var(--raised-hover); }
+.numbers b { font-size: 30px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.numbers span { color: var(--muted); font-size: 15px; }
+.numbers li:first-child a { border-color: var(--copper); background: var(--copper-soft); color: var(--ink); }
+.numbers li:first-child span { color: color-mix(in oklab, var(--ink) 70%, var(--copper)); }
+
+.kit { list-style: none; margin: 16px 0 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+.kit li { border-bottom: 1px solid var(--line); }
+.kit label { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 0; cursor: pointer; }
+.kit input { width: 22px; height: 22px; margin: 2px 0 0; }
+.kit span { display: grid; gap: 2px; }
+.kit strong { font-weight: 500; }
+.kit small { font-size: 15px; color: var(--muted); }
+.kit small a { font-size: 13px; }
+.kit input:checked + span strong { color: var(--blue); }
+.kit-count { margin-top: 12px; font-weight: 500; color: var(--blue); }
+
+.winter-grid { display: grid; gap: 16px; margin-top: 16px; }
+.winter-grid article { display: grid; gap: 8px; align-content: start; padding: 22px 24px; border-radius: var(--r-panel); background: var(--sunk); }
+.winter-grid h3 { font-size: 19px; }
+.winter-grid .source { margin-top: 4px; }
+@media (min-width: 720px) {
+  .numbers { grid-template-columns: repeat(3, 1fr); }
+  .winter-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
 /* ---------- photo ---------- */
 
 .drop {

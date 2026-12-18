@@ -52,4 +52,13 @@
   {% endfor %}
   </ul>
 </section>
+
+<section class="more-in">
+  <h2>Also in Patti</h2>
+  <div class="more-in-grid">
+    <a class="tile" href="{% url 'triage:myths' %}"><strong>Myth or fact?</strong><span>Haldi on a cut? Toothpaste on a burn? A quick game with 32 first-aid myths, each checked against official advice.</span></a>
+    <a class="tile" href="{% url 'triage:prepare' %}"><strong>Be prepared</strong><span>Emergency numbers, a home first-aid kit checklist, and the winter dangers of angithis and heaters.</span></a>
+    <a class="tile" href="{% url 'triage:injury_list' %}"><strong>First-aid guide</strong><span>Every injury Patti knows: what to do, what not to do, and when to see a doctor.</span></a>
+  </div>
+</section>
 {% endblock %}

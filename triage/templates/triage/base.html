@@ -19,6 +19,7 @@
       <a href="{% url 'triage:who' %}"{% if "/check/" in path %} aria-current="page"{% endif %}>Check an injury</a>
       <a href="{% url 'triage:injury_list' %}"{% if "/injuries/" in path %} aria-current="page"{% endif %}>First-aid guide</a>
       <a href="{% url 'triage:myths' %}"{% if "/myths/" in path %} aria-current="page"{% endif %}>Myth or fact?</a>
+      <a href="{% url 'triage:prepare' %}"{% if "/prepare/" in path %} aria-current="page"{% endif %}>Be prepared</a>
     </nav>
     <a class="call" href="tel:112">Emergency <b>112</b></a>
   </div>
@@ -40,6 +41,7 @@
         <li><a href="{% url 'triage:who' %}">Check an injury</a></li>
         <li><a href="{% url 'triage:injury_list' %}">First-aid guide</a></li>
         <li><a href="{% url 'triage:myths' %}">Myth or fact?</a></li>
+        <li><a href="{% url 'triage:prepare' %}">Be prepared</a></li>
       </ul>
     </div>
     <div>

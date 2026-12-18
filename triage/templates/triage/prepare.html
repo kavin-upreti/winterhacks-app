@@ -1,0 +1,62 @@
+{% extends "triage/base.html" %}
+{% load source %}
+{% block title %}Be prepared · Patti{% endblock %}
+{% block content %}
+<h1>Be ready before it happens</h1>
+<p class="lead gap-top">A minute now saves panic later: save the numbers, check what's in the cupboard, and know the winter dangers.</p>
+
+<section class="section" id="numbers">
+  <h2>Numbers to save</h2>
+  <ul class="numbers">
+    <li><a href="tel:112"><b>112</b><span>All emergencies: police, fire and ambulance</span></a></li>
+    <li><a href="tel:108"><b>108</b><span>Ambulance (in most states)</span></a></li>
+    <li><a href="tel:1800116117"><b>1800 116 117</b><span>Poison helpline, AIIMS Delhi. Free, open 24 hours</span></a></li>
+  </ul>
+  <p class="source">Poison helpline: <a href="https://aiims.edu/index.php/en/npic_intro" target="_blank" rel="noopener">aiims.edu</a></p>
+</section>
+
+<div class="split section">
+  <section>
+    <h2>Your home first-aid kit</h2>
+    <p class="muted" style="margin-top:8px">Tick what you have. Patti remembers it on this device only.</p>
+    <p class="kit-count" data-kit-count hidden></p>
+    {% include "triage/_kit_list.html" with items=kit %}
+    <h2 class="section" style="margin-top:48px">Medicines to keep</h2>
+    <p class="muted" style="margin-top:8px">Always follow the dose on the packet. Never give aspirin to anyone under 16. A chemist can tell you what's right for your family.</p>
+    {% include "triage/_kit_list.html" with items=medicines %}
+  </section>
+  <aside class="side">
+    <section class="side-box">
+      <h2>Keep it safe</h2>
+      <ul class="plain">
+        <li>Keep medicines high up or locked away, out of children's reach.</li>
+        <li>Store them somewhere cool and dry.</li>
+        <li>Check the dates now and then. Medicines go out of date, so don't buy too much.</li>
+      </ul>
+      <p class="source">Source: <a href="https://www.nhsgrampian.org/your-health/home-medicine-cabinet/" target="_blank" rel="noopener">nhsgrampian.org</a></p>
+    </section>
+  </aside>
+</div>
+
+<section class="section winter" id="winter">
+  <h2>Winter dangers at home</h2>
+  <div class="winter-grid">
+    <article>
+      <h3>Angithi, coal and wood fires</h3>
+      <p>Burning coal or wood makes carbon monoxide, a gas with no colour and no smell. Keep rooms well ventilated. A headache, dizziness or feeling sick near a fire means: get into fresh air.</p>
+      <p class="source"><a href="https://www.nhs.uk/conditions/carbon-monoxide-poisoning/" target="_blank" rel="noopener">nhs.uk</a></p>
+    </article>
+    <article>
+      <h3>Heaters and hot water</h3>
+      <p>Room heaters, hot water and bonfires are everywhere in winter. If a burn happens, cool running water for 20 minutes is the first aid, not ice, toothpaste or ghee.</p>
+      <p class="source"><a href="{% url 'triage:injury_list' %}#burned">Burns in the first-aid guide</a></p>
+    </article>
+    <article>
+      <h3>Chilblains and cold fingers</h3>
+      <p>Let cold skin warm up slowly at room temperature. Holding it at a heater or in hot water makes chilblains worse, and rubbing frostbite damages the skin.</p>
+      <p class="source"><a href="{% url 'triage:injury_list' %}#cold">Cold injuries in the first-aid guide</a></p>
+    </article>
+  </div>
+  <p class="gap-top"><a class="btn btn-quiet btn-small" href="{% url 'triage:myths' %}">Test yourself: myth or fact?</a></p>
+</section>
+{% endblock %}
