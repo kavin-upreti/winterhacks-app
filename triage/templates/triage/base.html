@@ -7,15 +7,18 @@
 <meta name="description" content="Hurt? Answer a few questions and Patti tells you how serious it looks and what to do right now. First-aid help, not a diagnosis.">
 <meta name="theme-color" content="{% block theme %}#F3F6FA{% endblock %}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='9' width='30' height='14' rx='7' fill='%23E5A33C'/%3E%3Crect x='11' y='9' width='10' height='14' fill='%23FCFDFF'/%3E%3C/svg%3E">
-<link rel="preload" href="{% static 'triage/bricolage-grotesque-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'triage/atkinson-hyperlegible-next-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'triage/patti.css' %}">
+{# why: set before the first paint, so the phone menu never flashes open and then snaps shut #}
+<script>document.documentElement.classList.add("has-menu")</script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% with path=request.path %}
 <header class="top">
   <div class="wrap">
     <a class="wordmark" href="{% url 'triage:home' %}" translate="no">{% include "triage/_plaster.html" %}Patti</a>
-    <nav class="nav" aria-label="Main">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" hidden>Menu</button>
+    <nav class="nav" id="main-nav" aria-label="Main">
       <a href="{% url 'triage:who' %}"{% if "/check/" in path %} aria-current="page"{% endif %}>Check an injury</a>
       <a href="{% url 'triage:injury_list' %}"{% if "/injuries/" in path %} aria-current="page"{% endif %}>First-aid guide</a>
       <a href="{% url 'triage:myths' %}"{% if "/myths/" in path %} aria-current="page"{% endif %}>Myth or fact?</a>
@@ -28,6 +31,7 @@
 </header>
 {% if request.COOKIES.lang == "hi" %}<p class="wrap hindi-note" translate="no" lang="hi">यह हिंदी AI (Amazon Bedrock) से अनुवाद की गई है। कुछ समझ न आए तो <b>English</b> पर जाएं।</p>{% endif %}
 <main>
+{% block band %}{% endblock %}
   <div class="wrap">
 {% block content %}{% endblock %}
   </div>

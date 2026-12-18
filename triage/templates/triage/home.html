@@ -1,7 +1,9 @@
 {% extends "triage/base.html" %}
 {% load person %}
-{% block content %}
-<section class="hero">
+{% block body_class %}home{% endblock %}
+{% block band %}
+<section class="band">
+<div class="wrap hero">
   <div>
     <h1>How serious is this injury?</h1>
     <p class="lead">For burns, cuts, falls, knocks, bites and cold injuries. Answer a few quick questions and Patti tells you if home care is enough, what to do right now, and why.</p>
@@ -21,10 +23,10 @@
     <div class="demo-think">
       <h3>It could be</h3>
       <ul class="could">
-        <li data-demo-row="small">Small burn (red skin, no blisters)<span class="bar"><i style="width:100%"></i></span></li>
-        <li data-demo-row="blister">Small burn with blisters<span class="bar"><i style="width:100%"></i></span></li>
-        <li data-demo-row="big">Big burn (bigger than a palm)<span class="bar"><i style="width:100%"></i></span></li>
-        <li data-demo-row="deep">Deep burn (white, brown or black skin)<span class="bar"><i style="width:100%"></i></span></li>
+        <li data-demo-row="small">Small burn (red skin, no blisters)<span class="bar"><i style="width:70%"></i></span></li>
+        <li data-demo-row="blister">Small burn with blisters<span class="bar"><i style="width:55%"></i></span></li>
+        <li data-demo-row="big">Big burn (bigger than a palm)<span class="bar"><i style="width:40%"></i></span></li>
+        <li data-demo-row="deep">Deep burn (white, brown or black skin)<span class="bar"><i style="width:30%"></i></span></li>
       </ul>
     </div>
     <div class="demo-result" data-demo-result data-shown="false">
@@ -35,8 +37,10 @@
     </div>
     <figcaption class="demo-caption">An example check. Yours takes about a minute.</figcaption>
   </figure>
+</div>
 </section>
-
+{% endblock %}
+{% block content %}
 <section class="glance" id="glance">
   <div class="glance-head">
     <h2>First aid at a glance</h2>
@@ -45,6 +49,7 @@
   <ul class="glance-list">
   {% for category in categories %}
     <li>
+      {% include "triage/_pict.html" with name=category.id %}
       <h3><a href="{% url 'triage:injury_list' %}#{{ category.id }}">{{ category.label }}</a></h3>
       <p>{{ category.do_now|person:False }}</p>
       <a class="more" href="{% url 'triage:injury_list' %}#{{ category.id }}">More<span class="visually-hidden"> about {{ category.label|lower }}</span></a>

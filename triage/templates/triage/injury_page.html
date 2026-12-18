@@ -21,7 +21,7 @@
       <a class="btn btn-main btn-wide gap-top" href="{% url 'triage:who' %}">Check an injury</a>
     </section>
     {% if related %}<section><h2 class="small" style="font-size:16px">Other {{ category.label|lower }} injuries</h2>
-      <ul class="related">{% for other in related %}<li><a href="{% url 'triage:injury_page' other.id %}">{{ other.name }}<span>{% with level=other.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></a></li>{% endfor %}</ul>
+      <ul class="related">{% for other in related %}<li><a href="{% url 'triage:injury_page' other.id %}">{{ other.name }}<span class="{{ other.urgency }}">{% with level=other.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></a></li>{% endfor %}</ul>
     </section>{% endif %}
   </aside>
 </div>

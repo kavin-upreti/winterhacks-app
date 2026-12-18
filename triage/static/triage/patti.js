@@ -21,6 +21,18 @@ const HI = {
 };
 const t = (english) => (HINDI && HI[english]) || english;
 
+// Phone menu: the nav links fold behind one "Menu" button on narrow screens.
+// why: five links don't fit across a phone; without JavaScript the button stays hidden and the links simply wrap.
+document.querySelectorAll(".menu-btn").forEach((button) => {
+  const nav = document.getElementById(button.getAttribute("aria-controls"));
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("open", open);
+  });
+});
+
 // The "Listen to these steps" button: plays Polly's audio, tap again to pause.
 // why: the browser's own audio player is small and fiddly, and showed nothing useful when Polly failed.
 document.querySelectorAll("[data-listen]").forEach((button) => {
@@ -76,11 +88,12 @@ document.querySelectorAll("[data-demo]").forEach((demo) => {
   const buttons = Object.fromEntries([...demo.querySelectorAll("[data-demo-a]")].map((b) => [b.dataset.demoA, b]));
   // each step: the question shown, the answer "tapped", then the bar widths after that answer (0 = ruled out)
   const script = [
-    { q: "Does any part of the burn look white, grey, black, or dark and leathery?", a: "no", bars: { small: 100, blister: 100, big: 70, deep: 0 } },
-    { q: "Is the burn bigger than the palm of their hand?", a: "no", bars: { small: 100, blister: 100, big: 0, deep: 0 } },
+    { q: "Does any part of the burn look white, grey, black, or dark and leathery?", a: "no", bars: { small: 80, blister: 65, big: 45, deep: 0 } },
+    { q: "Is the burn bigger than the palm of their hand?", a: "no", bars: { small: 85, blister: 75, big: 0, deep: 0 } },
     { q: "Are there any blisters? (bubbles on the skin with water inside)", a: "yes", bars: { small: 12, blister: 100, big: 0, deep: 0 } },
   ];
-  const start = { small: 100, blister: 100, big: 100, deep: 100 };
+  // why: uneven from the start, so the bars read as "how likely" (all at 100% looked like a broken chart)
+  const start = { small: 70, blister: 55, big: 40, deep: 30 };
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   let paused = false;
   demo.addEventListener("mouseenter", () => { paused = true; });

@@ -26,7 +26,7 @@
     {% include "triage/_dont.html" %}
     {% if found.reasons or found.child_careful %}<section class="side-box"><h2>Why we said this</h2><ul class="plain">{% for text, unsure in found.reasons %}<li>{{ text|person:you }}{% if unsure %} You weren't sure about this one, so we're playing it safe.{% endif %}</li>{% endfor %}{% if found.child_careful %}<li>Children's skin and bodies need a bit more care, so we're being more careful.</li>{% endif %}</ul></section>{% endif %}
     {% if warning_signs and found.urgency != "hospital_now" %}<section class="side-box"><h2>See a doctor if</h2><ul class="plain">{% for sign in warning_signs %}<li>{{ sign.sign|person:you|capfirst }}</li>{% endfor %}</ul></section>{% endif %}
-    {% if found.also %}<section><h2 style="font-size:16px">Could also be</h2><ul class="related">{% for injury in found.also %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}<span>{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></a></li>{% endfor %}</ul></section>{% endif %}
+    {% if found.also %}<section><h2 style="font-size:16px">Could also be</h2><ul class="related">{% for injury in found.also %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}<span class="{{ injury.urgency }}">{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></a></li>{% endfor %}</ul></section>{% endif %}
     <section class="panel">
       <h2>{% if found.urgency == "home" %}Tell someone{% else %}Going to a doctor?{% endif %}</h2>
       <p class="muted small" style="margin-top:6px">A one-page summary of {% if you %}your{% else %}their{% endif %} answers and Patti's advice, to show the doctor or send to family.</p>
