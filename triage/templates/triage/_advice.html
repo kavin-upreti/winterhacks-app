@@ -9,6 +9,7 @@
   <noscript><p class="small muted" style="margin-top:12px">Listen to these steps:</p><audio controls preload="none" src="{% url 'triage:read_aloud' advice_group %}"></audio></noscript>
   <p class="listen-error" data-listen-error hidden>Reading aloud isn't working right now. The steps are all written here.</p>
 </div>{% endif %}
+{% include "triage/_timer.html" %}
 <ol class="steps">{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
 {% if advice.note and not found.raised %}<p class="note gap-top">{{ advice.note|person:you }}</p>{% endif %}
 <p class="source">Based on <a href="{{ advice.source }}" rel="noopener">{{ advice.source|site_name }}</a> guidance</p>

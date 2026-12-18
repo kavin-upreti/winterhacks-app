@@ -11,6 +11,7 @@
       <h1>{% if found.urgency == "hospital_now" %}Go to a hospital now{% elif found.urgency == "doctor_today" %}See a doctor today{% else %}You can care for this at home{% endif %}</h1>
       {% with level=found.urgency %}{% include "triage/_ruler.html" %}{% endwith %}
       {% if found.urgency == "hospital_now" %}{% include "triage/_calls.html" %}{% endif %}
+      {% if found.urgency != "home" %}<div class="actions">{% include "triage/_find_care.html" with level=found.urgency %}</div>{% endif %}
       <p class="best">Most likely: <a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a></p>
     </section>
     {% if stopped_early %}<p class="note" style="margin-top:20px">We stopped early, so we're being extra careful. <a href="{% url 'triage:question' %}">Answer a few more questions</a> for a more exact answer.</p>{% endif %}

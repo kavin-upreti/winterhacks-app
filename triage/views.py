@@ -386,6 +386,7 @@ def result(request):
             "found": found,
             "advice": content.advice().get(found.best.advice_group),
             "advice_group": found.best.advice_group,
+            "timer": content.timers().get(found.best.advice_group),
             "cut_advice": cut_advice(check, found),
             "warning_signs": warning_signs(found.best),
             "stopped_early": stopped_early,
@@ -455,6 +456,7 @@ def injury_page(request, injury_id: str):
             "warning_signs": warning_signs(injury),
             "advice": content.advice().get(injury.advice_group),
             "advice_group": injury.advice_group,
+            "timer": content.timers().get(injury.advice_group),
             "category": content.categories().get(injury.categories[0]) if injury.categories else None,
             # why: the other injuries of the same kind, so people can compare and move around the guide
             "related": [

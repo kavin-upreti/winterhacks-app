@@ -466,6 +466,17 @@ body.serious .side-box.dont { background: color-mix(in oklab, var(--copper) 22%,
 .related a:hover { color: var(--link); }
 .related span { color: var(--muted); font-size: 14px; white-space: nowrap; }
 
+/* ---------- first-aid timer ---------- */
+
+.timer { margin-top: 12px; }
+.timer-run { display: grid; gap: 10px; max-width: 420px; padding: 20px 22px; border-radius: var(--r-panel); background: color-mix(in oklab, var(--blue) 20%, var(--paper)); color: var(--ink); }
+body.serious .timer-run { background: color-mix(in oklab, var(--blue) 30%, var(--ink)); color: var(--paper); }
+.timer-label { font-weight: 500; }
+.timer-time { font-size: 56px; font-weight: 650; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.timer-bar { display: block; height: 8px; border-radius: 99px; background: color-mix(in oklab, var(--blue) 18%, var(--paper)); overflow: hidden; }
+.timer-bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: inherit; transition: width 1s linear; }
+.timer-done { margin-top: 12px; max-width: 420px; padding: 14px 18px; border-radius: var(--r-control); background: var(--copper-soft); color: var(--ink); font-weight: 500; }
+
 /* ---------- photo ---------- */
 
 .drop {

@@ -139,3 +139,27 @@ def places() -> dict[str, Place]:
         check_placeholders(row["label"], f"where.csv: {row['id']} label")
         found[row["id"]] = Place(row["id"], row["label"], given)
     return found
+
+
+@dataclass(frozen=True)
+class Timer:
+    """A countdown for a timed first-aid step, e.g. 20 minutes of cool water on a burn."""
+
+    minutes: int
+    label: str  # what to keep doing while it runs
+    done: str  # what to say when it ends
+
+
+@cache
+def timers() -> dict[str, Timer]:
+    """Timers by advice group. why: each one repeats a time already in that group's own steps (steps.csv)."""
+    found = {}
+    for row in read_csv("timers.csv"):
+        group = row["advice_group"]
+        if group not in advice():
+            raise ValueError(f"timers.csv: unknown advice group {group!r}")
+        minutes = int(row["minutes"])
+        if not 1 <= minutes <= 60:
+            raise ValueError(f"timers.csv: {group} minutes must be 1-60, not {minutes}")
+        found[group] = Timer(minutes, row["label"], row["done"])
+    return found

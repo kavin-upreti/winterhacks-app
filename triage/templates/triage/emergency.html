@@ -9,6 +9,7 @@
     <h1>Go to a hospital now</h1>
     {% with level="hospital_now" %}{% include "triage/_ruler.html" %}{% endwith %}
     {% include "triage/_calls.html" %}
+    <div class="actions">{% include "triage/_find_care.html" with level="hospital_now" %}</div>
   </section>
   <aside class="side">
     <section class="side-box">

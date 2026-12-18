@@ -1,0 +1,15 @@
+{% if timer %}{# hidden until patti.js runs: a timer needs JavaScript #}
+<div class="timer" data-timer data-seconds="{% widthratio timer.minutes 1 60 %}" data-done="{{ timer.done }}" hidden>
+  <button type="button" class="btn btn-quiet btn-small" data-timer-start>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7v4l2.5 2M8 2h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Start a {{ timer.minutes }}-minute timer
+  </button>
+  <div class="timer-run" data-timer-run hidden>
+    <p class="timer-label">{{ timer.label }}</p>
+    <p class="timer-time" data-timer-time>{{ timer.minutes }}:00</p>
+    <span class="timer-bar"><i data-timer-bar></i></span>
+    <div class="actions"><button type="button" class="btn btn-quiet btn-small" data-timer-pause>Pause</button><button type="button" class="btn btn-quiet btn-small" data-timer-stop>Stop</button></div>
+  </div>
+  <p class="timer-done" data-timer-done role="status" hidden></p>
+</div>
+{% endif %}

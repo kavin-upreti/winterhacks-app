@@ -1,0 +1,15 @@
+advice_group,minutes,label,done
+burn_cool_cover,20,Keep the burn under cool running water,20 minutes done. Carry on with the next step.
+burn_blister_care,20,Keep the burn under cool running water,20 minutes done. Carry on with the next step.
+burn_hospital,20,Keep cooling the burn under running water,20 minutes done. Keep it loosely covered on the way to hospital.
+burn_electric,20,Keep cooling the burn under running water,20 minutes done. Carry on with the next step.
+rabies_risk,15,Keep washing with soap and running water,15 minutes done. Carry on with the next step.
+nosebleed_care,15,"Keep pinching the soft part of the nose, without letting go","15 minutes are up. If it's still bleeding, go to a hospital."
+bruise_care,20,Keep the wrapped ice pack on,20 minutes done. Take the ice pack off now.
+sprain_care,20,Keep the wrapped ice pack on,20 minutes done. Take the ice pack off now.
+broken_care,20,Keep the wrapped ice pack on,20 minutes done. Take the ice pack off now.
+black_eye_care,20,Keep the wrapped ice around the eye,20 minutes done. Take the ice off now.
+body_knock_care,20,Keep the wrapped cold pack on,20 minutes done. Take the cold pack off now.
+face_knock_care,20,Keep the wrapped cold pack on,20 minutes done. Take the cold pack off now.
+insect_bite_care,20,Keep the wrapped ice pack or cold cloth on,20 minutes done. Take it off now.
+sting_care,20,Keep the wrapped ice pack or cold cloth on,20 minutes done. Take it off now.
