@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from functools import cache
 
-from triage.engine import read_csv
+from triage.engine import load_content, read_csv
 
 
 @dataclass(frozen=True)
@@ -21,6 +21,7 @@ class DangerCheck:
     categories: tuple[str, ...]  # ("*",) = asked for every category
     while_waiting: str  # what to do until help arrives, shown on the emergency page
     source: str  # where the advice comes from
+    injury: str  # the injury a "yes" means, ruled out when they say "no" ("" = none)
 
 
 @cache
@@ -34,7 +35,10 @@ def categories() -> dict[str, Category]:
 @cache
 def danger_checks() -> list[DangerCheck]:
     checks = [
-        DangerCheck(row["id"], row["text"], tuple(row["categories"].split("|")), row["while_waiting"], row["source"])
+        DangerCheck(
+            row["id"], row["text"], tuple(row["categories"].split("|")), row["while_waiting"], row["source"],
+            row.get("injury") or "",
+        )
         for row in read_csv("danger.csv")
     ]
     # why: fail loudly on typos, so a danger question is never silently skipped
@@ -48,6 +52,8 @@ def danger_checks() -> list[DangerCheck]:
             raise ValueError(f"danger.csv: {check.id} needs both text and while_waiting")
         if unknown := set(check.categories) - known:
             raise ValueError(f"danger.csv: {check.id} has unknown categories {sorted(unknown)}")
+        if check.injury and check.injury not in load_content().injuries:
+            raise ValueError(f"danger.csv: {check.id} points to unknown injury {check.injury!r}")
     return checks
 
 

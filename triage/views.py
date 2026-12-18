@@ -58,6 +58,7 @@ def begin_questions(request, known_injury: str | None = None):
             child=flow.get("child", False),
             photo_scores=flow.get("photo_scores"),
             photo_sure=flow.get("photo_sure", False),
+            ruled_out=flow.get("ruled_out"),
         )
     save_check(request, check)
     return redirect("triage:question")
@@ -106,7 +107,8 @@ def danger(request):
         if all(reply in REPLIES for reply in replies):
             hits = [check.id for check, reply in zip(checks, replies) if reply in (engine.YES, engine.NOT_SURE)]
             # why: save both every time, so going back and answering differently never leaves old answers behind
-            save_flow(request, danger_hits=hits, danger_ok=not hits)
+            ruled_out = [check.injury for check in checks if check.injury and check.id not in hits]
+            save_flow(request, danger_hits=hits, danger_ok=not hits, ruled_out=ruled_out)
             if hits:
                 return redirect("triage:emergency")
             if category == BITE_CATEGORY:
@@ -226,7 +228,7 @@ def result(request):
 def warning_signs(injury: engine.Injury) -> list[engine.Question]:
     """The warning-sign questions that apply to this injury: the 'see a doctor if...' list."""
     data = engine.load_content()
-    return [q for q in data.questions.values() if q.seriousness and data.cells.get((injury.id, q.id))]
+    return [q for q in data.questions.values() if q.sign and data.cells.get((injury.id, q.id))]
 
 
 def emergency(request):

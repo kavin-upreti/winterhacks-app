@@ -30,6 +30,7 @@ CHANCE_OF_YES = {"y": 0.9, "s": 0.5, "n": 0.1, "": 0.5}
 CATEGORY_BOOST = 5.0  # injuries in the chosen "what happened?" category start this many times higher
 PHOTO_STRENGTH = {True: 3.0, False: 1.0}  # how much the photo counts when it was sure / unsure
 KNOWN_OTHERS = 0.001  # when they told us the injury (e.g. "a dog bit me"), everything else starts this low
+RULED_OUT = 0.01  # an injury they said "no" to in the danger step (e.g. "was it electricity?") starts this low
 # still in the running = score at least 25% of the leader's.
 # why: must be above 1 / CATEGORY_BOOST, or every injury outside the chosen category stays a contender
 CONTENDER_CUT = 0.25
@@ -60,6 +61,7 @@ class Question:
     seriousness: int  # points a yes (or not sure) adds; 0 = not a warning sign
     only_if: tuple[str, str] | None  # (question id, answer) that must have been given first
     because: str = ""  # shown on the result page when a yes / not sure made the advice more careful
+    sign: str = ""  # the "see a doctor if..." line, e.g. "any part of it turns white" ("" = not listed)
 
 
 @dataclass(frozen=True)
@@ -123,7 +125,8 @@ def load_content() -> Content:
         if only_if and (len(only_if) != 2 or only_if[1] not in (YES, NO, NOT_SURE)):
             raise ValueError(f"questions.csv: {row['id']} only_if must look like question=yes, not {row['only_if']!r}")
         questions[row["id"]] = Question(
-            row["id"], row["text"], int(row["seriousness"]), only_if, (row.get("because") or "").strip()
+            row["id"], row["text"], int(row["seriousness"]), only_if,
+            (row.get("because") or "").strip(), (row.get("sign") or "").strip(),
         )
     for question in questions.values():
         if question.only_if and question.only_if[0] not in questions:
@@ -193,10 +196,35 @@ def can_ask(question: Question, check: Check, still_in: list[str]) -> bool:
     """Not asked yet, its 'only if' is met, and it says something about at least one contender."""
     if question.id in check.answers:
         return False
-    if question.only_if and check.answers.get(question.only_if[0]) != question.only_if[1]:
+    if question.only_if and not gate_open(question, check):
         return False
     cells = load_content().cells
     return any(cells.get((injury, question.id), "") for injury in still_in)
+
+
+def gate_open(question: Question, check: Check) -> bool:
+    """True if the question's 'only if' answer was given.
+
+    why: "not sure" opens a "...=no" gate, so a doubt (e.g. "was it the sun?") never hides a warning sign
+    """
+    parent, needed = question.only_if
+    given = check.answers.get(parent)
+    return given == needed or (needed == NO and given == NOT_SURE)
+
+
+def waiting_parents(check: Check, still_in: list[str]) -> list[Question]:
+    """Unanswered questions that a relevant warning sign depends on (ask these first, so it can be asked)."""
+    data = load_content()
+    parents = []
+    for question in data.questions.values():
+        if not (question.seriousness and question.only_if) or question.only_if[0] in check.answers:
+            continue
+        if not any(data.cells.get((injury, question.id), "") for injury in still_in):
+            continue
+        parent = data.questions[question.only_if[0]]
+        if can_ask(parent, check, still_in) and parent not in parents:
+            parents.append(parent)
+    return parents
 
 
 def information_gain(question: Question, check: Check, still_in: list[str]) -> float:
@@ -223,6 +251,7 @@ def start(
     photo_scores: dict[str, float] | None = None,
     photo_sure: bool = False,
     known_injury: str | None = None,
+    ruled_out: list[str] | None = None,
 ) -> Check:
     """Starting scores from what we already know."""
     injuries = load_content().injuries
@@ -240,8 +269,14 @@ def start(
         if photo_scores and injury.photo_family:
             photo_score = min(max(photo_scores.get(injury.photo_family, 0.0), 0.0), 1.0)  # keep it within 0..1
             score *= 1 + photo_score * PHOTO_STRENGTH[photo_sure]
+        # why: low, not zero, so a mistaken tap in the danger step can still be outvoted by later answers
+        if ruled_out and injury.id in ruled_out:
+            score *= RULED_OUT
         scores[injury.id] = score
-    start_with = {"category": category, "child": child, "photo_scores": photo_scores, "photo_sure": photo_sure}
+    start_with = {
+        "category": category, "child": child, "photo_scores": photo_scores, "photo_sure": photo_sure,
+        "ruled_out": ruled_out,
+    }
     return Check(child=child, scores=rescaled(scores), start_with=start_with)
 
 
@@ -255,6 +290,9 @@ def next_question(check: Check) -> Question | None:
         for question in questions:
             if question.seriousness and can_ask(question, check, still_in):
                 return question
+        # why: a warning sign blocked by an unanswered 'only if' question would otherwise never be asked
+        if parents := waiting_parents(check, still_in):
+            return parents[0]
 
     # 2. stop if the advice is clear enough, or we've asked enough
     if check.questions_asked >= MAX_QUESTIONS:
@@ -351,7 +389,8 @@ def reasons(check: Check) -> list[tuple[str, bool]]:
 def warning_signs_left(check: Check) -> bool:
     """True if a warning sign that applies to the current contenders hasn't been asked yet."""
     still_in = contenders(check)
-    return any(q.seriousness and can_ask(q, check, still_in) for q in load_content().questions.values())
+    askable = any(q.seriousness and can_ask(q, check, still_in) for q in load_content().questions.values())
+    return askable or bool(waiting_parents(check, still_in))
 
 
 def undo(check: Check) -> Check:

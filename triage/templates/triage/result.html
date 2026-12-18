@@ -9,5 +9,5 @@
 <p>[PLACEHOLDER: steps for {{ found.best.advice_group }}, one at a time]</p>
 {% if found.reasons or found.child_careful %}<h2>Why we said this</h2><ul>{% for text, unsure in found.reasons %}<li>{{ text }}{% if unsure %} You weren't sure about this one, so we're playing it safe.{% endif %}</li>{% endfor %}{% if found.child_careful %}<li>Children's skin and bodies need a bit more care, so we're being more careful.</li>{% endif %}</ul>{% endif %}
 {% if found.also %}<p>Could also be: {% for injury in found.also %}<a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-{% if warning_signs %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.text }}</li>{% endfor %}</ul>{% endif %}
+{% if warning_signs and found.urgency != "hospital_now" %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.sign }}</li>{% endfor %}</ul>{% endif %}
 {% endblock %}

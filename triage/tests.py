@@ -38,6 +38,13 @@ class FlowTests(TestCase):
         self.answer_danger("no")
         self.assertNotContains(self.client.get(reverse("triage:emergency")), "suck it or put ice on it")
 
+    def test_danger_no_rules_out_electric_and_chemical_burns(self):
+        self.start(category="burned")
+        self.answer_danger("no")
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        ruled_out = self.client.session["check"]["start_with"]["ruled_out"]
+        self.assertEqual(sorted(ruled_out), ["burn_chemical", "burn_electric"])
+
     def test_danger_not_sure_also_goes_to_emergency(self):
         self.start()
         self.assertRedirects(self.answer_danger("not_sure"), reverse("triage:emergency"))
@@ -103,22 +110,25 @@ class FlowTests(TestCase):
         self.assertEqual(self.client.get(reverse("triage:injury_page", args=["nope"])).status_code, 404)
 
 
+PASSED_BURN_DANGER = ["burn_electric", "burn_chemical"]
+
+
 class ReasonsTests(SimpleTestCase):
     """The "why we said this" lines on the result page."""
 
     def test_only_warning_signs_that_counted_are_listed(self):
         check = engine.start(category="burned")
-        engine.answer(check, "heat", "yes")  # not a warning sign
+        engine.answer(check, "sun", "no")  # not a warning sign
         engine.answer(check, "burn_big", "yes")
         engine.answer(check, "blisters", "not_sure")
-        engine.answer(check, "special_place", "no")
+        engine.answer(check, "burn_place", "no")
         texts = engine.reasons(check)
         self.assertEqual([unsure for _, unsure in texts], [False, True])
         self.assertIn("palm", texts[0][0])
 
     def test_no_why_lines_under_home_care(self):
-        check = engine.start(category="burned")
-        engine.answer(check, "heat", "yes")
+        check = engine.start(category="burned", ruled_out=PASSED_BURN_DANGER)
+        engine.answer(check, "sun", "no")
         engine.answer(check, "blisters", "yes")  # 1 point: not enough to leave home care
         while (question := engine.next_question(check)) is not None:
             engine.answer(check, question.id, "no")
@@ -128,9 +138,9 @@ class ReasonsTests(SimpleTestCase):
 
     def test_child_line_only_when_age_raised_the_urgency(self):
         def finished(child: bool) -> engine.Result:
-            check = engine.start(known_injury="burn_small", child=child)
+            check = engine.start(known_injury="burn_blister", child=child)
             while (question := engine.next_question(check)) is not None:
-                engine.answer(check, question.id, "no")
+                engine.answer(check, question.id, "yes" if question.id == "blisters" else "no")
             return engine.result(check)
 
         self.assertTrue(finished(child=True).child_careful)
@@ -138,6 +148,66 @@ class ReasonsTests(SimpleTestCase):
 
     def test_no_child_line_when_an_adult_gets_the_same_advice(self):
         # why: warning signs not asked yet raise everyone to doctor_today, so age changed nothing
-        found = engine.result(engine.start(known_injury="burn_small", child=True))
+        found = engine.result(engine.start(known_injury="burn_blister", child=True))
         self.assertEqual(found.urgency, "doctor_today")
         self.assertFalse(found.child_careful)
+
+
+class BurnTests(SimpleTestCase):
+    """Real burn situations should get the advice NHS gives."""
+
+    def run_burn(self, yes: set[str], child: bool = False) -> engine.Result:
+        # why: in the app the danger step always comes first; "no" to electricity and chemicals rules those out
+        check = engine.start(category="burned", child=child, ruled_out=PASSED_BURN_DANGER)
+        while (question := engine.next_question(check)) is not None:
+            engine.answer(check, question.id, "yes" if question.id in yes else "no")
+        return engine.result(check)
+
+    def test_small_red_burn_is_home_care(self):
+        found = self.run_burn(yes=set())
+        self.assertEqual((found.best.id, found.urgency), ("burn_small", "home"))
+
+    def test_small_blister_burn_is_home_for_adult_doctor_for_child(self):
+        self.assertEqual(self.run_burn(yes={"blisters"}).urgency, "home")
+        self.assertEqual(self.run_burn(yes={"blisters"}, child=True).urgency, "doctor_today")
+
+    def test_big_burn_is_hospital_and_says_why(self):
+        found = self.run_burn(yes={"burn_big"})
+        self.assertEqual(found.urgency, "hospital_now")
+        self.assertTrue(any("palm" in text for text, _ in found.reasons))
+
+    def test_deep_or_face_burn_is_hospital(self):
+        self.assertEqual(self.run_burn(yes={"burn_deep"}).urgency, "hospital_now")
+        self.assertEqual(self.run_burn(yes={"burn_place"}).urgency, "hospital_now")
+
+    def test_sunburn_is_not_sent_to_hospital_for_being_big(self):
+        found = self.run_burn(yes={"sun"})
+        self.assertEqual((found.best.id, found.urgency), ("sunburn", "home"))
+
+    def test_bad_sunburn_needs_a_doctor(self):
+        self.assertEqual(self.run_burn(yes={"sun", "sun_bad"}).urgency, "doctor_today")
+
+    def test_danger_no_rules_the_injury_out(self):
+        check = engine.start(category="burned", ruled_out=["burn_electric"])
+        self.assertLess(check.scores["burn_electric"], check.scores["burn_small"] / 50)
+
+    def test_not_sure_about_the_sun_still_asks_size_and_place(self):
+        check = engine.start(category="burned", ruled_out=PASSED_BURN_DANGER)
+        asked = []
+        while (question := engine.next_question(check)) is not None:
+            asked.append(question.id)
+            engine.answer(check, question.id, "not_sure" if question.id == "sun" else "no")
+        self.assertIn("burn_big", asked)
+        self.assertIn("burn_place", asked)
+
+    def test_skipping_before_the_sun_question_is_never_home_care(self):
+        check = engine.start(category="burned", ruled_out=PASSED_BURN_DANGER)
+        engine.answer(check, "burn_deep", "no")
+        engine.answer(check, "blisters", "no")
+        self.assertNotEqual(engine.result(check).urgency, "home")
+
+    def test_sun_is_asked_before_the_questions_that_depend_on_it_would_be_skipped(self):
+        check = engine.start(category="burned", ruled_out=PASSED_BURN_DANGER)
+        engine.answer(check, "burn_deep", "no")
+        engine.answer(check, "blisters", "no")
+        self.assertEqual(engine.next_question(check).id, "sun")
