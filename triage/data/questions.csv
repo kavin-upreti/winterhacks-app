@@ -30,7 +30,6 @@ limb,"Is it an arm, leg, hand or foot that hurts most?",0,,,,fell|hit
 crack,"Did {they} hear a crack, or is it blue, grey, cold or numb?",6,limb=yes,"A crack, or an arm or leg that is cold, blue or numb, can mean a broken bone or poor blood flow.",,fell|hit
 bad_limb,"Is it too painful to use or stand on, or is the swelling big and getting worse?",3,limb=yes,"Not being able to use it, or swelling that keeps growing, can mean a bad sprain or a broken bone. It needs an X-ray.","the pain or swelling gets worse, or it isn't getting better after a few days",fell|hit
 dark_skin_patch,"Is there a blue, purple or dark patch on the skin?",0,,,,
-long_cold,[PLACEHOLDER: Were {they} out in the cold for a long time?],0,,,,
 body_q,"Is it the back, chest, belly or hip?",0,,,,fell|hit
 face_q,Is it the nose or mouth?,0,,,,fell|hit
 teeth_marks,"Are there teeth marks, or a torn or ragged wound?",0,,,,bitten
@@ -43,3 +42,7 @@ sting_risk,"Is the bite or sting in the mouth, throat or near the eye, were {the
 sting_unwell,"Do {they} feel dizzy or lightheaded, or have tummy pain and keep being sick?",6,,"Feeling dizzy or faint, or tummy pain and being sick, after a bite or sting can be the start of a bad allergic reaction. That needs hospital care.","{they} feel dizzy or lightheaded, or have tummy pain and keep being sick",bitten
 bite_infected,"Is it getting redder, hotter, more swollen or more painful, or leaking pus or smelling bad?",3,,"A bite that gets redder, hotter, more swollen or more painful, or has pus, may be infected and usually needs antibiotics.","it gets redder, hotter, more swollen or more painful, or leaks pus or smells bad",bitten
 bite_infected_sick,"Do {they} also have a fever, or feel shivery, dizzy or faint?",6,bite_infected=yes,An infected bite with a fever or feeling faint can mean the infection is spreading. That needs hospital care.,"{they} get a fever or feel shivery, dizzy or faint",bitten
+itchy_patches,"Are there itchy or burning red or purple patches, on the fingers or toes for example, that came up a few hours after the cold?",0,,,,cold
+numb_now,"Is the skin cold, numb, stinging or pale right now?",0,,,,cold
+chilblain_bad,"Has it lasted more than 2 or 3 weeks, does it keep coming back, or do {they} have diabetes?",3,cold_infected=no,"Chilblains that last more than 2 or 3 weeks or keep coming back, or chilblains in someone with diabetes, need a doctor.","it isn't getting better after 2 or 3 weeks, or keeps coming back",cold
+cold_infected,"Is pus coming out of the skin, or do {they} have a high temperature or feel hot and shivery?",3,,"Pus, or a high temperature or feeling hot and shivery, can mean an infection.","pus comes out of the skin, or {they} get a high temperature or feel hot and shivery",cold

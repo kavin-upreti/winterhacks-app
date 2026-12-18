@@ -103,6 +103,13 @@ class FlowTests(TestCase):
         self.assertIn("burn_small", ruled_out)
         self.assertNotIn("dog_bite", ruled_out)
 
+    def test_cold_check_only_considers_cold_injuries(self):
+        self.start(category="cold")
+        self.answer_danger("no")  # cold has no photo step, so this starts the questions
+        ruled_out = self.client.session["check"]["start_with"]["ruled_out"]
+        self.assertIn("dog_bite", ruled_out)
+        self.assertNotIn("chilblains", ruled_out)
+
     def test_skip_to_advice_says_it_stopped_early(self):
         self.start()
         self.answer_danger("no")

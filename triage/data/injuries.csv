@@ -37,4 +37,5 @@ snake_bite,Snake bite,bitten,,snake_bite,hospital_now,hospital_now
 insect_bite,Insect bite,bitten,insect_bite,insect_bite_care,home,home
 bee_sting,Bee or wasp sting,bitten,insect_bite,sting_care,home,home
 scorpion_sting,Scorpion sting,bitten,,scorpion_sting,hospital_now,hospital_now
-chilblains,Chilblains,cold,,chilblains_care,home,home
+chilblains,Chilblains (itchy red or purple patches after the cold),cold,,chilblains_care,home,home
+frostbite_early,"Early frostbite (cold, numb or stinging skin)",cold,,frostbite_early_care,doctor_today,doctor_today

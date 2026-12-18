@@ -183,3 +183,17 @@ scorpion_sting,do,"Go to a hospital now, or call 108, even if the sting looks sm
 scorpion_sting,do,"Keep {them} calm and still. Wash the sting with soap and water, and hold a cold wet cloth on it for the pain."
 scorpion_sting,dont,"Don't cut the sting, tie anything tight or go to a healer first. Getting to hospital late is the biggest danger."
 scorpion_sting,source,https://pmc.ncbi.nlm.nih.gov/articles/PMC9731072/
+chilblains_care,do,"Dry the skin and let it warm up slowly, at room temperature."
+chilblains_care,do,"Keep warm and dry: gloves, thick socks and warm shoes when going out."
+chilblains_care,do,A chemist can suggest a lotion to calm the itching.
+chilblains_care,dont,"Don't hold {their} hands or feet near a heater or fire, or under hot water."
+chilblains_care,dont,Don't scratch or pick at the skin.
+chilblains_care,note,Chilblains usually go away on their own in 2 to 3 weeks.
+chilblains_care,source,https://www.nhs.uk/conditions/chilblains/
+frostbite_early_care,do,"Get indoors or somewhere sheltered. Take off rings, gloves and wet socks or shoes. A warm drink helps."
+frostbite_early_care,do,"Warm the cold part slowly: tuck cold hands into the armpits, or put the part in warm (not hot) water. Then dry it gently and raise it."
+frostbite_early_care,do,"See a doctor today, even if it starts to feel better. Paracetamol can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+frostbite_early_care,do,"Go to hospital now if it's still numb after warming up, goes hard, blisters, or turns white, grey, blue or black."
+frostbite_early_care,dont,"Don't rub it, and don't warm it at a fire or heater, with a hot water bottle or in a hot bath."
+frostbite_early_care,dont,Don't drink alcohol.
+frostbite_early_care,source,https://www.nhs.uk/conditions/frostbite/

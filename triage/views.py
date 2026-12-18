@@ -20,6 +20,9 @@ from triage.wording import is_you, person
 log = logging.getLogger(__name__)
 
 BITE_CATEGORY = "bitten"
+# why: a bite or a cold injury is never really a burn or a cut, so when no injury in these
+# categories fits well, injuries from other categories must not creep in and take over
+CLOSED_CATEGORIES = (BITE_CATEGORY, "cold")
 REPLIES = (engine.YES, engine.NO, engine.NOT_SURE)
 
 
@@ -64,7 +67,7 @@ def begin_questions(request, known_injury: str | None = None):
             child=flow.get("child", False),
             photo_scores=flow.get("photo_scores"),
             photo_sure=flow.get("photo_sure", False),
-            ruled_out=flow.get("ruled_out"),
+            ruled_out=ruled_out_for(flow),
             # why: where_given only counts for the categories that ask "Where does it hurt?"
             given={
                 **category_given(flow.get("category")),
@@ -73,6 +76,15 @@ def begin_questions(request, known_injury: str | None = None):
         )
     save_check(request, check)
     return redirect("triage:question")
+
+
+def ruled_out_for(flow: dict) -> list[str]:
+    """What the danger step ruled out, plus every other category's injuries for a closed category."""
+    ruled_out = set(flow.get("ruled_out") or [])
+    category = flow.get("category")
+    if category in CLOSED_CATEGORIES:
+        ruled_out |= {i.id for i in engine.load_content().injuries.values() if category not in i.categories}
+    return sorted(ruled_out)
 
 
 def category_given(category_id: str | None) -> dict[str, str]:
@@ -161,9 +173,6 @@ def which_bite(request):
         if picked in {bite.id for bite in bites}:
             return begin_questions(request, known_injury=picked)
         if picked == "unknown":
-            # why: they know it was a bite or sting, so burns and cuts must not creep in when no bite fits well
-            others = [i.id for i in engine.load_content().injuries.values() if BITE_CATEGORY not in i.categories]
-            save_flow(request, ruled_out=sorted(set(ruled_out) | set(others)))
             return redirect("triage:photo")
     return render(request, "triage/which_bite.html", {"bites": bites})
 
