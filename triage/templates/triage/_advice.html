@@ -1,7 +1,17 @@
-{% load person %}{% if advice %}<h2>{% if found.raised %}{{ "Do this until {they} get help"|person:you }}{% else %}What to do{% endif %}</h2>
-{% if advice_group %}<p>Listen to these steps: <audio controls preload="none" src="{% url 'triage:read_aloud' advice_group %}"></audio></p>{% endif %}
-<ol>{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
-{% if advice.dont %}<h2>Don't</h2><ul>{% for step in advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul>{% endif %}
-{% if advice.note and not found.raised %}<p>{{ advice.note|person:you }}</p>{% endif %}
-<p><small>Based on <a href="{{ advice.source }}">{{ advice.source }}</a></small></p>
-{% else %}<p>[PLACEHOLDER: steps not written yet]</p>{% endif %}
+{% load person source %}{% if advice %}<section class="section">
+<h2>{% if found.raised %}{{ "Do this until {they} get help"|person:you }}{% else %}What to do{% endif %}</h2>
+{% if advice_group %}<div>
+  {# why: hidden until patti.js runs; without JavaScript the plain audio player below shows instead #}
+  <button type="button" class="listen" data-listen="{% url 'triage:read_aloud' advice_group %}" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 6.5v7l5.5-3.5z" fill="currentColor"/></svg>
+    <span data-label>Listen to these steps</span>
+  </button>
+  <noscript><p class="small muted" style="margin-top:12px">Listen to these steps:</p><audio controls preload="none" src="{% url 'triage:read_aloud' advice_group %}"></audio></noscript>
+  <p class="listen-error" data-listen-error hidden>Reading aloud isn't working right now. The steps are all written here.</p>
+</div>{% endif %}
+<ol class="steps">{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
+</section>
+{% if advice.dont %}<section class="section"><h2>Don't</h2><ul class="plain">{% for step in advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul></section>{% endif %}
+{% if advice.note and not found.raised %}<p class="note" style="margin-top:24px">{{ advice.note|person:you }}</p>{% endif %}
+<p class="source">Based on <a href="{{ advice.source }}" rel="noopener">{{ advice.source|site_name }}</a> guidance</p>
+{% else %}<p class="note warn">[PLACEHOLDER: steps not written yet]</p>{% endif %}

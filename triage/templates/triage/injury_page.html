@@ -1,8 +1,13 @@
 {% extends "triage/base.html" %}
 {% load person %}
-{% block title %}{{ injury.name }}{% endblock %}
+{% block title %}{{ injury.name }} · Patti{% endblock %}
 {% block content %}
-<h1>{{ injury.name }}</h1>
+<section class="verdict">
+  <h1>{{ injury.name }}</h1>
+  {% with level=injury.urgency %}{% include "triage/_ruler.html" %}{% endwith %}
+  {% if injury.child_urgency != injury.urgency %}<p class="small muted">For a child: {% with level=injury.child_urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</p>{% endif %}
+</section>
 {% include "triage/_advice.html" %}
-{% if warning_signs and injury.urgency != "hospital_now" %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.sign|person:you }}</li>{% endfor %}</ul>{% endif %}
+{% if warning_signs and injury.urgency != "hospital_now" %}<section class="section"><h2>See a doctor if</h2><ul class="plain">{% for sign in warning_signs %}<li>{{ sign.sign|person:you|capfirst }}</li>{% endfor %}</ul></section>{% endif %}
+<p style="margin-top:40px"><a class="btn btn-main" href="{% url 'triage:who' %}">Check an injury</a></p>
 {% endblock %}

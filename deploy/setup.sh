@@ -19,6 +19,7 @@ uv venv --python 3.14 --allow-existing .venv
 # why: --torch-backend cpu skips ~3 GB of graphics-card code the server can't use
 uv pip install --python .venv/bin/python --torch-backend cpu -r requirements.txt gunicorn
 
+.venv/bin/python manage.py collectstatic --noinput
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 
 sudo cp deploy/nginx.conf /etc/nginx/sites-available/default

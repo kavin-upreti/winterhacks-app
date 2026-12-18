@@ -1,5 +1,7 @@
 {% extends "triage/base.html" %}
+{% block title %}All injuries · Patti{% endblock %}
 {% block content %}
 <h1>All injuries</h1>
-<ul>{% for injury in injuries %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a></li>{% endfor %}</ul>
+<p class="lead" style="margin-top:12px">Every injury Patti knows, with how serious it usually is for an adult.</p>
+<ul class="rows">{% for injury in injuries %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a><span>{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></li>{% endfor %}</ul>
 {% endblock %}

@@ -285,8 +285,73 @@ def question(request):
             "question": next_up,
             "progress": engine.progress(check),
             "last_answered": (engine.user_answers(check) or [""])[-1],
+            # why: keep the first-aid step in view, so they keep cooling or pressing while they answer
+            "category": content.categories().get(get_flow(request).get("category")),
+            **thinking(check),
         },
     )
+
+
+# why: the meter runs a bit past the hospital mark, so that mark isn't squashed against the end
+METER_MAX = engine.POINTS_FOR["hospital_now"] + 1
+COULD_BE_SHOWN = 4
+
+
+def meter_percent(points: int) -> int:
+    return round(min(points, METER_MAX) / METER_MAX * 100)
+
+
+def thinking(check: engine.Check) -> dict:
+    """What Patti is 'thinking' beside the question: warning-sign points and the likeliest injuries.
+
+    Each number comes as now and one answer ago, so the page can animate the change.
+    why: watching the list narrow and the warning signs add up is what makes the questions feel
+    like a game, and it shows people why they're being asked.
+    """
+    before = engine.undo(check) if engine.user_answers(check) else None
+    level = engine.urgency_from_points(check.points)
+    return {
+        "meter": {
+            "to": meter_percent(check.points),
+            "from": meter_percent(before.points if before else check.points),
+            "attention": level != "home",
+            "level": level,
+            "points": check.points,
+            "doctor_at": meter_percent(engine.POINTS_FOR["doctor_today"]),
+            "hospital_at": meter_percent(engine.POINTS_FOR["hospital_now"]),
+        },
+        "could_be": could_be(check, before),
+        "ruled_out": ruled_out_since(check, before),
+    }
+
+
+def bar_widths(check: engine.Check) -> dict[str, int]:
+    """Each likely injury's bar width in %, with the top one at 100%."""
+    top = engine.most_likely(check, limit=COULD_BE_SHOWN)
+    if not top:
+        return {}
+    best_share = top[0][1]
+    return {injury.id: round(share / best_share * 100) for injury, share in top}
+
+
+def could_be(check: engine.Check, before: engine.Check | None) -> list[dict]:
+    now = bar_widths(check)
+    then = bar_widths(before) if before else now
+    names = engine.load_content().injuries
+    # why: an injury that wasn't in the last list grows from nothing
+    return [
+        {"name": names[i].name, "to": width, "from": then.get(i, 0), "top": n == 0}
+        for n, (i, width) in enumerate(now.items())
+    ]
+
+
+def ruled_out_since(check: engine.Check, before: engine.Check | None) -> list[str]:
+    """Names that were in the last list and are now very unlikely (not just pushed down the list)."""
+    if before is None:
+        return []
+    still_likely = {injury.id for injury, _ in engine.most_likely(check, limit=len(check.scores))}
+    names = engine.load_content().injuries
+    return [names[i].name for i in bar_widths(before) if i not in still_likely]
 
 
 @require_POST

@@ -47,6 +47,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # why: serves our CSS/JS from gunicorn itself, so nginx needs no access to the app folder
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -122,6 +124,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # where collectstatic gathers them for the server
 
 # why: keep uploaded photos in memory only (never written to a temp file on disk); 20 MB is above any phone photo
 FILE_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024

@@ -280,7 +280,7 @@ class PersonFlowTests(TestCase):
     def test_me_gets_you(self):
         page = self.danger_page("me")
         self.assertIn("Is it hard for you to breathe?", page)
-        self.assertNotIn("{", page.split("<body>")[1])
+        self.assertNotIn("{", page.split("<body")[1])
 
     def test_someone_else_gets_they(self):
         self.assertIn("Is it hard for them to breathe?", self.danger_page("someone"))

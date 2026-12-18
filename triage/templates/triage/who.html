@@ -1,9 +1,6 @@
 {% extends "triage/base.html" %}
+{% block title %}Who is hurt? · Patti{% endblock %}
 {% block content %}
 <h1>Who is hurt?</h1>
-<form method="post">{% csrf_token %}
-<p><button name="who" value="me">Me</button></p>
-<p><button name="who" value="child">My child</button></p>
-<p><button name="who" value="someone">Someone else</button></p>
-</form>
+<div style="margin-top:24px">{% include "triage/_who_form.html" %}</div>
 {% endblock %}

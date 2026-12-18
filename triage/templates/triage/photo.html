@@ -1,16 +1,25 @@
 {% extends "triage/base.html" %}
+{% block title %}Add a photo · Patti{% endblock %}
 {% block content %}
-<h1>Add a photo (optional)</h1>
-{% if message == "too_dark" %}<p><strong>The photo is too dark. Try again in better light.</strong></p>
-{% elif message == "too_blurry" %}<p><strong>The photo is blurry. Hold still and try again.</strong></p>
-{% elif message == "unreadable" %}<p><strong>We couldn't open that photo. Try another one.</strong></p>
-{% elif message == "not_recognised" %}<p><strong>This doesn't look like an injury photo. We'll carry on without it.</strong></p>
+<h1>Add a photo</h1>
+<p class="lead" style="margin-top:12px">It's optional. A photo helps Patti ask fewer questions.</p>
+{% if message %}<p class="note warn" style="margin-top:20px">
+{% if message == "too_dark" %}The photo is too dark. Try again in better light.
+{% elif message == "too_blurry" %}The photo is blurry. Hold still and try again.
+{% elif message == "unreadable" %}We couldn't open that photo. Try another one.
+{% elif message == "not_recognised" %}This doesn't look like an injury photo. We'll carry on without it.{% endif %}
+</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="stack" style="margin-top:24px">{% csrf_token %}
+{% if not can_continue %}
+<label class="drop">
+  <strong data-photo-name>Take or choose a photo</strong>
+  <span class="small muted">Get close, in good light, with only the injury in the picture</span>
+  <input type="file" name="photo" accept="image/*" required data-photo>
+</label>
+<button class="btn btn-main btn-wide">Check photo</button>
 {% endif %}
-<p>Your photo is checked and then thrown away. We never save it.</p>
-<form method="post" enctype="multipart/form-data">{% csrf_token %}
-{% if not can_continue %}<p><input type="file" name="photo" accept="image/*"></p>
-<p><button>Check photo</button></p>{% endif %}
-<p><button name="skip" value="1">{% if can_continue %}Continue{% else %}Skip the photo{% endif %}</button></p>
+<button class="btn btn-wide {% if can_continue %}btn-main{% else %}btn-quiet{% endif %}" name="skip" value="1" formnovalidate>{% if can_continue %}Continue{% else %}Skip the photo{% endif %}</button>
+<p class="small muted">Your photo is checked and then thrown away. We never save it.</p>
 </form>
 <!-- TODO: crop box so the user can drag around the injury -->
 {% endblock %}

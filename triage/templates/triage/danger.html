@@ -1,22 +1,34 @@
 {% extends "triage/base.html" %}
 {% load person %}
+{% block title %}Is it an emergency? · Patti{% endblock %}
 {% block content %}
-{% if understood %}<p>From what you wrote, we understood: <strong>{{ understood }}</strong>. Not right? <a href="{% url 'triage:what' %}">Go back and tap instead</a>.</p>{% endif %}
-<h2>Do this now</h2>
-<p><strong>{{ category.do_now|person:you }}</strong></p>
+{% if understood %}<p class="note small" style="margin-bottom:20px">From what you wrote, we understood: <strong>{{ understood }}</strong>. Not right? <a href="{% url 'triage:what' %}">Go back and tap instead</a></p>{% endif %}
+<div class="do-now">
+  <h2>Do this now</h2>
+  <p>{{ category.do_now|person:you }}</p>
+</div>
+
+<section class="section">
 <h1>First, is it an emergency?</h1>
-<p>These questions check for a medical emergency: something that needs a doctor straight away. More questions about the injury come after this.</p>
-<p>If you're not sure about any of them, choose Not sure. We'll treat it as urgent, to be safe.</p>
-{% if error %}<p><strong>{{ error }}</strong></p>{% endif %}
+<div class="stack" style="margin-top:12px">
+<p class="muted">These questions check for something that needs a doctor straight away. More questions about the injury come after this.</p>
+<p class="muted">Not sure about one? Choose Not sure. We'll treat it as urgent, to be safe.</p>
+</div>
+{% if error %}<p class="note warn" style="margin-top:20px">{{ error }}</p>{% endif %}
 <form method="post">{% csrf_token %}
+<div class="checks">
 {% for check in checks %}
-<fieldset><legend>{{ check.text|person:you }}</legend>
-{% if check.hint %}<p><small>{{ check.hint|person:you }}</small></p>{% endif %}
-<label><input type="radio" name="{{ check.id }}" value="yes" required{% if check.id in prefilled %} checked{% endif %}> Yes</label>
-<label><input type="radio" name="{{ check.id }}" value="no"> No</label>
-<label><input type="radio" name="{{ check.id }}" value="not_sure"> Not sure</label>
+<fieldset class="check"><legend>{{ check.text|person:you }}</legend>
+{% if check.hint %}<p class="hint">{{ check.hint|person:you }}</p>{% endif %}
+<div class="seg">
+  <label><input type="radio" name="{{ check.id }}" value="yes" required{% if check.id in prefilled %} checked{% endif %}><span>Yes</span></label>
+  <label><input type="radio" name="{{ check.id }}" value="no"><span>No</span></label>
+  <label><input type="radio" name="{{ check.id }}" value="not_sure"><span>Not sure</span></label>
+</div>
 </fieldset>
 {% endfor %}
-<p><button>Next</button></p>
+</div>
+<button class="btn btn-main btn-wide" style="margin-top:32px">Next</button>
 </form>
+</section>
 {% endblock %}

@@ -1,15 +1,30 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Injury check{% endblock %}</title>
+<title>{% block title %}Patti{% endblock %}</title>
+<meta name="description" content="Hurt? Answer a few questions and Patti tells you how serious it looks and what to do right now. First-aid help, not a diagnosis.">
+<meta name="theme-color" content="{% block theme %}#F9F4E9{% endblock %}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='9' width='30' height='14' rx='7' fill='%23D99C70'/%3E%3Crect x='11' y='9' width='10' height='14' fill='%23F9F4E9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{% static 'triage/patti.css' %}">
 </head>
-<body>
-<!-- No design yet on purpose: plain pages until the flow works. All wording is a draft. -->
+<body class="{% block body_class %}{% endblock %}">
+<header class="top">
+  <a class="wordmark" href="{% url 'triage:home' %}">
+    {# a plaster: the "patti" the app is named after #}
+    <svg viewBox="0 0 34 18" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="17" rx="8.5" fill="#D99C70"/><rect x="12" y="0.5" width="10" height="17" fill="#F9F4E9"/><circle cx="15" cy="6" r="1" fill="#A59882"/><circle cx="19" cy="6" r="1" fill="#A59882"/><circle cx="15" cy="12" r="1" fill="#A59882"/><circle cx="19" cy="12" r="1" fill="#A59882"/></svg>
+    Patti
+  </a>
+  <p class="call-line">Emergency? <a href="tel:112">Call 112</a></p>
+</header>
+<main class="{% block main_class %}{% endblock %}">
 {% block content %}{% endblock %}
-<hr>
-<p><a href="{% url 'triage:home' %}">Start over</a> · <a href="{% url 'triage:injury_list' %}">All injuries</a></p>
-<p><small>This is first-aid help, not a diagnosis. In an emergency call 112.</small></p>
+</main>
+<footer class="foot">
+  <p>Patti gives first-aid help, not a diagnosis. If you're worried, see a doctor.</p>
+  <nav><a href="{% url 'triage:who' %}">Start a new check</a><a href="{% url 'triage:injury_list' %}">All injuries</a></nav>
+</footer>
+<script src="{% static 'triage/patti.js' %}" defer></script>
 </body>
 </html>

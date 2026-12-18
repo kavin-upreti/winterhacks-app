@@ -1,14 +1,51 @@
 {% extends "triage/base.html" %}
 {% load person %}
+{% block title %}A few questions · Patti{% endblock %}
+{% block main_class %}wide{% endblock %}
 {% block content %}
-<p>{% if progress == "nearly_done" %}Nearly done{% else %}Just a few more questions{% endif %}</p>
-<h1>{{ question.text|person:you }}</h1>
-<form method="post">{% csrf_token %}
-<input type="hidden" name="question" value="{{ question.id }}">
-<p><button name="reply" value="yes">Yes</button>
-<button name="reply" value="no">No</button>
-<button name="reply" value="not_sure">Not sure</button></p>
-</form>
-{% if last_answered %}<form method="post" action="{% url 'triage:undo' %}">{% csrf_token %}<input type="hidden" name="last" value="{{ last_answered }}"><button>Undo last answer</button></form>{% endif %}
-<p><a href="{% url 'triage:likely' %}">Show what it could be</a> · <a href="{% url 'triage:result' %}">Skip to the advice</a></p>
+<div class="ask">
+<section>
+  <h1>{{ question.text|person:you }}</h1>
+  <form method="post" class="answers">{% csrf_token %}
+    <input type="hidden" name="question" value="{{ question.id }}">
+    <button class="btn" name="reply" value="yes">Yes</button>
+    <button class="btn" name="reply" value="no">No</button>
+    <button class="btn" name="reply" value="not_sure">Not sure</button>
+  </form>
+  <div class="ask-tools muted">
+    <span>{% if progress == "nearly_done" %}Nearly done{% else %}Just a few more questions{% endif %}</span>
+    {% if last_answered %}<form method="post" action="{% url 'triage:undo' %}">{% csrf_token %}<input type="hidden" name="last" value="{{ last_answered }}"><button class="linkish">Undo last answer</button></form>{% endif %}
+    <a href="{% url 'triage:result' %}">Skip to the advice</a>
+  </div>
+  {% if category %}<div class="do-now">
+    <h2>While you answer</h2>
+    <p>{{ category.do_now|person:you }}</p>
+  </div>{% endif %}
+</section>
+
+<aside class="thinking" aria-label="What Patti is thinking">
+  <h2>What Patti is thinking</h2>
+
+  <h3>Warning signs so far</h3>
+  <div class="meter">
+    <div class="meter-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ meter.to }}" aria-valuetext="{% if meter.level == "doctor_today" %}Enough warning signs to see a doctor today{% elif meter.points %}A small warning sign so far{% else %}None yet{% endif %}" aria-label="Warning signs so far">
+      <div class="meter-fill{% if meter.attention %} attention{% endif %}" style="--from:{{ meter.from }}%;--to:{{ meter.to }}%"></div>
+      <span class="meter-mark" style="left:{{ meter.doctor_at }}%"></span>
+      <span class="meter-mark" style="left:{{ meter.hospital_at }}%"></span>
+    </div>
+    <div class="meter-labels" aria-hidden="true"><span style="left:{{ meter.doctor_at }}%">See a doctor</span><span style="left:{{ meter.hospital_at }}%">Hospital</span></div>
+  </div>
+  <p class="meter-now">{% if meter.level == "doctor_today" %}Enough warning signs to see a doctor today{% elif meter.points %}A small warning sign so far{% else %}None yet{% endif %}</p>
+
+  {% if could_be %}
+  <h3>It could be</h3>
+  <ul class="could">
+    {% for row in could_be %}<li{% if row.top %} class="first"{% endif %}>{{ row.name }}<span class="bar"><i style="--from:{{ row.from }}%;--to:{{ row.to }}%"></i></span></li>
+    {% endfor %}{% for name in ruled_out %}<li class="out">{{ name }} <small>(less likely now)</small><span class="bar"><i style="--from:40%"></i></span></li>
+    {% endfor %}
+  </ul>
+  <p class="small" style="margin-top:16px"><a href="{% url 'triage:likely' %}">See the full list</a></p>
+  {% endif %}
+</aside>
+</div>
 {% endblock %}

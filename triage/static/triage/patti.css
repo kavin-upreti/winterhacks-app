@@ -1,0 +1,436 @@
+/* Patti: one stylesheet for every screen.
+   Palette "Tideline" (designtaste.wtf nature palettes). Each colour has ONE job:
+     blue   = calm, care at home, Patti's own voice
+     copper = pay attention, see a doctor today
+     a dark page (ink ground) = go to hospital now
+   why: colour that means something, instead of one colour painted on every box. */
+
+/* Bricolage Grotesque (SIL Open Font License), served from our own server:
+   why: no waiting on Google before the page draws, and no visitor IPs sent to Google */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("bricolage-grotesque-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-stretch: 100%;
+  font-display: swap;
+}
+
+:root {
+  --ink: #112633;
+  --paper: #F9F4E9;
+  --blue: #315D72;
+  --copper: #D99C70;
+  --sand: #A59882;
+
+  --text: var(--ink);
+  --ground: var(--paper);
+  --muted: color-mix(in oklab, var(--ink) 66%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 13%, transparent);
+  --raised: color-mix(in oklab, var(--paper) 45%, white);
+  --raised-hover: color-mix(in oklab, var(--paper) 80%, var(--sand));
+  --blue-soft: color-mix(in oklab, var(--blue) 12%, var(--paper));
+  --copper-soft: color-mix(in oklab, var(--copper) 24%, var(--paper));
+  /* why: copper itself is too light for small text on paper, so text uses copper mixed into ink */
+  --copper-text: color-mix(in oklab, var(--copper) 50%, var(--ink));
+  --link: var(--blue);
+
+  --font: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --r-control: 14px;
+  --r-panel: 22px;
+  --tap: 56px;
+  color-scheme: light;
+}
+
+/* Hospital now: the whole page turns to deep navy. Calm, not alarming: no red, nothing flashing. */
+body.serious {
+  --text: var(--paper);
+  --ground: var(--ink);
+  --muted: color-mix(in oklab, var(--paper) 72%, var(--ink));
+  --line: color-mix(in oklab, var(--paper) 16%, transparent);
+  --raised: color-mix(in oklab, var(--ink) 82%, var(--paper));
+  --raised-hover: color-mix(in oklab, var(--ink) 72%, var(--paper));
+  --copper-text: var(--copper);
+  --link: color-mix(in oklab, var(--copper) 70%, var(--paper));
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 400 17px/1.55 var(--font);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--blue);
+  caret-color: var(--blue);
+}
+
+::selection { background: var(--copper-soft); color: var(--ink); }
+
+a { color: var(--link); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+body.serious :focus-visible { outline-color: var(--copper); }
+
+h1, h2, h3 { font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(28px, 7vw, 40px); line-height: 1.12; letter-spacing: -0.02em; }
+h2 { font-size: 21px; line-height: 1.25; }
+p, li { text-wrap: pretty; }
+p { margin: 0; }
+
+/* ---------- frame ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 20px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.wordmark svg { width: 34px; height: 18px; flex: none; }
+
+.call-line { font-size: 15px; color: var(--muted); }
+.call-line a { font-weight: 500; }
+/* why: hospital pages already have a big Call button, so the header line would only repeat it */
+body.serious .call-line { display: none; }
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 20px 64px;
+}
+main.wide { max-width: 980px; }
+main.wide + .foot { max-width: 980px; }
+
+.foot {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  display: grid;
+  gap: 8px;
+}
+.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+
+/* vertical rhythm: gaps between groups are at least twice the gaps inside them */
+.stack > * + * { margin-top: 12px; }
+.section { margin-top: 40px; }
+.section > h2 + * { margin-top: 12px; }
+
+.lead { font-size: 19px; color: var(--muted); max-width: 52ch; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+
+/* ---------- controls ---------- */
+
+button { font: inherit; color: inherit; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 0 24px;
+  border-radius: var(--r-control);
+  border: 1px solid transparent;
+  font-weight: 500;
+  font-size: 18px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 80ms ease-out;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-main { background: var(--ink); color: var(--paper); }
+.btn-main:hover { background: color-mix(in oklab, var(--ink) 86%, var(--blue)); }
+body.serious .btn-main { background: var(--copper); color: var(--ink); }
+body.serious .btn-main:hover { background: color-mix(in oklab, var(--copper) 85%, var(--paper)); }
+
+.btn-quiet { background: transparent; border-color: var(--line); color: var(--text); }
+.btn-quiet:hover { background: var(--raised); }
+.btn-wide { width: 100%; }
+
+/* a tappable row: used for "who", "what happened", "which bite", places */
+.choices { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.choice {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 20px;
+  text-align: left;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 80ms ease-out;
+}
+.choice:hover { background: var(--raised-hover); border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
+.choice:active { transform: scale(0.98); }
+.choices.two { grid-template-columns: 1fr 1fr; }
+.choices.two li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+textarea, input[type="file"] { font: inherit; color: inherit; }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 16px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  resize: vertical;
+  line-height: 1.5;
+}
+textarea::placeholder { color: var(--muted); }
+textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+.note { color: var(--muted); }
+/* why: only messages that need action get a background; plain info stays plain text */
+.note.warn { padding: 14px 18px; border-radius: var(--r-control); background: var(--copper-soft); color: var(--ink); }
+
+/* ---------- home ---------- */
+
+.home-intro { padding-top: 24px; }
+.home-intro h1 { max-width: 15ch; }
+.home-intro .lead { margin-top: 16px; }
+.home-who { margin-top: 40px; }
+.home-who h2 { margin-bottom: 12px; }
+
+/* ---------- "do this now" (shown as soon as we know what happened) ---------- */
+
+.do-now {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border-radius: var(--r-panel);
+  background: var(--copper-soft);
+  color: var(--ink);
+}
+.do-now h2 { font-size: 16px; font-weight: 500; color: var(--copper-text); }
+.do-now p { font-size: 19px; font-weight: 500; line-height: 1.4; }
+
+/* ---------- danger checks: one row of Yes / No / Not sure per question ---------- */
+
+.checks { display: grid; gap: 28px; margin-top: 32px; }
+.check { border: 0; padding: 0; margin: 0; min-width: 0; }
+.check legend { padding: 0; font-size: 19px; font-weight: 500; line-height: 1.35; }
+.check .hint { margin-top: 4px; color: var(--muted); font-size: 15px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  font-weight: 500;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.seg label:hover span { background: var(--raised-hover); }
+.seg input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* why: a "yes" or "not sure" here sends them to hospital, so it's marked with the attention colour */
+.seg input[value="yes"]:checked + span,
+.seg input[value="not_sure"]:checked + span { background: var(--copper-soft); }
+.seg input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- the question screen: question on one side, what Patti is thinking on the other ---------- */
+
+.ask { display: grid; gap: 40px; }
+.ask h1 { font-size: clamp(26px, 6.4vw, 38px); }
+.ask .do-now { margin-top: 40px; }
+
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 28px; }
+.answers .btn { padding: 0 8px; background: var(--raised); border-color: var(--line); min-height: 64px; }
+.answers .btn:hover { background: var(--raised-hover); }
+
+.ask-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 16px; font-size: 15px; }
+.ask-tools form { display: contents; }
+.linkish { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; font-size: inherit; }
+
+.thinking {
+  padding: 20px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+}
+.thinking h2 { font-size: 17px; font-weight: 500; color: var(--blue); }
+.thinking h3 { font-size: 15px; font-weight: 500; color: var(--muted); margin-top: 24px; }
+
+/* warning signs: fills up toward "see a doctor" (3 points) and "hospital" (6 points) */
+.meter { margin-top: 12px; }
+.meter-track {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--blue) 16%, var(--paper));
+}
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--to);
+  border-radius: inherit;
+  background: var(--blue);
+  animation: grow 600ms ease-out both;
+}
+.meter-fill.attention { background: var(--copper); }
+.meter-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--ink) 40%, transparent); }
+.meter-labels { position: relative; height: 22px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.meter-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.meter-labels span:last-child { transform: translateX(-70%); }
+.meter-now { margin-top: 8px; font-size: 15px; }
+
+/* could be: bars shrink and grow from the last answer to this one */
+.could { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.could li { display: grid; gap: 4px; font-size: 15px; line-height: 1.3; }
+.could .bar { display: block; height: 6px; border-radius: 99px; background: color-mix(in oklab, var(--blue) 14%, var(--paper)); overflow: hidden; }
+.could .bar i { display: block; height: 100%; width: var(--to); border-radius: inherit; background: var(--blue); animation: grow 600ms ease-out both; }
+.could li.first { font-weight: 500; }
+.could li.out { color: var(--muted); animation: fade-out 900ms ease-out both; }
+.could li.out small { font-size: 13px; }
+.could li.out .bar i { --to: 0%; }
+
+@keyframes grow { from { width: var(--from); } to { width: var(--to); } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0.5; } }
+
+/* ---------- result: how serious, then what to do ---------- */
+
+.verdict { display: grid; gap: 20px; padding-top: 8px; }
+.verdict .best { font-size: 18px; }
+
+/* the ruler: Patti's one signature, the same three steps everywhere */
+.ruler {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: calc(var(--r-control) + 4px);
+  border: 1px solid var(--line);
+  margin: 0;
+  list-style: none;
+}
+.ruler li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 4px 6px;
+  border-radius: var(--r-control);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.ruler li.here { color: var(--paper); font-weight: 500; }
+.ruler li.here.home { background: var(--blue); }
+.ruler li.here.doctor_today { background: var(--copper); color: var(--ink); }
+.ruler li.here.hospital_now { background: var(--ink); color: var(--paper); }
+body.serious .ruler li.here.hospital_now { background: var(--paper); color: var(--ink); }
+
+.calls { display: grid; gap: 8px; }
+@media (min-width: 520px) { .calls { grid-template-columns: 1fr 1fr; } }
+
+.steps { counter-reset: step; list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 8px; font-size: 18px; }
+.steps li::before {
+  content: counter(step);
+  font-weight: 600;
+  color: var(--copper-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.plain { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.plain li::marker { color: var(--sand); }
+
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.listen:hover { background: var(--raised-hover); }
+.listen svg { width: 20px; height: 20px; color: var(--blue); }
+body.serious .listen svg { color: var(--copper); }
+[hidden] { display: none !important; }
+.listen-error { margin-top: 8px; font-size: 15px; color: var(--muted); }
+
+.source { margin-top: 16px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ---------- photo ---------- */
+
+.drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  min-height: 160px;
+  padding: 24px;
+  border: 1.5px dashed color-mix(in oklab, var(--ink) 25%, transparent);
+  border-radius: var(--r-panel);
+  background: var(--raised);
+  text-align: center;
+  cursor: pointer;
+}
+.drop:hover { background: var(--raised-hover); }
+.drop strong { font-size: 18px; font-weight: 500; }
+/* a tick once a photo is picked, even without JavaScript (required makes :valid mean 'file chosen') */
+.drop:has(input:valid) strong::after { content: " ✓"; color: var(--blue); }
+.drop:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* why: the browser's own file button looks unfinished; the whole box opens the picker instead */
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* ---------- lists of injuries ---------- */
+
+.rows { list-style: none; margin: 16px 0 0; padding: 0; }
+.rows li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rows li span { color: var(--muted); font-size: 15px; white-space: nowrap; }
+.rows h2 { margin-top: 32px; }
+
+/* ---------- bigger screens ---------- */
+
+@media (min-width: 880px) {
+  .ask { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+  .ask .thinking { position: sticky; top: 24px; }
+  main { padding-top: 40px; }
+}
+
+@media (max-width: 340px) {
+  .choices.two { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

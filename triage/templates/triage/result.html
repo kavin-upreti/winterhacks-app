@@ -1,15 +1,23 @@
 {% extends "triage/base.html" %}
 {% load person %}
+{% block title %}What to do · Patti{% endblock %}
+{% block body_class %}{% if found.urgency == "hospital_now" %}serious{% endif %}{% endblock %}
+{% block theme %}{% if found.urgency == "hospital_now" %}#112633{% else %}#F9F4E9{% endif %}{% endblock %}
 {% block content %}
-{% if found.urgency == "hospital_now" %}<h1>Go to a hospital now</h1><p><a href="tel:112">Call 112</a> · <a href="tel:108">Call 108 (ambulance)</a></p>
-{% elif found.urgency == "doctor_today" %}<h1>See a doctor today</h1>
-{% else %}<h1>You can care for this at home</h1>{% endif %}
-{% if stopped_early %}<p>We stopped early, so we're being extra careful. <a href="{% url 'triage:question' %}">Answer a few more questions</a> for a more exact answer.</p>{% endif %}
-{% if not found.matched %}<p><strong>Your answers don't match the injuries we know well. Please see a doctor.</strong></p>{% endif %}
-<h2>Most likely: <a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a></h2>
+<section class="verdict">
+  <h1>{% if found.urgency == "hospital_now" %}Go to a hospital now{% elif found.urgency == "doctor_today" %}See a doctor today{% else %}You can care for this at home{% endif %}</h1>
+  {% with level=found.urgency %}{% include "triage/_ruler.html" %}{% endwith %}
+  {% if found.urgency == "hospital_now" %}{% include "triage/_calls.html" %}{% endif %}
+  <p class="best">Most likely: <a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a>{% if found.also %}<br><span class="small muted">Could also be: {% for injury in found.also %}<a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</p>
+</section>
+{% if stopped_early %}<p class="note" style="margin-top:24px">We stopped early, so we're being extra careful. <a href="{% url 'triage:question' %}">Answer a few more questions</a> for a more exact answer.</p>{% endif %}
+{% if not found.matched %}<p class="note warn" style="margin-top:24px"><strong>Your answers don't match the injuries we know well. Please see a doctor.</strong></p>{% endif %}
+
 {% include "triage/_advice.html" %}
-{% if cut_advice %}<h2>For the cut or scrape</h2><ol>{% for step in cut_advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>{% for step in cut_advice.dont %}<p>{{ step|person:you }}</p>{% endfor %}{% endif %}
-{% if found.reasons or found.child_careful %}<h2>Why we said this</h2><ul>{% for text, unsure in found.reasons %}<li>{{ text|person:you }}{% if unsure %} You weren't sure about this one, so we're playing it safe.{% endif %}</li>{% endfor %}{% if found.child_careful %}<li>Children's skin and bodies need a bit more care, so we're being more careful.</li>{% endif %}</ul>{% endif %}
-{% if found.also %}<p>Could also be: {% for injury in found.also %}<a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-{% if warning_signs and found.urgency != "hospital_now" %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.sign|person:you }}</li>{% endfor %}</ul>{% endif %}
+
+{% if cut_advice %}<section class="section"><h2>For the cut or scrape</h2><ol class="steps">{% for step in cut_advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>{% if cut_advice.dont %}<ul class="plain">{% for step in cut_advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul>{% endif %}</section>{% endif %}
+
+{% if found.reasons or found.child_careful %}<section class="section"><h2>Why we said this</h2><ul class="plain">{% for text, unsure in found.reasons %}<li>{{ text|person:you }}{% if unsure %} You weren't sure about this one, so we're playing it safe.{% endif %}</li>{% endfor %}{% if found.child_careful %}<li>Children's skin and bodies need a bit more care, so we're being more careful.</li>{% endif %}</ul></section>{% endif %}
+
+{% if warning_signs and found.urgency != "hospital_now" %}<section class="section"><h2>See a doctor if</h2><ul class="plain">{% for sign in warning_signs %}<li>{{ sign.sign|person:you|capfirst }}</li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}

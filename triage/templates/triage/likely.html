@@ -1,6 +1,10 @@
 {% extends "triage/base.html" %}
+{% block title %}What it could be · Patti{% endblock %}
 {% block content %}
 <h1>What it could be, so far</h1>
-<ul>{% for injury, percent in options %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a> ({{ percent }}%)</li>{% endfor %}</ul>
-<p><a href="{% url 'triage:question' %}">Keep answering for a clearer answer</a> · <a href="{% url 'triage:result' %}">Get the advice now</a></p>
+<ul class="rows">{% for injury, percent in options %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a><span>{{ percent }}%</span></li>{% endfor %}</ul>
+<div class="stack" style="margin-top:32px">
+<a class="btn btn-main btn-wide" href="{% url 'triage:question' %}">Keep answering</a>
+<a class="btn btn-quiet btn-wide" href="{% url 'triage:result' %}">Get the advice now</a>
+</div>
 {% endblock %}

@@ -1,9 +1,12 @@
 {% extends "triage/base.html" %}
 {% load person %}
+{% block title %}What bit or stung? · Patti{% endblock %}
 {% block content %}
 <h1>{{ "What bit or stung {them}?"|person:you }}</h1>
-<form method="post">{% csrf_token %}
-{% for bite in bites %}<p><button name="injury" value="{{ bite.id }}">{{ bite.name }}</button></p>{% endfor %}
-<p><button name="injury" value="unknown">I don't know</button></p>
+<form method="post" style="margin-top:24px">{% csrf_token %}
+<ul class="choices">
+{% for bite in bites %}  <li><button class="choice" name="injury" value="{{ bite.id }}">{{ bite.name }}</button></li>
+{% endfor %}  <li><button class="choice" name="injury" value="unknown">I don't know</button></li>
+</ul>
 </form>
 {% endblock %}
