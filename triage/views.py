@@ -252,10 +252,24 @@ def result(request):
         {
             "found": found,
             "advice": content.advice().get(found.best.advice_group),
+            "cut_advice": cut_advice(check, found),
             "warning_signs": warning_signs(found.best),
             "stopped_early": stopped_early,
         },
     )
+
+
+WOUND_GROUPS = ("wound_clean_cover", "wound_stitches", "wound_hospital", "puncture_care", "splinter_care")
+
+
+def cut_advice(check: engine.Check, found: engine.Result) -> content.Advice | None:
+    """Basic wound steps when there's also a cut but the main result is something else (e.g. a head bump).
+
+    why: a fall can cause two injuries; the engine picks one best match, so the cut's first aid would be lost.
+    """
+    if check.answers.get("cut_q") in (engine.YES, engine.NOT_SURE) and found.best.advice_group not in WOUND_GROUPS:
+        return content.advice().get("wound_clean_cover")
+    return None
 
 
 def warning_signs(injury: engine.Injury) -> list[engine.Question]:

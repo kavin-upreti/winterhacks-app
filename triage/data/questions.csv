@@ -18,9 +18,10 @@ poke,"Did something sharp poke deep in, like a nail or thorn?",0,,,,cut
 splinter_q,"Is there a small splinter, like a sliver of wood, stuck just under the skin?",0,,,,cut
 head_hit,Did {they} hit {their} head?,0,,,,fell|hit
 big_knock,"Was it a big knock, like a fall from above waist height, down 5 or more stairs, or a road accident?",6,head_hit=yes,"A big knock to the head can cause harm inside that doesn't show yet, so it needs a hospital check.",,fell|hit
-blood_thin,"Do {they} take medicine that thins the blood, like warfarin?",3,head_hit=yes,"Blood-thinning medicine makes bleeding more likely after a knock, so a doctor should check.",,fell|hit
+head_signs,"Since the knock, do {they} have trouble seeing, hearing, speaking or remembering, fluid or blood coming from the ears or nose, or are {they} acting strangely?",6,head_hit=yes,"Trouble seeing, hearing, speaking or remembering, fluid from the ears or nose, or acting strangely can mean a serious head injury.","{they} have trouble seeing, hearing, speaking or remembering, or start acting strangely",fell|hit
+drunk_dizzy,"Had {they} been drinking alcohol, do {they} feel dizzy, or do {they} take blood-thinning medicine like warfarin?",3,head_hit=yes,"Alcohol, dizziness or blood-thinning medicine after a knock to the head means a doctor should check.",{they} feel dizzy,fell|hit
 nose_q,Is {their} nose bleeding?,0,,,,fell|hit
-nose_bad,"Is the nosebleed very heavy, or do {they} feel weak or dizzy?",6,nose_q=yes,"A very heavy nosebleed, or feeling weak or dizzy, needs hospital care.","it doesn't stop after 15 minutes of pinching, or {they} feel weak or dizzy",fell|hit
+nose_bad,"Is the nosebleed very heavy, are {they} swallowing a lot of blood, or do {they} feel weak or dizzy?",6,nose_q=yes,"A very heavy nosebleed, or feeling weak or dizzy, needs hospital care.",,fell|hit
 eye_q,"Is the hurt around the eye, like a black eye?",0,,,,fell|hit
 eye_bad,"Is there blood in the eye itself, trouble seeing, or does the eye not move properly?",6,eye_q=yes,"Blood in the eye, trouble seeing or an eye that won't move properly needs hospital care.","{they} get blurry or double vision, or a headache that won't go away",fell|hit
 tooth_q,"Is a tooth broken, loose or knocked out?",0,,,,fell|hit
@@ -34,3 +35,4 @@ itchy_bump,[PLACEHOLDER: Is it a small itchy bump?],0,,,,
 stinger,[PLACEHOLDER: Can you see a small stinger in the skin?],0,,,,
 fast_swelling,[PLACEHOLDER: Is the swelling getting bigger fast?],6,,Swelling that grows fast needs to be seen quickly.,,
 long_cold,[PLACEHOLDER: Were {they} out in the cold for a long time?],0,,,,
+body_q,"Is it the back, chest, belly or hip?",0,,,,fell|hit

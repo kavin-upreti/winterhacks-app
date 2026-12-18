@@ -98,7 +98,7 @@ broken_care,dont,"Don't eat or drink until a doctor has seen it, in case it need
 broken_care,dont,Don't try to straighten it or test it by using it.
 broken_care,source,https://www.nhs.uk/conditions/broken-arm-or-wrist/
 head_bump_care,do,"Hold something cold, wrapped in a cloth, on the bump for short periods."
-head_bump_care,do,"An adult should stay with {them} for the first 24 hours. Go to a hospital straight away if {they} throw up, get very sleepy or confused, have a fit, or get a headache that won't go away."
+head_bump_care,do,"An adult should stay with {them} for the first 24 hours. Go to a hospital straight away if {they} throw up, get very sleepy or confused, have a fit, have trouble seeing, hearing or speaking, or get a headache that won't go away. A baby under 1 with a head bump should always be checked at a hospital."
 head_bump_care,do,Paracetamol can help a headache. Follow the dose on the packet.
 head_bump_care,do,Rest. It's fine to sleep if {they}'re tired.
 head_bump_care,dont,"No alcohol, driving or rough sports until {they} feel fully better."
@@ -124,7 +124,7 @@ nosebleed_care,dont,"For 24 hours after, don't blow or pick the nose, or have ho
 nosebleed_care,source,https://www.nhs.uk/conditions/nosebleed/
 tooth_out_care,do,Go to a dentist or hospital now. The first hour gives the best chance of saving the tooth.
 tooth_out_care,do,"Hold the tooth by the white top, not the root."
-tooth_out_care,do,"An adult tooth: if it's dirty, rinse it quickly in milk. Gently push it back into place and bite on a clean cloth to hold it. If it won't go back, keep it in milk on the way."
+tooth_out_care,do,"An adult tooth: if it's dirty, rinse it quickly in milk. Gently push it back into place and bite on a clean cloth to hold it. If it won't go back, keep it in milk, or in a little of {their} own spit in a cup, on the way."
 tooth_out_care,dont,Don't put a baby tooth back in. It can harm the adult tooth growing underneath.
 tooth_out_care,dont,Don't scrub the tooth or keep it in water.
 tooth_out_care,source,https://www.nhsinform.scot/illnesses-and-conditions/injuries/dental-injuries/broken-or-knocked-out-tooth/

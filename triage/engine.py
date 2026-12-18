@@ -408,7 +408,8 @@ def reasons(check: Check) -> list[tuple[str, bool]]:
     """
     questions = load_content().questions
     lines = []
-    for question_id, reply in check.answers.items():
+    for question_id in user_answers(check):
+        reply = check.answers[question_id]
         question = questions[question_id]
         if question.seriousness and question.because and reply in (YES, NOT_SURE):
             lines.append((question.because, reply == NOT_SURE))

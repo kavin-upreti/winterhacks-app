@@ -353,9 +353,22 @@ class FallHitTests(SimpleTestCase):
     def test_crack_or_numb_limb_is_hospital(self):
         self.assertEqual(self.visit("fell", "limb", {"crack"}).urgency, "hospital_now")
 
-    def test_scraped_knee_asks_about_the_cut(self):
-        found = self.visit("fell", "limb", {"cut_q", "scrape_q"})
-        self.assertEqual(found.best.advice_group, "wound_clean_cover")
+    def test_a_cut_after_a_fall_is_always_checked(self):
+        # why: a fall can cause two injuries; a gaping cut must count even when the best match is a sprain or head bump
+        self.assertEqual(self.visit("fell", "limb", {"cut_q", "big_cut"}).urgency, "doctor_today")
+        self.assertEqual(self.visit("fell", "head", {"cut_q", "deep_or_face"}).urgency, "hospital_now")
+        self.assertEqual(self.visit("hit", "eye", {"cut_q", "deep_or_face"}).urgency, "hospital_now")
+
+    def test_child_head_bump_with_a_cut_still_sees_a_doctor(self):
+        self.assertEqual(self.visit("fell", "head", {"cut_q"}, child=True).urgency, "doctor_today")
+
+    def test_head_warning_signs(self):
+        self.assertEqual(self.visit("fell", "head", {"head_signs"}).urgency, "hospital_now")
+        self.assertEqual(self.visit("fell", "head", {"drunk_dizzy"}).urgency, "doctor_today")
+
+    def test_hurt_ankle_still_asks_about_the_head(self):
+        found = self.visit("fell", "limb", {"head_hit", "big_knock"})
+        self.assertEqual(found.urgency, "hospital_now")
 
     def test_head_bump_is_home_for_adult_doctor_for_child(self):
         self.assertEqual(self.visit("fell", "head", set()).urgency, "home")
@@ -389,3 +402,20 @@ class WhereScreenTests(TestCase):
         given = self.client.session["check"]["start_with"]["given"]
         self.assertEqual(given["limb"], "yes")
         self.assertEqual(self.client.get(reverse("triage:question")).context["question"].id, "crack")
+
+
+    def test_result_page_shows_cut_steps_next_to_a_sprain(self):
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        self.client.post(reverse("triage:what"), {"category": "fell"})
+        page = self.client.get(reverse("triage:danger"))
+        self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
+        self.client.post(reverse("triage:where"), {"place": "limb"})
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        for _ in range(20):
+            page = self.client.get(reverse("triage:question"))
+            if page.status_code == 302:
+                break
+            qid = page.context["question"].id
+            self.client.post(reverse("triage:question"), {"question": qid, "reply": "yes" if qid == "cut_q" else "no"})
+        page = self.client.get(reverse("triage:result"))
+        self.assertContains(page, "For the cut or scrape")
