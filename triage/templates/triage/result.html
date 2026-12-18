@@ -2,7 +2,7 @@
 {% load person %}
 {% block title %}What to do · Patti{% endblock %}
 {% block body_class %}{% if found.urgency == "hospital_now" %}serious{% endif %}{% endblock %}
-{% block theme %}{% if found.urgency == "hospital_now" %}#112633{% else %}#F9F4E9{% endif %}{% endblock %}
+{% block theme %}{% if found.urgency == "hospital_now" %}#13233A{% else %}#F3F6FA{% endif %}{% endblock %}
 {% block content %}
 {% if found.urgency != "hospital_now" %}{% include "triage/_steps_bar.html" with step=5 %}{% endif %}
 <div class="split">

@@ -3,8 +3,8 @@
 {% block title %}A few questions · Patti{% endblock %}
 {% block content %}
 {% include "triage/_steps_bar.html" with step=4 %}
-<div class="split ask">
-<section>
+<div class="ask-board">
+<section class="ask-main">
   <h1>{{ question.text|person:you }}</h1>
   <form method="post" class="answers">{% csrf_token %}
     <input type="hidden" name="question" value="{{ question.id }}">
@@ -17,13 +17,13 @@
     {% if last_answered %}<form method="post" action="{% url 'triage:undo' %}">{% csrf_token %}<input type="hidden" name="last" value="{{ last_answered }}"><button class="linkish">Undo last answer</button></form>{% endif %}
     <a href="{% url 'triage:result' %}">Skip to the advice</a>
   </div>
-  {% if category %}<div class="do-now">
+  {% if category %}<div class="do-now ask-do-now">
     <h2>While you answer</h2>
     <p>{{ category.do_now|person:you }}</p>
   </div>{% endif %}
 </section>
 
-<aside class="side"><div class="panel thinking" aria-label="What Patti is thinking">
+<aside class="thinking" aria-label="What Patti is thinking">
   <h2>What Patti is thinking</h2>
 
   <h3>Warning signs so far</h3>
@@ -46,6 +46,7 @@
   </ul>
   <p class="small" style="margin-top:16px"><a href="{% url 'triage:likely' %}">See the full list</a></p>
   {% endif %}
-</div></aside>
+</aside>
 </div>
+
 {% endblock %}
