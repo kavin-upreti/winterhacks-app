@@ -1,16 +1,16 @@
-section,item,why,source
-kit,Plasters in different sizes,To cover small cuts and grazes once they're clean.,https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
-kit,Sterile dressings or gauze pads,"To press on a cut that's bleeding, and to cover a wound.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
-kit,Crepe or support bandage,"To hold a dressing in place, or support a sprained wrist or ankle.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
-kit,Medical tape,To hold dressings and gauze in place.,https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
-kit,Antiseptic cream,"For small grazes, bites and stings after cleaning them.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
-kit,Disposable gloves,To keep your hands and the wound clean when helping someone else.,https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
-kit,Tweezers and small scissors,"For splinters, and for cutting tape and dressings.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
-kit,Digital thermometer,"To check for a fever, for example when a wound might be infected.",https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
-kit,Cling film and clean cloths,"Patti's burn steps use cling film to cover a cooled burn, and a clean cloth to press on bleeding.",https://www.nhs.uk/conditions/burns-and-scalds/
-kit,"An ice pack, or frozen peas in the freezer","Wrapped in a cloth, for bruises, sprains and knocks (up to 20 minutes at a time).",https://www.nhs.uk/conditions/sprains-and-strains/
-medicine,Paracetamol,For pain and fever. Follow the dose on the packet. Children need the children's version.,https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
-medicine,Ibuprofen,"For pain and swelling. Follow the dose on the packet; not for everyone, so ask a chemist if unsure.",https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
-medicine,Antihistamine tablets,"For itchy insect bites, stings and mild allergies.",https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
-medicine,ORS (oral rehydration salts) packets,"For diarrhoea and dehydration, for children and adults.",https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease
-medicine,Antacid,For indigestion and heartburn.,https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
+id,section,item,why,source
+plasters,kit,Plasters in different sizes,To cover small cuts and grazes once they're clean.,https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
+dressings,kit,Sterile dressings or gauze pads,"To press on a cut that's bleeding, and to cover a wound.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
+bandage,kit,Crepe or support bandage,"To hold a dressing in place, or support a sprained wrist or ankle.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
+tape,kit,Medical tape,To hold dressings and gauze in place.,https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
+antiseptic,kit,Antiseptic cream,"For small grazes, bites and stings after cleaning them.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
+gloves,kit,Disposable gloves,To keep your hands and the wound clean when helping someone else.,https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
+tweezers,kit,Tweezers and small scissors,"For splinters, and for cutting tape and dressings.",https://www.nhsshetland.scot/right-care-right-place/self-care-nhs-inform
+thermometer,kit,Digital thermometer,"To check for a fever, for example when a wound might be infected.",https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
+cling_film,kit,Cling film and clean cloths,"Patti's burn steps use cling film to cover a cooled burn, and a clean cloth to press on bleeding.",https://www.nhs.uk/conditions/burns-and-scalds/
+ice_pack,kit,"An ice pack, or frozen peas in the freezer","Wrapped in a cloth, for bruises, sprains and knocks (up to 20 minutes at a time).",https://www.nhs.uk/conditions/sprains-and-strains/
+paracetamol,medicine,Paracetamol,For pain and fever. Follow the dose on the packet. Children need the children's version.,https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
+ibuprofen,medicine,Ibuprofen,"For pain and swelling. Follow the dose on the packet; not for everyone, so ask a chemist if unsure.",https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
+antihistamine,medicine,Antihistamine tablets,"For itchy insect bites, stings and mild allergies.",https://www.nhsgrampian.org/your-health/home-medicine-cabinet/
+ors,medicine,ORS (oral rehydration salts) packets,"For diarrhoea and dehydration, for children and adults.",https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease
+antacid,medicine,Antacid,For indigestion and heartburn.,https://www.nhsgrampian.org/your-health/home-medicine-cabinet/

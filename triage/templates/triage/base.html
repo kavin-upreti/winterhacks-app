@@ -14,16 +14,18 @@
 {% with path=request.path %}
 <header class="top">
   <div class="wrap">
-    <a class="wordmark" href="{% url 'triage:home' %}">{% include "triage/_plaster.html" %}Patti</a>
+    <a class="wordmark" href="{% url 'triage:home' %}" translate="no">{% include "triage/_plaster.html" %}Patti</a>
     <nav class="nav" aria-label="Main">
       <a href="{% url 'triage:who' %}"{% if "/check/" in path %} aria-current="page"{% endif %}>Check an injury</a>
       <a href="{% url 'triage:injury_list' %}"{% if "/injuries/" in path %} aria-current="page"{% endif %}>First-aid guide</a>
       <a href="{% url 'triage:myths' %}"{% if "/myths/" in path %} aria-current="page"{% endif %}>Myth or fact?</a>
       <a href="{% url 'triage:prepare' %}"{% if "/prepare/" in path %} aria-current="page"{% endif %}>Be prepared</a>
     </nav>
-    <a class="call" href="tel:112">Emergency <b>112</b></a>
+    <form class="lang" method="post" action="{% url 'triage:set_language' %}" translate="no">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% if request.COOKIES.lang == "hi" %}<button name="lang" value="en" lang="en">English</button>{% else %}<button name="lang" value="hi" lang="hi">हिंदी</button>{% endif %}</form>
+    <a class="call" href="tel:112">Emergency <b translate="no">112</b></a>
   </div>
 </header>
+{% if request.COOKIES.lang == "hi" %}<p class="wrap hindi-note" translate="no" lang="hi">यह हिंदी AI (Amazon Bedrock) से अनुवाद की गई है। कुछ समझ न आए तो <b>English</b> पर जाएं।</p>{% endif %}
 <main>
   <div class="wrap">
 {% block content %}{% endblock %}
@@ -32,7 +34,7 @@
 <footer class="foot">
   <div class="wrap">
     <div class="about">
-      <a class="wordmark" href="{% url 'triage:home' %}">{% include "triage/_plaster.html" %}Patti</a>
+      <a class="wordmark" href="{% url 'triage:home' %}" translate="no">{% include "triage/_plaster.html" %}Patti</a>
       <p>First-aid help for burns, cuts, falls, knocks, bites and cold injuries. Patti tells you how serious it looks, not what it is: it isn't a diagnosis. If you're worried, see a doctor.</p>
     </div>
     <div>

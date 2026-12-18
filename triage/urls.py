@@ -23,4 +23,5 @@ urlpatterns = [
     path("injuries/", views.injury_list, name="injury_list"),
     path("injuries/<str:injury_id>/", views.injury_page, name="injury_page"),
     path("read/<str:advice_group>/", views.read_aloud, name="read_aloud"),
+    path("language/", views.set_language, name="set_language"),
 ]

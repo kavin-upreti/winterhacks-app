@@ -652,3 +652,41 @@ class PrepareTests(TestCase):
         self.assertContains(page, "1800 116 117")
         self.assertEqual(len(page.context["kit"]) + len(page.context["medicines"]), len(content.kit()))
         self.assertTrue(all(item.source.startswith("https://") for item in content.kit()))
+
+
+class HindiTests(TestCase):
+    def test_walk_skips_scripts_and_no_translate_parts(self):
+        from triage import hindi
+        page = '<p>Hold it</p><script>var a = "Hidden text";</script><b translate="no">Patti app</b><input placeholder="Type here">'
+        self.assertEqual(hindi.texts_in(page), ["Hold it", "Type here"])
+
+    def test_translate_page_uses_the_catalog_and_keeps_unknown_text(self):
+        from unittest import mock
+        from triage import hindi
+        page = '<html lang="en"><p> Yes </p><p>Unknown words</p></html>'
+        with mock.patch.object(hindi, "catalog", return_value={"Yes": "हाँ"}):
+            self.assertEqual(hindi.translate_page(page), '<html lang="hi"><p> हाँ </p><p>Unknown words</p></html>')
+
+    def test_language_button_sets_cookie_and_only_redirects_on_site(self):
+        response = self.client.post(reverse("triage:set_language"), {"lang": "hi", "next": "https://evil.example/"})
+        self.assertEqual(response["Location"], "/")
+        self.assertEqual(response.cookies["lang"].value, "hi")
+        response = self.client.post(reverse("triage:set_language"), {"lang": "en", "next": "/prepare/"})
+        self.assertEqual(response["Location"], "/prepare/")
+
+    def test_every_page_text_has_a_hindi_translation(self):
+        from unittest import mock
+        from triage import hindi
+        from triage.management.commands import build_hindi
+        # why: the same pages build_hindi walks, so a new or changed text is caught here first
+        texts = {text for page in build_hindi.Command().pages() for text in hindi.texts_in(page)}
+        missing = sorted(texts - hindi.catalog().keys())
+        self.assertEqual(missing, [], "run: python manage.py build_hindi")
+
+    def test_attributes_swap_only_their_own_value_and_respect_translate_no(self):
+        from unittest import mock
+        from triage import hindi
+        page = '<input value="Search" placeholder="Search"><input translate="no" placeholder="Name here"><!-- <p>Old text</p> --><p>&nbsp;</p>'
+        self.assertEqual(hindi.texts_in(page), ["Search"])
+        with mock.patch.object(hindi, "catalog", return_value={"Search": "खोजें"}):
+            self.assertIn('value="Search" placeholder="खोजें"', hindi.translate_page(page))

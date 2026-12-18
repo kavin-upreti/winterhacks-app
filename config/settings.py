@@ -49,6 +49,8 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     # why: serves our CSS/JS from gunicorn itself, so nginx needs no access to the app folder
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    # why: near the top, so it sees the finished page last and can turn it into Hindi
+    'triage.hindi.HindiMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

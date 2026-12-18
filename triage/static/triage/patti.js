@@ -1,3 +1,23 @@
+// Text made by this script, in Hindi when the page is in Hindi (the server translates everything else).
+// why: the server's Hindi swap only sees the HTML it sends, not words JavaScript writes later.
+const HINDI = document.documentElement.lang === "hi";
+const HI = {
+  "Loading…": "लोड हो रहा है…",
+  "Pause": "रोकें",
+  "Carry on": "फिर शुरू करें",
+  "Myth": "मिथक",
+  "Fact": "सच",
+  "Next": "अगला",
+  "See my score": "मेरा स्कोर देखें",
+  "Photo ready: tap Check photo": "फ़ोटो तैयार है: फ़ोटो जांचें दबाएं",
+  "Take or choose a photo": "फ़ोटो लें या चुनें",
+  "You have everything on the list.": "आपके पास सूची की हर चीज़ है।",
+  "Every one. You'd be a good person to have around in an emergency.": "सब सही! आपातकाल में आप जैसा कोई पास हो तो अच्छा है।",
+  "Good going. The ones you missed are worth remembering.": "बढ़िया। जो छूट गए, उन्हें याद रखना अच्छा रहेगा।",
+  "These catch out most people. Now you know the real first aid.": "इनमें ज़्यादातर लोग गलती करते हैं। अब आप सही प्राथमिक चिकित्सा जानते हैं।",
+};
+const t = (english) => (HINDI && HI[english]) || english;
+
 // The "Listen to these steps" button: plays Polly's audio, tap again to pause.
 // why: the browser's own audio player is small and fiddly, and showed nothing useful when Polly failed.
 document.querySelectorAll("[data-listen]").forEach((button) => {
@@ -24,9 +44,9 @@ document.querySelectorAll("[data-listen]").forEach((button) => {
       });
     }
     if (audio.paused) {
-      show("Loading…");
+      show(t("Loading…"));
       audio.play().then(() => {
-        show("Pause");
+        show(t("Pause"));
         if (error) error.hidden = true;
       }).catch(() => show(startText));
     } else {
@@ -40,7 +60,7 @@ document.querySelectorAll("[data-listen]").forEach((button) => {
 document.querySelectorAll("[data-photo]").forEach((input) => {
   const name = input.closest("label").querySelector("[data-photo-name]");
   input.addEventListener("change", () => {
-    name.textContent = input.files.length ? "Photo ready: tap Check photo" : "Take or choose a photo";
+    name.textContent = t(input.files.length ? "Photo ready: tap Check photo" : "Take or choose a photo");
   });
 });
 
@@ -169,7 +189,7 @@ document.querySelectorAll("[data-timer]").forEach((box) => {
       const left = (endsAt - Date.now()) / 1000;
       if (left <= 0) finish(); else show(left);
     }, 250);
-    pause.textContent = "Pause";
+    pause.textContent = t("Pause");
     keepAwake(true);
   };
 
@@ -187,7 +207,7 @@ document.querySelectorAll("[data-timer]").forEach((box) => {
       leftWhenPaused = (endsAt - Date.now()) / 1000;
       clearInterval(tick);
       tick = null;
-      pause.textContent = "Carry on";
+      pause.textContent = t("Carry on");
       keepAwake(false);
     } else {
       go(leftWhenPaused);
@@ -252,7 +272,9 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
   };
 
   const showScore = () => {
-    score.textContent = `Card ${Math.min(at + 1, round.length)} of ${round.length} · ${right} right`;
+    score.textContent = HINDI
+      ? `कार्ड ${Math.min(at + 1, round.length)} / ${round.length} · ${right} सही`
+      : `Card ${Math.min(at + 1, round.length)} of ${round.length} · ${right} right`;
   };
 
   const reset = (card) => {
@@ -261,7 +283,7 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
     card.querySelector("[data-myth-pick]").hidden = false;
     card.querySelector("[data-myth-next]").hidden = true;
     const verdict = card.querySelector("[data-verdict]");
-    verdict.textContent = card.dataset.answer === "myth" ? "Myth" : "Fact";
+    verdict.textContent = t(card.dataset.answer === "myth" ? "Myth" : "Fact");
   };
 
   const show = () => {
@@ -270,11 +292,11 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
       paintDots();
       end.hidden = false;
       score.textContent = "";
-      game.querySelector("[data-myth-final]").textContent = `You got ${right} of ${round.length} right`;
-      game.querySelector("[data-myth-final-note]").textContent =
+      game.querySelector("[data-myth-final]").textContent = HINDI ? `${round.length} में से ${right} सही` : `You got ${right} of ${round.length} right`;
+      game.querySelector("[data-myth-final-note]").textContent = t(
         right === round.length ? "Every one. You'd be a good person to have around in an emergency."
         : right >= round.length / 2 ? "Good going. The ones you missed are worth remembering."
-        : "These catch out most people. Now you know the real first aid.";
+        : "These catch out most people. Now you know the real first aid.");
       return;
     }
     end.hidden = true;
@@ -307,11 +329,13 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
         dots.children[at].classList.add(correct ? "right" : "wrong");
         dots.children[at].setAttribute("aria-label", `Card ${at + 1}: ${correct ? "right" : "missed"}`);
         const verdict = card.querySelector("[data-verdict]");
-        verdict.textContent = `${correct ? "Right" : "Not quite"}: it's a ${card.dataset.answer}`;
+        verdict.textContent = HINDI
+          ? `${correct ? "सही" : "नहीं"}: यह ${t(card.dataset.answer === "myth" ? "Myth" : "Fact")} है`
+          : `${correct ? "Right" : "Not quite"}: it's a ${card.dataset.answer}`;
         card.querySelector("[data-myth-pick]").hidden = true;
         card.querySelector("[data-myth-answer]").open = true;
         const next = card.querySelector("[data-myth-next]");
-        next.textContent = at + 1 >= round.length ? "See my score" : "Next";
+        next.textContent = t(at + 1 >= round.length ? "See my score" : "Next");
         next.hidden = false;
         next.focus();
         showScore();
@@ -346,7 +370,8 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
     const have = boxes.filter((box) => box.checked).length;
     if (count) {
       count.hidden = false;
-      count.textContent = have === boxes.length ? "You have everything on the list." : `You have ${have} of ${boxes.length} things.`;
+      count.textContent = have === boxes.length ? t("You have everything on the list.")
+        : HINDI ? `${boxes.length} में से ${have} चीज़ें आपके पास हैं।` : `You have ${have} of ${boxes.length} things.`;
     }
   };
   boxes.forEach((box) => {

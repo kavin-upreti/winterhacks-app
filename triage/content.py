@@ -210,8 +210,11 @@ class KitItem:
 def kit() -> list[KitItem]:
     """What to keep at home, from NHS and WHO lists. why: Patti never names a dose; the packet and chemist do."""
     found = []
-    for n, row in enumerate(read_csv("kit.csv")):
-        if row["section"] not in ("kit", "medicine") or not row["source"].startswith("https://"):
-            raise ValueError(f"kit.csv: bad section or source for {row['item']!r}")
-        found.append(KitItem(f"{row['section']}-{n}", row["section"], row["item"], row["why"], row["source"]))
+    # why: ids are fixed names, not row numbers, so saved ticks stay on the right item when rows move
+    for row in read_csv("kit.csv"):
+        if row["section"] not in ("kit", "medicine") or not row["source"].startswith("https://") or not row["id"]:
+            raise ValueError(f"kit.csv: bad id, section or source for {row['item']!r}")
+        found.append(KitItem(row["id"], row["section"], row["item"], row["why"], row["source"]))
+    if len({item.id for item in found}) != len(found):
+        raise ValueError("kit.csv: ids must be unique")
     return found

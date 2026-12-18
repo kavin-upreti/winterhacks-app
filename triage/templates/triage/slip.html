@@ -20,7 +20,7 @@
     <div><dt>Who is hurt</dt><dd>{{ who }}</dd></div>
     <div><dt>What happened</dt><dd>{{ what }}</dd></div>
     <div><dt>Patti's advice</dt><dd><strong>{{ urgency }}</strong></dd></div>
-    <div><dt>Most likely</dt><dd>{{ best }}{% if also %}<br><span class="muted">Could also be: {{ also|join:", " }}</span>{% endif %}</dd></div>
+    <div><dt>Most likely</dt><dd>{{ best }}{% if also %}<br><span class="muted"><span>Could also be:</span> {% for name in also %}<span>{{ name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</dd></div>
   </dl>
 
   {% if answers %}<section class="section">
