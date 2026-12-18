@@ -5,13 +5,19 @@ Progress lives in the visitor's session (a temporary per-browser memory): no acc
   session["check"] = the akinator's state (engine.Check as a plain dict)
 """
 
+import logging
 from dataclasses import asdict
 
-from django.http import Http404
+from botocore.exceptions import BotoCoreError, ClientError
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.utils.cache import patch_cache_control
 from django.views.decorators.http import require_POST
 
-from triage import content, engine, photo
+from triage import content, engine, photo, speech
+from triage.wording import is_you, person
+
+log = logging.getLogger(__name__)
 
 BITE_CATEGORY = "bitten"
 REPLIES = (engine.YES, engine.NO, engine.NOT_SURE)
@@ -252,6 +258,7 @@ def result(request):
         {
             "found": found,
             "advice": content.advice().get(found.best.advice_group),
+            "advice_group": found.best.advice_group,
             "cut_advice": cut_advice(check, found),
             "warning_signs": warning_signs(found.best),
             "stopped_early": stopped_early,
@@ -307,5 +314,35 @@ def injury_page(request, injury_id: str):
     return render(
         request,
         "triage/injury_page.html",
-        {"injury": injury, "warning_signs": warning_signs(injury), "advice": content.advice().get(injury.advice_group)},
+        {
+            "injury": injury,
+            "warning_signs": warning_signs(injury),
+            "advice": content.advice().get(injury.advice_group),
+            "advice_group": injury.advice_group,
+        },
     )
+
+
+def read_aloud(request, advice_group: str):
+    """The steps for one advice group as MP3 audio (Amazon Polly), for the play button under 'What to do'.
+
+    why: the text is built here from our own steps, never sent by the browser, so nobody can make
+    our AWS account read out (and pay for) whatever they like.
+    """
+    advice = content.advice().get(advice_group)
+    if advice is None:
+        raise Http404("No steps for this advice group")
+    you = is_you(request)["you"]
+    text = speech.steps_text(
+        tuple(person(step, you) for step in advice.do),
+        tuple(person(step, you) for step in advice.dont),
+    )
+    try:
+        audio = speech.speak(text)
+    except (BotoCoreError, ClientError, ValueError):
+        log.exception("read aloud failed for %s", advice_group)
+        return HttpResponse("Reading aloud isn't working right now.", status=503, content_type="text/plain")
+    response = HttpResponse(audio, content_type="audio/mpeg")
+    # why: private = only this browser keeps it (the words depend on "you" / "they" from this visitor's session)
+    patch_cache_control(response, private=True, max_age=3600)
+    return response

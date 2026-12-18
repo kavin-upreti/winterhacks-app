@@ -1,4 +1,5 @@
 {% load person %}{% if advice %}<h2>{% if found.raised %}{{ "Do this until {they} get help"|person:you }}{% else %}What to do{% endif %}</h2>
+{% if advice_group %}<p>Listen to these steps: <audio controls preload="none" src="{% url 'triage:read_aloud' advice_group %}"></audio></p>{% endif %}
 <ol>{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
 {% if advice.dont %}<h2>Don't</h2><ul>{% for step in advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul>{% endif %}
 {% if advice.note and not found.raised %}<p>{{ advice.note|person:you }}</p>{% endif %}

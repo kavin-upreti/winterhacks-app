@@ -3,10 +3,13 @@
 Run:  python manage.py test triage
 """
 
+from unittest.mock import MagicMock, patch
+
+from botocore.exceptions import ClientError
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from triage import content, engine
+from triage import content, engine, speech
 
 
 class FlowTests(TestCase):
@@ -436,3 +439,56 @@ class WhereScreenTests(TestCase):
             self.client.post(reverse("triage:question"), {"question": qid, "reply": "yes" if qid == "cut_q" else "no"})
         page = self.client.get(reverse("triage:result"))
         self.assertContains(page, "For the cut or scrape")
+
+
+class ReadAloudTests(TestCase):
+    """The 'listen to these steps' audio. Polly is replaced by a fake, so tests never call AWS."""
+
+    def read(self, group: str, fake_speak):
+        with patch("triage.speech.speak", fake_speak):
+            return self.client.get(reverse("triage:read_aloud", args=[group]))
+
+    def test_returns_audio_of_our_own_steps(self):
+        fake = MagicMock(return_value=b"mp3-bytes")
+        reply = self.read("burn_hospital", fake)  # why: its steps contain {They}, so the placeholder check means something
+        self.assertEqual(reply["Content-Type"], "audio/mpeg")
+        self.assertEqual(reply.content, b"mp3-bytes")
+        text = fake.call_args.args[0]
+        self.assertTrue(text.startswith("Step 1. "))
+        self.assertNotIn("{", text)  # placeholders filled in, never read out as "brace their brace"
+
+    def test_wording_follows_who_is_hurt(self):
+        fake = MagicMock(return_value=b"mp3")
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        self.read("burn_hospital", fake)
+        self.assertIn("You shouldn't drive", fake.call_args.args[0])
+        self.client.post(reverse("triage:who"), {"who": "someone"})
+        self.read("burn_hospital", fake)
+        self.assertIn("They shouldn't drive", fake.call_args.args[0])
+
+    def test_unknown_group_is_not_found(self):
+        self.assertEqual(self.read("no_such_group", MagicMock()).status_code, 404)
+
+    def test_polly_failure_is_a_clear_error_not_a_crash(self):
+        broken = MagicMock(side_effect=ClientError({"Error": {"Code": "Throttling", "Message": "slow down"}}, "SynthesizeSpeech"))
+        with self.assertLogs("triage.views", level="ERROR"):
+            reply = self.read("burn_cool_cover", broken)
+        self.assertEqual(reply.status_code, 503)
+
+    def test_injury_page_has_the_player(self):
+        injury = next(i for i in engine.load_content().injuries.values() if i.advice_group == "burn_cool_cover")
+        page = self.client.get(reverse("triage:injury_page", args=[injury.id]))
+        self.assertContains(page, reverse("triage:read_aloud", args=["burn_cool_cover"]))
+
+
+class SpeechTextTests(SimpleTestCase):
+    def test_steps_are_numbered_then_donts(self):
+        self.assertEqual(speech.steps_text(("Cool it.", "Cover it."), ("No ice.",)), "Step 1. Cool it. Step 2. Cover it. Don't: No ice.")
+
+    def test_empty_or_huge_text_is_refused_before_calling_aws(self):
+        with patch("triage.speech.polly") as polly:
+            with self.assertRaises(ValueError):
+                speech.speak.__wrapped__("   ")
+            with self.assertRaises(ValueError):
+                speech.speak.__wrapped__("x" * (speech.MAX_CHARACTERS + 1))
+            polly.assert_not_called()
