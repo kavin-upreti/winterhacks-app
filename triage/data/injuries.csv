@@ -7,10 +7,15 @@ burn_sensitive,"Burn on the face, private parts or bottom",burned,burn,burn_hosp
 burn_chemical,Acid or chemical burn,burned,burn,burn_chemical,hospital_now,hospital_now
 burn_electric,Electric burn,burned,burn,burn_electric,hospital_now,hospital_now
 sunburn,Sunburn,burned,burn,sunburn_care,home,doctor_today
-cut_small,Small cut,cut,cut,wound_clean_cover,home,home
-scrape,Scrape,cut|fell,abrasion,wound_clean_cover,home,home
-cut_deep,Deep cut,cut,cut,wound_stitches,doctor_today,doctor_today
-puncture,Puncture (nail or thorn),cut,cut,puncture_care,doctor_today,doctor_today
+cut_small,Small cut,cut|fell|hit,cut,wound_clean_cover,home,home
+scrape,Scrape or graze,cut|fell|hit,abrasion,wound_clean_cover,home,home
+cut_deep,Cut that gapes or is longer than a thumb,cut|fell|hit,cut,wound_stitches,doctor_today,doctor_today
+cut_face_palm,Deep cut on the face or palm,cut|fell|hit,cut,wound_hospital,hospital_now,hospital_now
+object_stuck,Something big stuck in the wound,cut|fell|hit,,wound_hospital,hospital_now,hospital_now
+puncture,"Deep poke from a nail, thorn or something sharp",cut,,puncture_care,doctor_today,doctor_today
+splinter,Splinter,cut,,splinter_care,home,home
+wound_infected,Wound that looks infected,cut,,wound_infected,doctor_today,doctor_today
+infection_spreading,Infected wound with fever or feeling faint,cut,,infection_hospital,hospital_now,hospital_now
 bruise,Bruise,hit|fell,bruise,bruise_care,home,home
 dog_bite,Dog bite,bitten,,rabies_risk,doctor_today,doctor_today
 cat_bite,Cat bite,bitten,,rabies_risk,doctor_today,doctor_today

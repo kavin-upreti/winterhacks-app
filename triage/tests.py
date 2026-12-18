@@ -270,3 +270,47 @@ class AdviceTests(TestCase):
         self.assertEqual(found.urgency, "hospital_now")
         self.assertEqual(found.best.id, "burn_small")
         self.assertEqual(found.advice.advice_group, "burn_hospital")
+
+
+class CutTests(SimpleTestCase):
+    """Real cut situations should get the advice NHS gives."""
+
+    def run_cut(self, yes: set[str], child: bool = False) -> engine.Result:
+        check = engine.start(category="cut", child=child, ruled_out=["object_stuck"])
+        while (question := engine.next_question(check)) is not None:
+            engine.answer(check, question.id, "yes" if question.id in yes else "no")
+        return engine.result(check)
+
+    def test_small_clean_cut_is_home_care(self):
+        found = self.run_cut(yes=set())
+        self.assertEqual((found.best.id, found.urgency), ("cut_small", "home"))
+
+    def test_scrape_is_home_care(self):
+        # why: a scrape and a small cut get the same advice, so the engine needn't tell them apart
+        found = self.run_cut(yes={"scrape_q"})
+        self.assertEqual((found.best.advice_group, found.urgency), ("wound_clean_cover", "home"))
+
+    def test_gaping_cut_needs_a_doctor_today(self):
+        found = self.run_cut(yes={"big_cut"})
+        self.assertEqual((found.best.id, found.urgency), ("cut_deep", "doctor_today"))
+
+    def test_face_palm_or_numb_is_hospital_with_hospital_steps(self):
+        found = self.run_cut(yes={"face_hand_numb"})
+        self.assertEqual(found.urgency, "hospital_now")
+        self.assertEqual(found.advice.advice_group, "wound_hospital")
+
+    def test_dirty_wound_without_recent_tetanus_shot_needs_a_doctor(self):
+        self.assertEqual(self.run_cut(yes={"dirty", "tetanus"}).urgency, "doctor_today")
+
+    def test_nail_poke_needs_a_doctor(self):
+        found = self.run_cut(yes={"poke"})
+        self.assertEqual((found.best.id, found.urgency), ("puncture", "doctor_today"))
+
+    def test_splinter_is_home_care(self):
+        found = self.run_cut(yes={"splinter_q"})
+        self.assertEqual((found.best.id, found.urgency), ("splinter", "home"))
+
+    def test_infected_wound_with_fever_is_hospital_with_infection_steps(self):
+        found = self.run_cut(yes={"infected", "infected_sick"})
+        self.assertEqual(found.urgency, "hospital_now")
+        self.assertEqual(found.advice.advice_group, "infection_hospital")

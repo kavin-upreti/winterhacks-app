@@ -6,12 +6,16 @@ burn_place,"Is any part of the burn on the face, private parts or the bottom?",6
 blisters,Are there any blisters? (bubbles on the skin with water inside),1,,Blisters mean the burn has gone deeper than the top layer of skin.,
 blister_burst,Has any blister burst?,1,blisters=yes,"A burst blister leaves open skin, which can pick up germs.","it gets redder, more swollen or more painful, or has pus or a bad smell"
 sun_bad,"Is the skin blistered or swollen, or do {they} have a headache or feel dizzy, sick, shivery or very unwell?",3,sun=yes,"Sunburn with blisters or swelling, or feeling unwell, needs a doctor. Too much sun can also cause heat exhaustion.","the skin blisters or swells, or {they} get a headache or feel dizzy, sick, shivery or very unwell"
-skin_broken,[PLACEHOLDER: Is the skin broken?],0,,,
-gaping,[PLACEHOLDER: Do the edges of the wound stay open?],3,,A wound whose edges stay open may need stitches to heal well.,
-deep_poke,[PLACEHOLDER: Did something sharp go deep into the skin?],0,,,
-rough_ground,[PLACEHOLDER: Did the skin scrape along the ground or a rough surface?],0,,,
+infected,"Is it an older wound that's now redder, more swollen, hotter or more painful, or has pus?",3,,"A wound that gets redder, hotter or more painful, or has pus, may be infected and usually needs antibiotics.","it gets redder, more swollen, hotter or more painful, or has pus"
+infected_sick,"Do {they} also have a fever, or feel shivery, dizzy or faint?",6,infected=yes,An infected wound with a fever or feeling faint can mean the infection is spreading. That needs hospital care.,"{they} get a fever or feel shivery, dizzy or faint"
+big_cut,"Does the cut gape open, or is it longer than {their} thumb?",3,,"A cut that gapes or is longer than a thumb usually heals better with stitches, glue or strips.",the edges keep coming apart
+face_hand_numb,"Is it a deep cut on the face or palm, or is the skin near it numb or hard to move?",6,,"Deep cuts on the face or palm, or numbness or trouble moving, need hospital care so they heal well.","the skin near it goes numb, or it gets hard to move"
+dirty,"Did it come from something dirty or rusty, or get soil or dung in it?",0,,,
+tetanus,Has it been more than 5 years since {their} last tetanus shot?,3,dirty=yes,A dirty wound with no tetanus shot in the last 5 years means {they} may need one. Tetanus is rare but very dangerous.,
+scrape_q,"Is it a scrape from rough ground, rather than a cut?",0,,,
+poke,"Did something sharp poke deep in, like a nail or thorn?",0,,,
+splinter_q,Is there a small splinter stuck just under the skin?,0,,,
 dark_skin_patch,"[PLACEHOLDER: Is there a blue, purple or dark patch with no cut?]",0,,,
-dirty_or_rusty,[PLACEHOLDER: Was the thing that caused it dirty or rusty?],2,,Something dirty or rusty can mean {they} need a tetanus shot.,
 two_holes,[PLACEHOLDER: Are there two small holes close together?],6,,Two small holes close together can be a snake bite.,
 itchy_bump,[PLACEHOLDER: Is it a small itchy bump?],0,,,
 stinger,[PLACEHOLDER: Can you see a small stinger in the skin?],0,,,

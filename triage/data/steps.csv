@@ -40,3 +40,39 @@ sunburn_care,dont,Don't put ice or petroleum jelly on it.
 sunburn_care,dont,"Don't pop blisters, peel the skin or wear tight clothes over it."
 sunburn_care,note,Sunburn usually gets better within a week. Keep it covered from the sun until it heals.
 sunburn_care,source,https://www.nhs.uk/conditions/sunburn/
+wound_clean_cover,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise the hurt part if you can."
+wound_clean_cover,do,"Rinse it well under clean running water, and wash the skin around it with soap and water."
+wound_clean_cover,do,Pat it dry and cover it with a plaster or clean dressing. Change it if it gets wet or dirty.
+wound_clean_cover,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+wound_clean_cover,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
+wound_clean_cover,note,"If dirt is still in it after washing, see a doctor today. Most cuts and scrapes start to heal in a few days."
+wound_clean_cover,source,https://www.nhs.uk/conditions/cuts-and-grazes/
+wound_stitches,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise the hurt part if you can."
+wound_stitches,do,"Rinse it under clean running water, then cover it with a clean dressing."
+wound_stitches,do,"See a doctor today, the sooner the better. It may need stitches, glue or strips to close it."
+wound_stitches,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
+wound_stitches,source,https://www.nhs.uk/conditions/cuts-and-grazes/
+wound_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
+wound_hospital,do,"Press on it firmly with a clean cloth. If something is stuck in it, leave it in and press on both sides of it instead."
+wound_hospital,do,"If blood soaks through, add more cloth on top. Raise the hurt part if you can."
+wound_hospital,dont,Don't pull out anything stuck in the wound. It can make the bleeding much worse.
+wound_hospital,source,https://www.nhs.uk/conditions/cuts-and-grazes/
+puncture_care,do,"Rinse it well under clean running water, and wash around it with soap and water."
+puncture_care,do,Cover it with a clean plaster or dressing.
+puncture_care,do,"See a doctor today. A deep poke, especially from metal or something dirty, may need a tetanus shot or antibiotics."
+puncture_care,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
+puncture_care,source,https://www.mayoclinic.org/first-aid/first-aid-puncture-wounds/basics/art-20056665
+splinter_care,do,Wash the area with soap and water.
+splinter_care,do,"Grip the splinter with clean tweezers close to the skin, and pull it out at the same angle it went in."
+splinter_care,do,"Gently squeeze to let a little blood wash out any dirt. Then clean it, dry it and cover it."
+splinter_care,dont,"Don't dig for a splinter that's deep, near the eye, or breaks apart. See a doctor instead."
+splinter_care,source,https://www.sja.org.uk/first-aid-advice/splinter/
+wound_infected,do,See a doctor today. An infected wound usually needs antibiotics.
+wound_infected,do,Keep it clean and covered until then.
+wound_infected,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+wound_infected,note,"Go to a hospital straight away if {they} get a high fever, or feel shivery, dizzy, faint or confused."
+wound_infected,source,https://www.nhs.uk/conditions/cellulitis/
+infection_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
+infection_hospital,do,"An infected wound with a fever or feeling faint can mean the infection is spreading, and it needs treatment fast."
+infection_hospital,do,Keep the wound covered with a clean dressing on the way.
+infection_hospital,source,https://www.nhs.uk/conditions/cellulitis/
