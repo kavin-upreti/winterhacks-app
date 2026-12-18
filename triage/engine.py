@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
+from triage.wording import check_placeholders
+
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 YES, NO, NOT_SURE = "yes", "no", "not_sure"
@@ -129,6 +131,8 @@ def load_content() -> Content:
             (row.get("because") or "").strip(), (row.get("sign") or "").strip(),
         )
     for question in questions.values():
+        for column in ("text", "because", "sign"):
+            check_placeholders(getattr(question, column), f"questions.csv: {question.id} {column}")
         if question.only_if and question.only_if[0] not in questions:
             raise ValueError(f"questions.csv: {question.id} depends on unknown question {question.only_if[0]!r}")
 

@@ -1,6 +1,7 @@
 {% extends "triage/base.html" %}
+{% load person %}
 {% block content %}
-<h1>What bit or stung you?</h1>
+<h1>{{ "What bit or stung {them}?"|person:you }}</h1>
 <form method="post">{% csrf_token %}
 {% for bite in bites %}<p><button name="injury" value="{{ bite.id }}">{{ bite.name }}</button></p>{% endfor %}
 <p><button name="injury" value="unknown">I don't know</button></p>

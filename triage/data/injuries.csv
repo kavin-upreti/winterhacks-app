@@ -1,7 +1,7 @@
 id,name,categories,photo_family,advice_group,urgency,child_urgency
 burn_small,"Small burn (red skin, no blisters)",burned,burn,burn_cool_cover,home,home
 burn_blister,Small burn with blisters,burned,burn,burn_blister_care,home,doctor_today
-burn_big,Big burn (bigger than their palm),burned,burn,burn_hospital,hospital_now,hospital_now
+burn_big,Big burn (bigger than a palm),burned,burn,burn_hospital,hospital_now,hospital_now
 burn_deep,"Deep burn (white, brown or black skin)",burned,burn,burn_hospital,hospital_now,hospital_now
 burn_sensitive,"Burn on the face, private parts or bottom",burned,burn,burn_hospital,hospital_now,hospital_now
 burn_chemical,Acid or chemical burn,burned,burn,burn_chemical,hospital_now,hospital_now

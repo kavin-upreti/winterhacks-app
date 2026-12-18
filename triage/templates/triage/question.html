@@ -1,7 +1,8 @@
 {% extends "triage/base.html" %}
+{% load person %}
 {% block content %}
 <p>{% if progress == "nearly_done" %}Nearly done{% else %}Just a few more questions{% endif %}</p>
-<h1>{{ question.text }}</h1>
+<h1>{{ question.text|person:you }}</h1>
 <form method="post">{% csrf_token %}
 <input type="hidden" name="question" value="{{ question.id }}">
 <p><button name="reply" value="yes">Yes</button>

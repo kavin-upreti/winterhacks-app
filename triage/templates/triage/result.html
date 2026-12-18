@@ -1,4 +1,5 @@
 {% extends "triage/base.html" %}
+{% load person %}
 {% block content %}
 {% if found.urgency == "hospital_now" %}<h1>Go to a hospital now</h1><p><a href="tel:112">Call 112</a> · <a href="tel:108">Call 108 (ambulance)</a></p>
 {% elif found.urgency == "doctor_today" %}<h1>See a doctor today</h1>
@@ -7,7 +8,7 @@
 {% if not found.matched %}<p><strong>Your answers don't match the injuries we know well. Please see a doctor.</strong></p>{% endif %}
 <h2>Most likely: <a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a></h2>
 <p>[PLACEHOLDER: steps for {{ found.best.advice_group }}, one at a time]</p>
-{% if found.reasons or found.child_careful %}<h2>Why we said this</h2><ul>{% for text, unsure in found.reasons %}<li>{{ text }}{% if unsure %} You weren't sure about this one, so we're playing it safe.{% endif %}</li>{% endfor %}{% if found.child_careful %}<li>Children's skin and bodies need a bit more care, so we're being more careful.</li>{% endif %}</ul>{% endif %}
+{% if found.reasons or found.child_careful %}<h2>Why we said this</h2><ul>{% for text, unsure in found.reasons %}<li>{{ text|person:you }}{% if unsure %} You weren't sure about this one, so we're playing it safe.{% endif %}</li>{% endfor %}{% if found.child_careful %}<li>Children's skin and bodies need a bit more care, so we're being more careful.</li>{% endif %}</ul>{% endif %}
 {% if found.also %}<p>Could also be: {% for injury in found.also %}<a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-{% if warning_signs and found.urgency != "hospital_now" %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.sign }}</li>{% endfor %}</ul>{% endif %}
+{% if warning_signs and found.urgency != "hospital_now" %}<h2>See a doctor if</h2><ul>{% for sign in warning_signs %}<li>{{ sign.sign|person:you }}</li>{% endfor %}</ul>{% endif %}
 {% endblock %}

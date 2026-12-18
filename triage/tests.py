@@ -211,3 +211,37 @@ class BurnTests(SimpleTestCase):
         engine.answer(check, "burn_deep", "no")
         engine.answer(check, "blisters", "no")
         self.assertEqual(engine.next_question(check).id, "sun")
+
+
+class WordingTests(SimpleTestCase):
+    """{they} / {their} placeholders become "you" / "your" when the user is the one who's hurt."""
+
+    def test_you_and_they_forms(self):
+        from triage.wording import person
+
+        text = "{They} should sit up. Is {their} arm hurt? Keep {them} warm, {themselves} too."
+        self.assertEqual(person(text, you=True), "You should sit up. Is your arm hurt? Keep you warm, yourself too.")
+        self.assertEqual(person(text, you=False), "They should sit up. Is their arm hurt? Keep them warm, themselves too.")
+
+    def test_typo_in_a_placeholder_is_caught(self):
+        from triage.wording import check_placeholders
+
+        with self.assertRaises(ValueError):
+            check_placeholders("Is {thier} arm hurt?", "test")
+        with self.assertRaises(ValueError):
+            check_placeholders("Is {their arm hurt?", "test")
+
+
+class PersonFlowTests(TestCase):
+    def danger_page(self, who: str) -> str:
+        self.client.post(reverse("triage:who"), {"who": who})
+        self.client.post(reverse("triage:what"), {"category": "burned"})
+        return self.client.get(reverse("triage:danger")).content.decode()
+
+    def test_me_gets_you(self):
+        page = self.danger_page("me")
+        self.assertIn("Is it hard for you to breathe?", page)
+        self.assertNotIn("{", page.split("<body>")[1])
+
+    def test_someone_else_gets_they(self):
+        self.assertIn("Is it hard for them to breathe?", self.danger_page("someone"))

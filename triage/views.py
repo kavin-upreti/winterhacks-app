@@ -77,7 +77,7 @@ def who(request):
         who_is_hurt = request.POST.get("who")
         if who_is_hurt in ("me", "child", "someone"):
             request.session.flush()
-            save_flow(request, child=who_is_hurt == "child")
+            save_flow(request, who=who_is_hurt, child=who_is_hurt == "child")
             return redirect("triage:what")
     return render(request, "triage/who.html")
 

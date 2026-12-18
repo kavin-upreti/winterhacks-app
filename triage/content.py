@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from triage.engine import load_content, read_csv
+from triage.wording import check_placeholders
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,8 @@ def danger_checks() -> list[DangerCheck]:
         if check.id in seen:
             raise ValueError(f"danger.csv: {check.id} appears twice")
         seen.add(check.id)
+        check_placeholders(check.text, f"danger.csv: {check.id} text")
+        check_placeholders(check.while_waiting, f"danger.csv: {check.id} while_waiting")
         if not check.text.strip() or not check.while_waiting.strip():
             raise ValueError(f"danger.csv: {check.id} needs both text and while_waiting")
         if unknown := set(check.categories) - known:

@@ -1,19 +1,19 @@
 id,text,seriousness,only_if,because,sign
-burn_deep,"Does any part of the burn look white, grey or black, or dark and leathery?",6,,"White, grey, black or leathery skin can mean a deep burn, even when it doesn't hurt much.","any part of it turns white, grey or black, or dark and leathery"
-sun,Was it from the sun (not from fire or something hot)?,0,,,
-burn_big,Is the burn bigger than the palm of their hand?,6,sun=no,A burn bigger than their palm needs hospital care.,
-burn_place,"Is any part of the burn on the face, private parts or bottom?",6,sun=no,"Burns on the face, private parts or bottom need hospital care.",
-blisters,Are there blisters? (bubbles on the skin with water inside),1,,Blisters mean the burn has gone deeper than the top layer of skin.,
-blister_burst,Has a blister burst?,1,blisters=yes,"A burst blister leaves open skin, which can pick up germs.","it gets redder, more swollen or more painful, or has pus or a bad smell"
-sun_bad,"Is the skin blistered or swollen, or do they have a headache or feel dizzy, sick, shivery or very unwell?",3,sun=yes,"Sunburn with blisters or swelling, or feeling unwell, needs a doctor. Too much sun can also cause heat exhaustion.","the skin blisters or swells, or they get a headache or feel dizzy, sick, shivery or very unwell"
+burn_deep,"Does any part of the burn look white, grey, black, or dark and leathery?",6,,"White, grey, black or leathery skin can mean a deep burn, even when it doesn't hurt much.","any part of it turns white, grey or black, or dark and leathery"
+sun,Is it from the sun (not from fire or something hot)?,0,,,
+burn_big,Is the burn bigger than the palm of the hand?,6,sun=no,A burn bigger than {their} palm needs hospital care.,
+burn_place,"Is any part of the burn on the face, private parts or the bottom?",6,sun=no,"Burns on the face, private parts or bottom need hospital care.",
+blisters,Are there any blisters? (bubbles on the skin with water inside),1,,Blisters mean the burn has gone deeper than the top layer of skin.,
+blister_burst,Has any blister burst?,1,blisters=yes,"A burst blister leaves open skin, which can pick up germs.","it gets redder, more swollen or more painful, or has pus or a bad smell"
+sun_bad,"Is the skin blistered or swollen, or do {they} have a headache or feel dizzy, sick, shivery or very unwell?",3,sun=yes,"Sunburn with blisters or swelling, or feeling unwell, needs a doctor. Too much sun can also cause heat exhaustion.","the skin blisters or swells, or {they} get a headache or feel dizzy, sick, shivery or very unwell"
 skin_broken,[PLACEHOLDER: Is the skin broken?],0,,,
 gaping,[PLACEHOLDER: Do the edges of the wound stay open?],3,,A wound whose edges stay open may need stitches to heal well.,
 deep_poke,[PLACEHOLDER: Did something sharp go deep into the skin?],0,,,
 rough_ground,[PLACEHOLDER: Did the skin scrape along the ground or a rough surface?],0,,,
 dark_skin_patch,"[PLACEHOLDER: Is there a blue, purple or dark patch with no cut?]",0,,,
-dirty_or_rusty,[PLACEHOLDER: Was the thing that caused it dirty or rusty?],2,,Something dirty or rusty can mean they need a tetanus shot.,
+dirty_or_rusty,[PLACEHOLDER: Was the thing that caused it dirty or rusty?],2,,Something dirty or rusty can mean {they} need a tetanus shot.,
 two_holes,[PLACEHOLDER: Are there two small holes close together?],6,,Two small holes close together can be a snake bite.,
 itchy_bump,[PLACEHOLDER: Is it a small itchy bump?],0,,,
 stinger,[PLACEHOLDER: Can you see a small stinger in the skin?],0,,,
 fast_swelling,[PLACEHOLDER: Is the swelling getting bigger fast?],6,,Swelling that grows fast needs to be seen quickly.,
-long_cold,[PLACEHOLDER: Were they out in the cold for a long time?],0,,,
+long_cold,[PLACEHOLDER: Were {they} out in the cold for a long time?],0,,,

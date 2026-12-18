@@ -1,12 +1,13 @@
 {% extends "triage/base.html" %}
+{% load person %}
 {% block content %}
 <h2>Do this now</h2>
-<p><strong>{{ category.do_now }}</strong></p>
+<p><strong>{{ category.do_now|person:you }}</strong></p>
 <h1>A few quick safety questions</h1>
 {% if error %}<p><strong>{{ error }}</strong></p>{% endif %}
 <form method="post">{% csrf_token %}
 {% for check in checks %}
-<fieldset><legend>{{ check.text }}</legend>
+<fieldset><legend>{{ check.text|person:you }}</legend>
 <label><input type="radio" name="{{ check.id }}" value="yes" required> Yes</label>
 <label><input type="radio" name="{{ check.id }}" value="no"> No</label>
 <label><input type="radio" name="{{ check.id }}" value="not_sure"> Not sure</label>
