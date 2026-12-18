@@ -63,3 +63,40 @@ def danger_checks() -> list[DangerCheck]:
 def danger_checks_for(category: str) -> list[DangerCheck]:
     """The danger questions to ask after this category."""
     return [check for check in danger_checks() if "*" in check.categories or category in check.categories]
+
+
+STEP_KINDS = ("do", "dont", "note", "source")
+
+
+@dataclass(frozen=True)
+class Advice:
+    """What to do for one advice group (e.g. every small burn), shown on the result and injury pages."""
+
+    do: tuple[str, ...]
+    dont: tuple[str, ...]
+    note: str
+    source: str
+
+
+@cache
+def advice() -> dict[str, Advice]:
+    """steps.csv, grouped by advice group. Groups with no rows yet simply have no entry."""
+    groups = {injury.advice_group for injury in load_content().injuries.values()}
+    collected: dict[str, dict[str, list[str]]] = {}
+    for number, row in enumerate(read_csv("steps.csv"), start=2):
+        group, kind, text = row["advice_group"], row["kind"], row["text"].strip()
+        # why: fail loudly, so a typo never silently drops a first-aid step
+        if group not in groups:
+            raise ValueError(f"steps.csv line {number}: unknown advice group {group!r}")
+        if kind not in STEP_KINDS:
+            raise ValueError(f"steps.csv line {number}: kind must be one of {STEP_KINDS}, not {kind!r}")
+        if not text:
+            raise ValueError(f"steps.csv line {number}: empty text")
+        check_placeholders(text, f"steps.csv line {number}")
+        collected.setdefault(group, {kind: [] for kind in STEP_KINDS})[kind].append(text)
+    result = {}
+    for group, kinds in collected.items():
+        if len(kinds["note"]) > 1 or len(kinds["source"]) != 1:
+            raise ValueError(f"steps.csv: {group} needs exactly one source and at most one note")
+        result[group] = Advice(tuple(kinds["do"]), tuple(kinds["dont"]), "".join(kinds["note"]), kinds["source"][0])
+    return result

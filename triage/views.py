@@ -219,6 +219,7 @@ def result(request):
         "triage/result.html",
         {
             "found": found,
+            "advice": content.advice().get(found.best.advice_group),
             "warning_signs": warning_signs(found.best),
             "stopped_early": stopped_early,
         },
@@ -248,4 +249,8 @@ def injury_page(request, injury_id: str):
     injury = engine.load_content().injuries.get(injury_id)
     if injury is None:
         raise Http404("No such injury")
-    return render(request, "triage/injury_page.html", {"injury": injury, "warning_signs": warning_signs(injury)})
+    return render(
+        request,
+        "triage/injury_page.html",
+        {"injury": injury, "warning_signs": warning_signs(injury), "advice": content.advice().get(injury.advice_group)},
+    )

@@ -245,3 +245,18 @@ class PersonFlowTests(TestCase):
 
     def test_someone_else_gets_they(self):
         self.assertIn("Is it hard for them to breathe?", self.danger_page("someone"))
+
+
+class AdviceTests(TestCase):
+    def test_every_burn_result_has_steps_and_a_source(self):
+        from triage import content
+
+        for injury in engine.load_content().injuries.values():
+            if "burned" in injury.categories:
+                advice = content.advice().get(injury.advice_group)
+                self.assertIsNotNone(advice, injury.id)
+                self.assertTrue(advice.do and advice.source.startswith("https://"), injury.id)
+
+    def test_injury_page_shows_the_steps(self):
+        page = self.client.get(reverse("triage:injury_page", args=["burn_small"]))
+        self.assertContains(page, "cool running water for 20 minutes")
