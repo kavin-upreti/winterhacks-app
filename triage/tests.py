@@ -48,6 +48,12 @@ class FlowTests(TestCase):
         ruled_out = self.client.session["check"]["start_with"]["ruled_out"]
         self.assertEqual(sorted(ruled_out), ["burn_chemical", "burn_electric"])
 
+    def test_danger_page_explains_itself_and_shows_hints(self):
+        self.start(category="cut")
+        page = self.client.get(reverse("triage:danger"))
+        self.assertContains(page, "More questions about the injury come after this")
+        self.assertContains(page, "heavy bleeding that doesn&#x27;t slow down")
+
     def test_danger_not_sure_also_goes_to_emergency(self):
         self.start()
         self.assertRedirects(self.answer_danger("not_sure"), reverse("triage:emergency"))
@@ -576,8 +582,8 @@ class UnderstandRulesTests(SimpleTestCase):
 
     def test_gate_questions_must_be_tapped(self):
         # why: "sun": "yes" would hide the big-burn and face-burn warning signs
-        found = understand.checked('{"category": "burned", "answers": {"sun": "yes", "blisters": "yes"}}')
-        self.assertEqual(found.answers, {"blisters": "yes"})
+        found = understand.checked('{"category": "burned", "answers": {"sun": "yes", "blisters": "yes", "burn_deep": "yes"}}')
+        self.assertEqual(found.answers, {"burn_deep": "yes"})  # sun and blisters both open other questions
 
     def test_odd_shapes_are_unreadable_not_a_crash(self):
         for reply in ('{"category": ["cut"]}', '{"category": "cut", "danger": 5}', '{"category": "cut", "danger": [{}]}'):

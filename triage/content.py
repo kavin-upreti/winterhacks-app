@@ -24,6 +24,7 @@ class DangerCheck:
     while_waiting: str  # what to do until help arrives, shown on the emergency page
     source: str  # where the advice comes from
     injury: str  # the injury a "yes" means, ruled out when they say "no" ("" = none)
+    hint: str = ""  # a short "how to tell" line under the question, so fewer people need "Not sure"
 
 
 @cache
@@ -50,7 +51,7 @@ def danger_checks() -> list[DangerCheck]:
     checks = [
         DangerCheck(
             row["id"], row["text"], tuple(row["categories"].split("|")), row["while_waiting"], row["source"],
-            row.get("injury") or "",
+            row.get("injury") or "", (row.get("hint") or "").strip(),
         )
         for row in read_csv("danger.csv")
     ]
@@ -63,6 +64,7 @@ def danger_checks() -> list[DangerCheck]:
         seen.add(check.id)
         check_placeholders(check.text, f"danger.csv: {check.id} text")
         check_placeholders(check.while_waiting, f"danger.csv: {check.id} while_waiting")
+        check_placeholders(check.hint, f"danger.csv: {check.id} hint")
         if not check.text.strip() or not check.while_waiting.strip():
             raise ValueError(f"danger.csv: {check.id} needs both text and while_waiting")
         if unknown := set(check.categories) - known:

@@ -4,11 +4,14 @@
 {% if understood %}<p>From what you wrote, we understood: <strong>{{ understood }}</strong>. Not right? <a href="{% url 'triage:what' %}">Go back and tap instead</a>.</p>{% endif %}
 <h2>Do this now</h2>
 <p><strong>{{ category.do_now|person:you }}</strong></p>
-<h1>A few quick safety questions</h1>
+<h1>First, is it an emergency?</h1>
+<p>These questions check for a medical emergency: something that needs a doctor straight away. More questions about the injury come after this.</p>
+<p>If you're not sure about any of them, choose Not sure. We'll treat it as urgent, to be safe.</p>
 {% if error %}<p><strong>{{ error }}</strong></p>{% endif %}
 <form method="post">{% csrf_token %}
 {% for check in checks %}
 <fieldset><legend>{{ check.text|person:you }}</legend>
+{% if check.hint %}<p><small>{{ check.hint|person:you }}</small></p>{% endif %}
 <label><input type="radio" name="{{ check.id }}" value="yes" required{% if check.id in prefilled %} checked{% endif %}> Yes</label>
 <label><input type="radio" name="{{ check.id }}" value="no"> No</label>
 <label><input type="radio" name="{{ check.id }}" value="not_sure"> Not sure</label>
