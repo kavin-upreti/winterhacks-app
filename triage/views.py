@@ -14,7 +14,7 @@ from django.shortcuts import redirect, render
 from django.utils.cache import patch_cache_control
 from django.views.decorators.http import require_POST
 
-from triage import content, engine, photo, speech
+from triage import content, engine, photo, speech, understand
 from triage.wording import is_you, person
 
 log = logging.getLogger(__name__)
@@ -60,7 +60,9 @@ def begin_questions(request, known_injury: str | None = None):
     """Start the akinator with everything we know so far, then go to the first question."""
     flow = get_flow(request)
     if known_injury:
-        check = engine.start(child=flow.get("child", False), known_injury=known_injury)
+        check = engine.start(
+            child=flow.get("child", False), known_injury=known_injury, given=flow.get("story_answers") or {},
+        )
     else:
         check = engine.start(
             category=flow.get("category"),
@@ -69,7 +71,9 @@ def begin_questions(request, known_injury: str | None = None):
             photo_sure=flow.get("photo_sure", False),
             ruled_out=ruled_out_for(flow),
             # why: where_given only counts for the categories that ask "Where does it hurt?"
+            # why: what they tap (category, "where does it hurt?") wins over what we read from their words
             given={
+                **(flow.get("story_answers") or {}),
                 **category_given(flow.get("category")),
                 **(flow.get("where_given") or {} if flow.get("category") in content.WHERE_CATEGORIES else {}),
             },
@@ -115,16 +119,46 @@ def what(request):
     """Step 2: what happened."""
     if "child" not in get_flow(request):
         return redirect("triage:who")
+    message = ""
     if request.method == "POST":
+        story = (request.POST.get("story") or "").strip()
         category = request.POST.get("category")
+        found = understand.Understood()
+        if story and not category:
+            found, message = read_story(story)
+            category = found.category
         if category in content.categories():
-            # why: a new category means a new check: forget any photo and danger answers from before
+            # why: a new category means a new check: forget any photo, danger and story answers from before
             save_flow(
                 request, category=category, photo_scores=None, photo_sure=False, danger_ok=False, danger_hits=[],
-                where_given={},
+                where_given={}, story_danger=found.danger, story_bite=found.bite, story_answers=found.answers,
+                from_story=bool(found.category),
             )
             return redirect("triage:danger")
-    return render(request, "triage/what.html", {"categories": content.categories().values()})
+    return render(
+        request, "triage/what.html",
+        {"categories": content.categories().values(), "message": message, "max_story": understand.MAX_TEXT},
+    )
+
+
+def understood_line(flow: dict) -> str:
+    """'Bitten or stung: Dog bite or scratch', so they can check what we read from their words ("" = they tapped)."""
+    if not flow.get("from_story"):
+        return ""
+    line = content.categories()[flow["category"]].label
+    bite = engine.load_content().injuries.get(flow.get("story_bite") or "")
+    return f"{line}: {bite.name}" if bite else line
+
+
+def read_story(story: str) -> tuple[understand.Understood, str]:
+    """Ask Bedrock what happened. Returns what it found, and a message for the page if it found nothing."""
+    try:
+        found = understand.understand(story)
+    except (BotoCoreError, ClientError, ValueError) as error:
+        # why: only the error type, never a traceback or message that could carry the user's words
+        log.warning("reading the story failed: %s", type(error).__name__)
+        return understand.Understood(), "couldnt_read"
+    return found, "" if found.category else "couldnt_tell"
 
 
 def danger(request):
@@ -132,7 +166,10 @@ def danger(request):
     category = get_flow(request).get("category")
     if category not in content.categories():
         return redirect("triage:what")
+    flow = get_flow(request)
     checks = content.danger_checks_for(category)
+    # why: a danger their own words named is always shown, even if it belongs to another category
+    checks += [c for c in content.danger_checks() if c.id in (flow.get("story_danger") or []) and c not in checks]
     error = ""
     if request.method == "POST":
         replies = [request.POST.get(check.id) for check in checks]
@@ -144,6 +181,10 @@ def danger(request):
             if hits:
                 return redirect("triage:emergency")
             if category == BITE_CATEGORY:
+                # why: if their words already named what bit them (and the danger step didn't rule it out), skip the picker
+                bite = get_flow(request).get("story_bite")
+                if bite and bite not in ruled_out:
+                    return begin_questions(request, known_injury=bite)
                 return redirect("triage:which_bite")
             if category in content.WHERE_CATEGORIES:
                 return redirect("triage:where")
@@ -154,7 +195,12 @@ def danger(request):
     return render(
         request,
         "triage/danger.html",
-        {"category": content.categories()[category], "checks": checks, "error": error},
+        {
+            "category": content.categories()[category], "checks": checks, "error": error,
+            # why: danger signs their words mentioned start ticked "yes"; they still see and confirm every answer
+            "prefilled": flow.get("story_danger") or [],
+            "understood": understood_line(flow),
+        },
     )
 
 

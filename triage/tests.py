@@ -9,7 +9,7 @@ from botocore.exceptions import ClientError
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from triage import content, engine, speech
+from triage import content, engine, speech, understand
 
 
 class FlowTests(TestCase):
@@ -521,3 +521,71 @@ class SpeechTextTests(SimpleTestCase):
             with self.assertRaises(ValueError):
                 speech.speak.__wrapped__("x" * (speech.MAX_CHARACTERS + 1))
             polly.assert_not_called()
+
+
+class StoryTests(TestCase):
+    """The 'tell us in your own words' box, with Bedrock replaced by a fixed reply."""
+
+    def tell(self, reply: str, story: str = "something happened"):
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        with patch("triage.understand.ask_model", return_value=reply):
+            return self.client.post(reverse("triage:what"), {"story": story})
+
+    def test_story_picks_the_category_and_ticks_named_dangers(self):
+        response = self.tell('{"category": "bitten", "danger": ["swelling"], "bite": "bee_sting", "answers": {}}')
+        self.assertRedirects(response, reverse("triage:danger"))
+        page = self.client.get(reverse("triage:danger"))
+        self.assertContains(page, 'name="swelling" value="yes" required checked')
+        self.assertNotContains(page, 'name="snake" value="yes" required checked')
+        self.assertContains(page, "Bee or wasp sting")  # what we understood, so they can check it
+
+    def test_named_bite_skips_the_picker(self):
+        self.tell('```json\n{"category": "cut", "danger": [], "bite": "dog_bite", "answers": {}}\n```')
+        page = self.client.get(reverse("triage:danger"))
+        ids = [check.id for check in page.context["checks"]]
+        self.client.post(reverse("triage:danger"), dict.fromkeys(ids, "no"))
+        self.assertEqual(self.client.get(reverse("triage:question")).context["question"].id, "bite_deep")
+
+    def test_aws_error_asks_them_to_tap_instead(self):
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        error = ClientError({"Error": {"Code": "ThrottlingException", "Message": "slow down"}}, "Converse")
+        with patch("triage.understand.ask_model", side_effect=error):
+            page = self.client.post(reverse("triage:what"), {"story": "I fell"})
+        self.assertContains(page, "couldn't read that")
+
+    def test_refusal_text_asks_them_to_tap_instead(self):
+        self.assertContains(self.tell("Sorry, I can't help with that."), "couldn't read that")
+
+    def test_no_category_asks_them_to_pick(self):
+        self.assertContains(self.tell('{"category": null, "danger": [], "bite": null, "answers": {}}'), "couldn't tell")
+
+
+class UnderstandRulesTests(SimpleTestCase):
+    def test_only_more_careful(self):
+        found = understand.checked(
+            '{"category": "cut", "danger": ["bleeding", "made_up"], "bite": null,'
+            ' "answers": {"big_cut": "no", "deep_or_face": "yes", "scrape_q": "no", "nope": "yes", "dirty": "maybe"}}'
+        )
+        self.assertEqual(found.danger, ["bleeding"])  # unknown ids are dropped
+        # a warning sign is only taken as "yes"; plain questions may be "no"
+        self.assertEqual(found.answers, {"deep_or_face": "yes", "scrape_q": "no"})
+
+    def test_drops_answers_from_another_category(self):
+        found = understand.checked('{"category": "bitten", "bite": "dog_bite", "answers": {"deep_or_face": "yes", "bite_deep": "yes"}}')
+        self.assertEqual(found.answers, {"bite_deep": "yes"})
+
+    def test_gate_questions_must_be_tapped(self):
+        # why: "sun": "yes" would hide the big-burn and face-burn warning signs
+        found = understand.checked('{"category": "burned", "answers": {"sun": "yes", "blisters": "yes"}}')
+        self.assertEqual(found.answers, {"blisters": "yes"})
+
+    def test_odd_shapes_are_unreadable_not_a_crash(self):
+        for reply in ('{"category": ["cut"]}', '{"category": "cut", "danger": 5}', '{"category": "cut", "danger": [{}]}'):
+            with self.assertRaises(ValueError):
+                understand.checked(reply)
+
+    def test_rejects_long_text_without_calling_aws(self):
+        with patch("triage.understand.ask_model") as ask:
+            with self.assertRaises(ValueError):
+                understand.understand("x" * (understand.MAX_TEXT + 1))
+            ask.assert_not_called()

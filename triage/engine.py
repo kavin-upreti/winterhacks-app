@@ -272,8 +272,12 @@ def start(
         scores = {i: 1.0 if i == known_injury else KNOWN_OTHERS for i in injuries}
         # why: questions limited to a category (ask_in) need to know it, e.g. "bitten" for a dog bite
         category = category or injuries[known_injury].categories[0]
-        start_with = {"child": child, "known_injury": known_injury, "category": category}
-        return Check(child=child, scores=scores, start_with=start_with)
+        start_with = {"child": child, "known_injury": known_injury, "category": category, "given": given}
+        check = Check(child=child, scores=scores, start_with=start_with)
+        for question_id, reply in (given or {}).items():
+            answer(check, question_id, reply)
+        check.questions_asked = 0
+        return check
 
     scores = {}
     for injury in injuries.values():
@@ -411,8 +415,8 @@ def reasons(check: Check) -> list[tuple[str, bool]]:
     """
     questions = load_content().questions
     lines = []
-    for question_id in user_answers(check):
-        reply = check.answers[question_id]
+    # why: all answers, not just tapped ones, so a warning sign read from their own words is explained too
+    for question_id, reply in check.answers.items():
         question = questions[question_id]
         if question.seriousness and question.because and reply in (YES, NOT_SURE):
             lines.append((question.because, reply == NOT_SURE))

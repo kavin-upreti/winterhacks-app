@@ -1,6 +1,7 @@
 {% extends "triage/base.html" %}
 {% load person %}
 {% block content %}
+{% if understood %}<p>From what you wrote, we understood: <strong>{{ understood }}</strong>. Not right? <a href="{% url 'triage:what' %}">Go back and tap instead</a>.</p>{% endif %}
 <h2>Do this now</h2>
 <p><strong>{{ category.do_now|person:you }}</strong></p>
 <h1>A few quick safety questions</h1>
@@ -8,7 +9,7 @@
 <form method="post">{% csrf_token %}
 {% for check in checks %}
 <fieldset><legend>{{ check.text|person:you }}</legend>
-<label><input type="radio" name="{{ check.id }}" value="yes" required> Yes</label>
+<label><input type="radio" name="{{ check.id }}" value="yes" required{% if check.id in prefilled %} checked{% endif %}> Yes</label>
 <label><input type="radio" name="{{ check.id }}" value="no"> No</label>
 <label><input type="radio" name="{{ check.id }}" value="not_sure"> Not sure</label>
 </fieldset>

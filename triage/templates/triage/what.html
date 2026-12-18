@@ -4,4 +4,12 @@
 <form method="post">{% csrf_token %}
 {% for category in categories %}<p><button name="category" value="{{ category.id }}">{{ category.label }}</button></p>{% endfor %}
 </form>
+<h2>Or tell us in your own words</h2>
+{% if message == "couldnt_read" %}<p><strong>Sorry, we couldn't read that just now. Please tap what happened above.</strong></p>
+{% elif message == "couldnt_tell" %}<p><strong>We couldn't tell what happened from that. Please tap the closest one above.</strong></p>{% endif %}
+<form method="post">{% csrf_token %}
+<p><textarea name="story" rows="3" maxlength="{{ max_story }}" placeholder="For example: my son touched the hot iron and now there's a blister"></textarea></p>
+<p><button>Next</button></p>
+<p>We send what you type to Amazon's AI to understand it. It isn't saved.</p>
+</form>
 {% endblock %}
