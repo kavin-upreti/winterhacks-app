@@ -59,9 +59,20 @@ def begin_questions(request, known_injury: str | None = None):
             photo_scores=flow.get("photo_scores"),
             photo_sure=flow.get("photo_sure", False),
             ruled_out=flow.get("ruled_out"),
+            # why: where_given only counts for the categories that ask "Where does it hurt?"
+            given={
+                **category_given(flow.get("category")),
+                **(flow.get("where_given") or {} if flow.get("category") in content.WHERE_CATEGORIES else {}),
+            },
         )
     save_check(request, check)
     return redirect("triage:question")
+
+
+def category_given(category_id: str | None) -> dict[str, str]:
+    """The answers a category implies, e.g. {"cut_q": "yes"} for "Cut, scraped or poked"."""
+    category = content.categories().get(category_id)
+    return dict(category.given) if category else {}
 
 
 # ---------- screens ----------
@@ -90,7 +101,10 @@ def what(request):
         category = request.POST.get("category")
         if category in content.categories():
             # why: a new category means a new check: forget any photo and danger answers from before
-            save_flow(request, category=category, photo_scores=None, photo_sure=False, danger_ok=False, danger_hits=[])
+            save_flow(
+                request, category=category, photo_scores=None, photo_sure=False, danger_ok=False, danger_hits=[],
+                where_given={},
+            )
             return redirect("triage:danger")
     return render(request, "triage/what.html", {"categories": content.categories().values()})
 
@@ -113,6 +127,8 @@ def danger(request):
                 return redirect("triage:emergency")
             if category == BITE_CATEGORY:
                 return redirect("triage:which_bite")
+            if category in content.WHERE_CATEGORIES:
+                return redirect("triage:where")
             if content.categories()[category].photo_helps:
                 return redirect("triage:photo")
             return begin_questions(request)
@@ -137,6 +153,22 @@ def which_bite(request):
         if picked == "unknown":
             return redirect("triage:photo")
     return render(request, "triage/which_bite.html", {"bites": bites})
+
+
+def where(request):
+    """Falls and hits: one "Where does it hurt?" tap instead of five yes/no questions."""
+    flow = get_flow(request)
+    category = flow.get("category")
+    if category not in content.WHERE_CATEGORIES or not flow.get("danger_ok"):
+        return redirect("triage:what")
+    if request.method == "POST":
+        place = content.places().get(request.POST.get("place"))
+        if place:
+            save_flow(request, where_given=dict(place.given))
+            if content.categories()[category].photo_helps:
+                return redirect("triage:photo")
+            return begin_questions(request)
+    return render(request, "triage/where.html", {"places": content.places().values()})
 
 
 def photo_step(request):
@@ -184,7 +216,7 @@ def question(request):
         {
             "question": next_up,
             "progress": engine.progress(check),
-            "last_answered": list(check.answers)[-1] if check.answers else "",
+            "last_answered": (engine.user_answers(check) or [""])[-1],
         },
     )
 
@@ -193,7 +225,7 @@ def question(request):
 def undo(request):
     check = get_check(request)
     # why: only undo the answer the user saw as "last", so a double-tap can't take back two answers
-    if check and check.answers and list(check.answers)[-1] == request.POST.get("last"):
+    if check and engine.user_answers(check) and engine.user_answers(check)[-1] == request.POST.get("last"):
         save_check(request, engine.undo(check))
     return redirect("triage:question")
 

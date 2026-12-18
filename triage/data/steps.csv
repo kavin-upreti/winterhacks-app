@@ -76,3 +76,64 @@ infection_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive
 infection_hospital,do,"An infected wound with a fever or feeling faint can mean the infection is spreading, and it needs treatment fast."
 infection_hospital,do,Keep the wound covered with a clean dressing on the way.
 infection_hospital,source,https://www.nhs.uk/conditions/cellulitis/
+bruise_care,do,"Hold an ice pack or frozen peas, wrapped in a cloth, on it for up to 20 minutes. Do this a few times a day for the first day or two."
+bruise_care,do,Raise the bruised part if you can.
+bruise_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
+bruise_care,dont,Don't take aspirin for a bruise. It can make bruising worse.
+bruise_care,dont,Don't put ice straight on the skin.
+bruise_care,note,"Most bruises fade within 2 weeks. See a doctor if it hasn't gone in 3 weeks, or if a hard lump forms."
+bruise_care,source,https://www.mayoclinic.org/first-aid/first-aid-bruise/basics/art-20056663
+sprain_care,do,"Rest it, and try not to put weight on it."
+sprain_care,do,"Hold an ice pack or frozen peas, wrapped in a cloth, on it for up to 20 minutes, every 2 to 3 hours."
+sprain_care,do,"Keep it raised on a pillow as much as you can, and support it with a bandage during the day."
+sprain_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+sprain_care,dont,"For the first 2 days, avoid heat (hot baths, heat packs), massage and alcohol."
+sprain_care,note,"Most sprains feel better in about 2 weeks. Once the pain eases, gently move it so it doesn't get stiff."
+sprain_care,source,https://www.nhs.uk/conditions/sprains-and-strains/
+broken_care,do,See a doctor today for an X-ray. {They} shouldn't drive.
+broken_care,do,Keep it still. Support an arm in a sling made from a towel or cloth. Pad around a leg and don't stand on it.
+broken_care,do,"Take off rings, bangles and watches near it before it swells."
+broken_care,do,"For an arm, wrist or hand, hold an ice pack or frozen peas, wrapped in a cloth, on it for up to 20 minutes."
+broken_care,dont,"Don't eat or drink until a doctor has seen it, in case it needs an operation."
+broken_care,dont,Don't try to straighten it or test it by using it.
+broken_care,source,https://www.nhs.uk/conditions/broken-arm-or-wrist/
+head_bump_care,do,"Hold something cold, wrapped in a cloth, on the bump for short periods."
+head_bump_care,do,"An adult should stay with {them} for the first 24 hours. Go to a hospital straight away if {they} throw up, get very sleepy or confused, have a fit, or get a headache that won't go away."
+head_bump_care,do,Paracetamol can help a headache. Follow the dose on the packet.
+head_bump_care,do,Rest. It's fine to sleep if {they}'re tired.
+head_bump_care,dont,"No alcohol, driving or rough sports until {they} feel fully better."
+head_bump_care,note,Most people feel better within 2 weeks.
+head_bump_care,source,https://www.nhs.uk/conditions/head-injury-and-concussion/
+head_serious_care,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
+head_serious_care,do,"{They} should keep still, with someone staying close."
+head_serious_care,do,"If {they} pass out but are breathing, {they} should be laid on {their} side so {they} don't choke."
+head_serious_care,dont,No sleeping pills or alcohol.
+head_serious_care,source,https://www.nhs.uk/conditions/head-injury-and-concussion/
+black_eye_care,do,"Gently hold ice or frozen peas, wrapped in a cloth, around the eye for 10 to 20 minutes at a time. Do this several times a day for the first 2 days."
+black_eye_care,do,"After 2 days, a warm (not hot) cloth on the area helps."
+black_eye_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
+black_eye_care,dont,"Don't take aspirin, and don't press or rub around the eye."
+black_eye_care,note,A black eye usually gets better in 2 to 3 weeks.
+black_eye_care,source,https://www.nhs.uk/conditions/black-eye/
+nosebleed_care,do,"Sit down and lean forward, with the mouth open."
+nosebleed_care,do,"Pinch the soft part of the nose, just above the nostrils, for 10 to 15 minutes without letting go. Breathe through the mouth."
+nosebleed_care,do,"If it hasn't stopped after 15 minutes, go to a hospital."
+nosebleed_care,do,"After a knock to the face, see a doctor today to check the nose isn't broken."
+nosebleed_care,dont,Don't tip the head back or lie down flat.
+nosebleed_care,dont,"For 24 hours after, don't blow or pick the nose, or have hot drinks or alcohol."
+nosebleed_care,source,https://www.nhs.uk/conditions/nosebleed/
+tooth_out_care,do,Go to a dentist or hospital now. The first hour gives the best chance of saving the tooth.
+tooth_out_care,do,"Hold the tooth by the white top, not the root."
+tooth_out_care,do,"An adult tooth: if it's dirty, rinse it quickly in milk. Gently push it back into place and bite on a clean cloth to hold it. If it won't go back, keep it in milk on the way."
+tooth_out_care,dont,Don't put a baby tooth back in. It can harm the adult tooth growing underneath.
+tooth_out_care,dont,Don't scrub the tooth or keep it in water.
+tooth_out_care,source,https://www.nhsinform.scot/illnesses-and-conditions/injuries/dental-injuries/broken-or-knocked-out-tooth/
+tooth_broken_care,do,See a dentist today. A general doctor can't fix teeth.
+tooth_broken_care,do,"Keep any broken piece in milk, or in a little of {their} own spit in a cup, and take it with you."
+tooth_broken_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+tooth_broken_care,note,A dentist can often glue the broken piece back.
+tooth_broken_care,source,https://www.nhs.uk/conditions/broken-or-knocked-out-tooth/
+body_knock_care,do,See a doctor today to get it checked. A hard knock can hurt the inside of the body without showing much outside.
+body_knock_care,do,"Rest, and hold something cold, wrapped in a cloth, on it for up to 20 minutes at a time."
+body_knock_care,do,"Go to a hospital now if the pain gets very bad, or {they} cough up blood, have blood in {their} pee, or feel faint."
+body_knock_care,source,https://111.nhs.uk/triage/check-its-not-an-emergency

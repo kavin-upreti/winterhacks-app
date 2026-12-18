@@ -16,7 +16,16 @@ puncture,"Deep poke from a nail, thorn or something sharp",cut,,puncture_care,do
 splinter,Splinter,cut,,splinter_care,home,home
 wound_infected,Wound that looks infected,cut,,wound_infected,doctor_today,doctor_today
 infection_spreading,Infected wound with fever or feeling faint,cut,,infection_hospital,hospital_now,hospital_now
-bruise,Bruise,hit|fell,bruise,bruise_care,home,home
+bruise,Bruise,fell|hit,bruise,bruise_care,home,home
+sprain,"Sprain (twisted ankle, wrist or knee)",fell|hit,,sprain_care,home,home
+maybe_broken,Might be a broken bone,fell|hit,,broken_care,doctor_today,doctor_today
+head_bump,Bump on the head,fell|hit,,head_bump_care,home,doctor_today
+head_serious,Head injury with warning signs,fell|hit,,head_serious_care,hospital_now,hospital_now
+black_eye,Black eye,hit|fell,bruise,black_eye_care,home,home
+nosebleed,Nosebleed after a knock,hit|fell,,nosebleed_care,doctor_today,doctor_today
+tooth_out,Tooth knocked out,hit|fell,,tooth_out_care,hospital_now,hospital_now
+tooth_broken,Chipped or broken tooth,hit|fell,,tooth_broken_care,doctor_today,doctor_today
+body_knock,"Hard knock to the back, chest, belly or hip",fell|hit,,body_knock_care,doctor_today,doctor_today
 dog_bite,Dog bite,bitten,,rabies_risk,doctor_today,doctor_today
 cat_bite,Cat bite,bitten,,rabies_risk,doctor_today,doctor_today
 monkey_bite,Monkey bite,bitten,,rabies_risk,doctor_today,doctor_today

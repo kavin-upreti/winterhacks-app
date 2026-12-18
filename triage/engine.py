@@ -64,6 +64,7 @@ class Question:
     only_if: tuple[str, str] | None  # (question id, answer) that must have been given first
     because: str = ""  # shown on the result page when a yes / not sure made the advice more careful
     sign: str = ""  # the "see a doctor if..." line, e.g. "any part of it turns white" ("" = not listed)
+    ask_in: tuple[str, ...] = ()  # only asked in these "what happened?" categories (empty = any)
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,7 @@ def load_content() -> Content:
         questions[row["id"]] = Question(
             row["id"], row["text"], int(row["seriousness"]), only_if,
             (row.get("because") or "").strip(), (row.get("sign") or "").strip(),
+            tuple(c for c in (row.get("ask_in") or "").split("|") if c),
         )
     for question in questions.values():
         for column in ("text", "because", "sign"):
@@ -203,6 +205,9 @@ def can_ask(question: Question, check: Check, still_in: list[str]) -> bool:
         return False
     if question.only_if and not gate_open(question, check):
         return False
+    # why: e.g. "Is their nose bleeding?" can tell a cut from an infection, but makes no sense after "I cut myself"
+    if question.ask_in and check.start_with.get("category") not in question.ask_in:
+        return False
     cells = load_content().cells
     return any(cells.get((injury, question.id), "") for injury in still_in)
 
@@ -257,6 +262,7 @@ def start(
     photo_sure: bool = False,
     known_injury: str | None = None,
     ruled_out: list[str] | None = None,
+    given: dict[str, str] | None = None,
 ) -> Check:
     """Starting scores from what we already know."""
     injuries = load_content().injuries
@@ -280,9 +286,14 @@ def start(
         scores[injury.id] = score
     start_with = {
         "category": category, "child": child, "photo_scores": photo_scores, "photo_sure": photo_sure,
-        "ruled_out": ruled_out,
+        "ruled_out": ruled_out, "given": given,
     }
-    return Check(child=child, scores=rescaled(scores), start_with=start_with)
+    check = Check(child=child, scores=rescaled(scores), start_with=start_with)
+    # why: answers the category already implies (e.g. "Cut" means "yes, there's a cut") aren't asked again
+    for question_id, reply in (given or {}).items():
+        answer(check, question_id, reply)
+    check.questions_asked = 0
+    return check
 
 
 def next_question(check: Check) -> Question | None:
@@ -411,11 +422,17 @@ def warning_signs_left(check: Check) -> bool:
     return askable or bool(waiting_parents(check, still_in))
 
 
+def user_answers(check: Check) -> list[str]:
+    """The questions the user actually answered, in order (not the ones their category implied)."""
+    given = check.start_with.get("given") or {}
+    return [question_id for question_id in check.answers if question_id not in given]
+
+
 def undo(check: Check) -> Check:
     """Take back the last answer: start again with the same information and replay all but the last."""
     replayed = start(**check.start_with)
-    for question_id, reply in list(check.answers.items())[:-1]:
-        answer(replayed, question_id, reply)
+    for question_id in user_answers(check)[:-1]:
+        answer(replayed, question_id, check.answers[question_id])
     return replayed
 
 

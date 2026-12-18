@@ -13,6 +13,7 @@ class Category:
     label: str
     do_now: str  # the one thing to do right away, shown as soon as they pick this
     photo_helps: bool
+    given: tuple[tuple[str, str], ...] = ()  # answers this category implies, e.g. (("cut_q", "yes"),)
 
 
 @dataclass(frozen=True)
@@ -31,7 +32,16 @@ def categories() -> dict[str, Category]:
     for row in read_csv("categories.csv"):
         check_placeholders(row["label"], f"categories.csv: {row['id']} label")
         check_placeholders(row["do_now"], f"categories.csv: {row['id']} do_now")
-        found[row["id"]] = Category(row["id"], row["label"], row["do_now"], row["photo_helps"] == "yes")
+        given = tuple(tuple(pair.split("=")) for pair in (row.get("given") or "").split("|") if pair)
+        questions = load_content().questions
+        for pair in given:
+            if len(pair) != 2 or pair[0] not in questions or pair[1] not in ("yes", "no", "not_sure"):
+                raise ValueError(f"categories.csv: {row['id']} given must look like question=yes, not {pair!r}")
+        found[row["id"]] = Category(row["id"], row["label"], row["do_now"], row["photo_helps"] == "yes", given)
+    # why: a typo in ask_in would silently stop a question from ever being asked
+    for question in load_content().questions.values():
+        if unknown := set(question.ask_in) - set(found):
+            raise ValueError(f"questions.csv: {question.id} ask_in has unknown categories {sorted(unknown)}")
     return found
 
 
@@ -102,3 +112,28 @@ def advice() -> dict[str, Advice]:
             raise ValueError(f"steps.csv: {group} needs at least one 'do' step, exactly one source and at most one note")
         result[group] = Advice(tuple(kinds["do"]), tuple(kinds["dont"]), "".join(kinds["note"]), kinds["source"][0])
     return result
+
+
+WHERE_CATEGORIES = ("fell", "hit")  # categories that ask "Where does it hurt?" before the questions
+
+
+@dataclass(frozen=True)
+class Place:
+    id: str
+    label: str
+    given: tuple[tuple[str, str], ...]  # the answers this choice gives, e.g. (("head_hit", "yes"), ...)
+
+
+@cache
+def places() -> dict[str, Place]:
+    """where.csv: the "Where does it hurt?" choices for falls and hits."""
+    questions = load_content().questions
+    found = {}
+    for row in read_csv("where.csv"):
+        given = tuple(tuple(pair.split("=")) for pair in row["given"].split("|") if pair)
+        for pair in given:
+            if len(pair) != 2 or pair[0] not in questions or pair[1] not in ("yes", "no", "not_sure"):
+                raise ValueError(f"where.csv: {row['id']} given must look like question=yes, not {pair!r}")
+        check_placeholders(row["label"], f"where.csv: {row['id']} label")
+        found[row["id"]] = Place(row["id"], row["label"], given)
+    return found

@@ -111,6 +111,7 @@ class FlowTests(TestCase):
 
 
 PASSED_BURN_DANGER = ["burn_electric", "burn_chemical"]
+CUT_GIVEN = {"cut_q": "yes"}  # why: the app fills this in for the "Cut" category (categories.csv given)
 
 
 class ReasonsTests(SimpleTestCase):
@@ -276,7 +277,7 @@ class CutTests(SimpleTestCase):
     """Real cut situations should get the advice NHS gives."""
 
     def run_cut(self, yes: set[str], child: bool = False) -> engine.Result:
-        check = engine.start(category="cut", child=child, ruled_out=["object_stuck"])
+        check = engine.start(category="cut", child=child, ruled_out=["object_stuck"], given=CUT_GIVEN)
         while (question := engine.next_question(check)) is not None:
             engine.answer(check, question.id, "yes" if question.id in yes else "no")
         return engine.result(check)
@@ -301,7 +302,7 @@ class CutTests(SimpleTestCase):
             self.assertTrue(found.raised or found.best.urgency == "hospital_now", sign)
 
     def test_not_sure_if_infected_still_asks_about_fever(self):
-        check = engine.start(category="cut", ruled_out=["object_stuck"])
+        check = engine.start(category="cut", ruled_out=["object_stuck"], given=CUT_GIVEN)
         asked = []
         while (question := engine.next_question(check)) is not None:
             asked.append(question.id)
@@ -328,3 +329,63 @@ class CutTests(SimpleTestCase):
         found = self.run_cut(yes={"infected", "infected_sick"})
         self.assertEqual(found.urgency, "hospital_now")
         self.assertEqual(found.best.id, "infection_spreading")
+
+
+class FallHitTests(SimpleTestCase):
+    """Falls and hits: one "where does it hurt?" tap, then a few questions."""
+
+    def visit(self, category: str, where: str, yes: set[str], child: bool = False) -> engine.Result:
+        from triage import content
+
+        given = dict(content.places()[where].given)
+        check = engine.start(category=category, child=child, ruled_out=["head_serious", "object_stuck"], given=given)
+        while (question := engine.next_question(check)) is not None:
+            engine.answer(check, question.id, "yes" if question.id in yes else "no")
+        return engine.result(check)
+
+    def test_twisted_ankle_is_home_care(self):
+        self.assertEqual(self.visit("fell", "limb", set()).best.id, "sprain")
+        self.assertEqual(self.visit("fell", "limb", set()).urgency, "home")
+
+    def test_cannot_stand_on_it_needs_a_doctor(self):
+        self.assertEqual(self.visit("fell", "limb", {"bad_limb"}).urgency, "doctor_today")
+
+    def test_crack_or_numb_limb_is_hospital(self):
+        self.assertEqual(self.visit("fell", "limb", {"crack"}).urgency, "hospital_now")
+
+    def test_scraped_knee_asks_about_the_cut(self):
+        found = self.visit("fell", "limb", {"cut_q", "scrape_q"})
+        self.assertEqual(found.best.advice_group, "wound_clean_cover")
+
+    def test_head_bump_is_home_for_adult_doctor_for_child(self):
+        self.assertEqual(self.visit("fell", "head", set()).urgency, "home")
+        self.assertEqual(self.visit("fell", "head", set(), child=True).urgency, "doctor_today")
+
+    def test_big_knock_to_the_head_is_hospital(self):
+        self.assertEqual(self.visit("fell", "head", {"big_knock"}).urgency, "hospital_now")
+
+    def test_black_eye_and_eye_warning_signs(self):
+        self.assertEqual(self.visit("hit", "eye", set()).best.id, "black_eye")
+        self.assertEqual(self.visit("hit", "eye", {"eye_bad"}).urgency, "hospital_now")
+
+    def test_knocked_out_tooth_is_urgent(self):
+        found = self.visit("hit", "mouth", {"tooth_q", "tooth_out_q"})
+        self.assertEqual((found.best.id, found.urgency), ("tooth_out", "hospital_now"))
+
+    def test_knock_somewhere_else_needs_a_doctor(self):
+        found = self.visit("fell", "other", set())
+        self.assertEqual((found.best.id, found.urgency), ("body_knock", "doctor_today"))
+
+
+class WhereScreenTests(TestCase):
+    def test_fall_goes_through_where_screen(self):
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        self.client.post(reverse("triage:what"), {"category": "fell"})
+        page = self.client.get(reverse("triage:danger"))
+        response = self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
+        self.assertRedirects(response, reverse("triage:where"))
+        self.client.post(reverse("triage:where"), {"place": "limb"})
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        given = self.client.session["check"]["start_with"]["given"]
+        self.assertEqual(given["limb"], "yes")
+        self.assertEqual(self.client.get(reverse("triage:question")).context["question"].id, "crack")

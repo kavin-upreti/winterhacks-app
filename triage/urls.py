@@ -10,6 +10,7 @@ urlpatterns = [
     path("check/what/", views.what, name="what"),
     path("check/danger/", views.danger, name="danger"),
     path("check/bite/", views.which_bite, name="which_bite"),
+    path("check/where/", views.where, name="where"),
     path("check/photo/", views.photo_step, name="photo"),
     path("check/question/", views.question, name="question"),
     path("check/undo/", views.undo, name="undo"),

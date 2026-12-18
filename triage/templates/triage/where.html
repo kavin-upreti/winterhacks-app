@@ -1,0 +1,8 @@
+{% extends "triage/base.html" %}
+{% load person %}
+{% block content %}
+<h1>{{ "Where does it hurt most?"|person:you }}</h1>
+<form method="post">{% csrf_token %}
+{% for place in places %}<p><button name="place" value="{{ place.id }}">{{ place.label|person:you }}</button></p>{% endfor %}
+</form>
+{% endblock %}
