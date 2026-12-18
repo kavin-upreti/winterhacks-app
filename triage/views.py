@@ -125,7 +125,7 @@ def danger(request):
     if request.method == "POST":
         replies = [request.POST.get(check.id) for check in checks]
         if all(reply in REPLIES for reply in replies):
-            hits = [check.id for check, reply in zip(checks, replies) if reply in (engine.YES, engine.NOT_SURE)]
+            hits = [check.id for check, reply in zip(checks, replies, strict=True) if reply in (engine.YES, engine.NOT_SURE)]
             # why: save both every time, so going back and answering differently never leaves old answers behind
             ruled_out = [check.injury for check in checks if check.injury and check.id not in hits]
             save_flow(request, danger_hits=hits, danger_ok=not hits, ruled_out=ruled_out)
@@ -151,12 +151,19 @@ def which_bite(request):
     flow = get_flow(request)
     if flow.get("category") != BITE_CATEGORY or not flow.get("danger_ok"):
         return redirect("triage:what")
-    bites = [i for i in engine.load_content().injuries.values() if BITE_CATEGORY in i.categories]
+    # why: hide what the danger step already ruled out (they said a snake did NOT bite them)
+    ruled_out = flow.get("ruled_out") or []
+    bites = [
+        i for i in engine.load_content().injuries.values() if BITE_CATEGORY in i.categories and i.id not in ruled_out
+    ]
     if request.method == "POST":
         picked = request.POST.get("injury")
         if picked in {bite.id for bite in bites}:
             return begin_questions(request, known_injury=picked)
         if picked == "unknown":
+            # why: they know it was a bite or sting, so burns and cuts must not creep in when no bite fits well
+            others = [i.id for i in engine.load_content().injuries.values() if BITE_CATEGORY not in i.categories]
+            save_flow(request, ruled_out=sorted(set(ruled_out) | set(others)))
             return redirect("triage:photo")
     return render(request, "triage/which_bite.html", {"bites": bites})
 

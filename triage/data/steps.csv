@@ -142,3 +142,44 @@ face_knock_care,do,Paracetamol or ibuprofen can help with the pain. Follow the d
 face_knock_care,dont,Don't blow {their} nose for a few days if the nose was hit.
 face_knock_care,note,"See a doctor if the nose looks bent or out of shape, {they} can't breathe through it, or the swelling hasn't gone down after 3 days."
 face_knock_care,source,https://www.nhs.uk/conditions/broken-nose/
+rabies_risk,do,"Wash the bite or scratch with soap and lots of running water for 15 minutes, straight away. This is the most important thing you can do."
+rabies_risk,do,"If it's bleeding a lot, press on it with a clean cloth. Then cover it with a clean dressing."
+rabies_risk,do,"See a doctor today for the rabies vaccine, even for a small scratch and even if the animal looked healthy. Government hospitals and anti-rabies clinics give it. Once rabies starts it can't be cured, but the vaccine stops it."
+rabies_risk,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+rabies_risk,dont,Don't wait to see whether the animal gets sick before going to the doctor.
+rabies_risk,dont,"Don't put chilli, turmeric, oil, lime or anything else on the wound. Only soap and water."
+rabies_risk,note,"A lick on unbroken skin is safe. A lick on broken skin, or in the mouth or eyes, needs the vaccine too."
+rabies_risk,source,https://www.who.int/news-room/fact-sheets/detail/rabies
+rat_bite_care,do,"Wash it with soap and warm running water. Gently squeeze it so it bleeds a little, unless it's already bleeding. Then pat it dry and cover it with a clean dressing."
+rat_bite_care,do,See a doctor today. {They} may need antibiotics or a tetanus injection.
+rat_bite_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+rat_bite_care,note,"Rats, mice and squirrels aren't known to spread rabies, so the rabies vaccine usually isn't needed."
+rat_bite_care,source,https://www.nhs.uk/conditions/animal-and-human-bites/
+human_bite_care,do,"Wash it with soap and warm running water. Gently squeeze it so it bleeds a little, unless it's already bleeding. Then pat it dry and cover it with a clean dressing."
+human_bite_care,do,"See a doctor today. Human bites get infected easily, so {they} may need antibiotics. The doctor may also offer a blood test for hepatitis and HIV."
+human_bite_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+human_bite_care,source,https://www.nhs.uk/conditions/animal-and-human-bites/
+snake_bite,do,"Go straight to a hospital now, or call 108. Go to a hospital, not to a healer."
+snake_bite,do,"{They} should stay calm and still, and be carried if possible. Keep the bitten arm or leg still."
+snake_bite,do,"Take off rings, bangles and anklets near the bite before it swells."
+snake_bite,dont,"Don't tie anything tight, cut the bite, suck it or put ice on it."
+snake_bite,source,https://ncdc.mohfw.gov.in/uploads/pdf/Standard-Treatment-Guidelines-for-Management-of-Snake-Bite.pdf
+insect_bite_care,do,Wash it with soap and water.
+insect_bite_care,do,"If it's swollen, hold an ice pack wrapped in a cloth, or a cold wet cloth, on it for up to 20 minutes. Raise that part of the body if you can."
+insect_bite_care,do,"For itching, a chemist can give antihistamine tablets or hydrocortisone cream."
+insect_bite_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+insect_bite_care,dont,Don't scratch it. Scratching can let germs in.
+insect_bite_care,note,Most bites get better in a few hours or days. A baby under 1 with a bite or sting should see a doctor.
+insect_bite_care,source,https://www.nhs.uk/conditions/insect-bites-and-stings/
+sting_care,do,"If the stinger is still in the skin, scrape it out sideways with a fingernail or the edge of a card."
+sting_care,do,Wash it with soap and water.
+sting_care,do,"If it's swollen, hold an ice pack wrapped in a cloth, or a cold wet cloth, on it for up to 20 minutes. Raise that part of the body if you can."
+sting_care,do,"For itching, a chemist can give antihistamine tablets or hydrocortisone cream. Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
+sting_care,dont,Don't pull the stinger out with tweezers or fingers. Squeezing it pushes more poison in.
+sting_care,dont,Don't scratch it. Scratching can let germs in.
+sting_care,note,Most stings get better in a few hours or days. A baby under 1 with a bite or sting should see a doctor.
+sting_care,source,https://www.nhs.uk/conditions/insect-bites-and-stings/
+scorpion_sting,do,"Go to a hospital now, or call 108, even if the sting looks small. A scorpion sting can turn dangerous within hours, and children are hit hardest."
+scorpion_sting,do,"Keep {them} calm and still. Wash the sting with soap and water, and hold a cold wet cloth on it for the pain."
+scorpion_sting,dont,"Don't cut the sting, tie anything tight or go to a healer first. Getting to hospital late is the biggest danger."
+scorpion_sting,source,https://pmc.ncbi.nlm.nih.gov/articles/PMC9731072/

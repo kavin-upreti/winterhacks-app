@@ -270,7 +270,10 @@ def start(
         if known_injury not in injuries:
             raise ValueError(f"unknown injury {known_injury!r}")
         scores = {i: 1.0 if i == known_injury else KNOWN_OTHERS for i in injuries}
-        return Check(child=child, scores=scores, start_with={"child": child, "known_injury": known_injury})
+        # why: questions limited to a category (ask_in) need to know it, e.g. "bitten" for a dog bite
+        category = category or injuries[known_injury].categories[0]
+        start_with = {"child": child, "known_injury": known_injury, "category": category}
+        return Check(child=child, scores=scores, start_with=start_with)
 
     scores = {}
     for injury in injuries.values():

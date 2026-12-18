@@ -81,6 +81,28 @@ class FlowTests(TestCase):
         self.client.post(reverse("triage:which_bite"), {"injury": "dog_bite"})
         self.assertContains(self.client.get(reverse("triage:likely")), "Dog bite")
 
+    def test_known_bite_still_asks_its_warning_signs(self):
+        self.start(category="bitten")
+        self.answer_danger("no")
+        self.client.post(reverse("triage:which_bite"), {"injury": "dog_bite"})
+        self.assertEqual(self.client.get(reverse("triage:question")).context["question"].id, "bite_deep")
+
+    def test_bite_picker_hides_snake_after_danger_no(self):
+        self.start(category="bitten")
+        self.answer_danger("no")
+        bites = [bite.id for bite in self.client.get(reverse("triage:which_bite")).context["bites"]]
+        self.assertNotIn("snake_bite", bites)
+        self.assertIn("dog_bite", bites)
+
+    def test_unknown_bite_only_considers_bites(self):
+        self.start(category="bitten")
+        self.answer_danger("no")
+        self.client.post(reverse("triage:which_bite"), {"injury": "unknown"})
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        ruled_out = self.client.session["check"]["start_with"]["ruled_out"]
+        self.assertIn("burn_small", ruled_out)
+        self.assertNotIn("dog_bite", ruled_out)
+
     def test_skip_to_advice_says_it_stopped_early(self):
         self.start()
         self.answer_danger("no")

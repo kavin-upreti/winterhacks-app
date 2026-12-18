@@ -27,11 +27,14 @@ face_knock,Knock to the nose or mouth,fell|hit,,face_knock_care,home,home
 tooth_out,Tooth knocked out,hit|fell,,tooth_out_care,hospital_now,hospital_now
 tooth_broken,Chipped or broken tooth,hit|fell,,tooth_broken_care,doctor_today,doctor_today
 body_knock,"Hard knock to the back, chest, belly or hip",fell|hit,,body_knock_care,doctor_today,doctor_today
-dog_bite,Dog bite,bitten,,rabies_risk,doctor_today,doctor_today
-cat_bite,Cat bite,bitten,,rabies_risk,doctor_today,doctor_today
-monkey_bite,Monkey bite,bitten,,rabies_risk,doctor_today,doctor_today
+dog_bite,Dog bite or scratch,bitten,,rabies_risk,doctor_today,doctor_today
+cat_bite,Cat bite or scratch,bitten,,rabies_risk,doctor_today,doctor_today
+monkey_bite,Monkey bite or scratch,bitten,,rabies_risk,doctor_today,doctor_today
+other_animal_bite,"Bite or scratch from another animal, like a bat, mongoose, jackal, cow or pig",bitten,,rabies_risk,doctor_today,doctor_today
+rat_bite,"Rat, mouse or squirrel bite",bitten,,rat_bite_care,doctor_today,doctor_today
+human_bite,Human bite,bitten,,human_bite_care,doctor_today,doctor_today
 snake_bite,Snake bite,bitten,,snake_bite,hospital_now,hospital_now
 insect_bite,Insect bite,bitten,insect_bite,insect_bite_care,home,home
 bee_sting,Bee or wasp sting,bitten,insect_bite,sting_care,home,home
-scorpion_sting,Scorpion sting,bitten,,scorpion_sting,doctor_today,hospital_now
+scorpion_sting,Scorpion sting,bitten,,scorpion_sting,hospital_now,hospital_now
 chilblains,Chilblains,cold,,chilblains_care,home,home
