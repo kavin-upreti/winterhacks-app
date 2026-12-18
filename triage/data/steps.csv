@@ -137,3 +137,8 @@ body_knock_care,do,See a doctor today to get it checked. A hard knock can hurt t
 body_knock_care,do,"Rest, and hold something cold, wrapped in a cloth, on it for up to 20 minutes at a time."
 body_knock_care,do,"Go to a hospital now if the pain gets very bad, or {they} cough up blood, have blood in {their} pee, or feel faint."
 body_knock_care,source,https://111.nhs.uk/triage/check-its-not-an-emergency
+face_knock_care,do,"Hold something cold, wrapped in a cloth, on it for up to 20 minutes. Do this a few times a day for the first day or two."
+face_knock_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
+face_knock_care,dont,Don't blow {their} nose for a few days if the nose was hit.
+face_knock_care,note,"See a doctor if the nose looks bent or out of shape, {they} can't breathe through it, or the swelling hasn't gone down after 3 days."
+face_knock_care,source,https://www.nhs.uk/conditions/broken-nose/

@@ -23,6 +23,7 @@ head_bump,Bump on the head,fell|hit,,head_bump_care,home,doctor_today
 head_serious,Head injury with warning signs,fell|hit,,head_serious_care,hospital_now,hospital_now
 black_eye,Black eye,hit|fell,bruise,black_eye_care,home,home
 nosebleed,Nosebleed after a knock,hit|fell,,nosebleed_care,doctor_today,doctor_today
+face_knock,Knock to the nose or mouth,fell|hit,,face_knock_care,home,home
 tooth_out,Tooth knocked out,hit|fell,,tooth_out_care,hospital_now,hospital_now
 tooth_broken,Chipped or broken tooth,hit|fell,,tooth_broken_care,doctor_today,doctor_today
 body_knock,"Hard knock to the back, chest, belly or hip",fell|hit,,body_knock_care,doctor_today,doctor_today

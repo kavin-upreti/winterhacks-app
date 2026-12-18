@@ -267,15 +267,24 @@ def cut_advice(check: engine.Check, found: engine.Result) -> content.Advice | No
 
     why: a fall can cause two injuries; the engine picks one best match, so the cut's first aid would be lost.
     """
-    if check.answers.get("cut_q") in (engine.YES, engine.NOT_SURE) and found.best.advice_group not in WOUND_GROUPS:
-        return content.advice().get("wound_clean_cover")
-    return None
+    if check.start_with.get("category") not in content.WHERE_CATEGORIES or found.best.advice_group in WOUND_GROUPS:
+        return None
+    said = lambda question_id: check.answers.get(question_id) in (engine.YES, engine.NOT_SURE)
+    if not said("cut_q"):
+        return None
+    # why: the cut box must match how bad the cut is, not always say "cover it with a plaster"
+    if said("deep_or_face") or said("numb"):
+        return content.advice().get("wound_hospital")
+    if said("big_cut"):
+        return content.advice().get("wound_stitches")
+    return content.advice().get("wound_clean_cover")
 
 
 def warning_signs(injury: engine.Injury) -> list[engine.Question]:
     """The warning-sign questions that apply to this injury: the 'see a doctor if...' list."""
     data = engine.load_content()
-    return [q for q in data.questions.values() if q.sign and data.cells.get((injury.id, q.id))]
+    # why: an 'n' cell means "people with this injury usually say no", so that sign isn't part of this injury
+    return [q for q in data.questions.values() if q.sign and data.cells.get((injury.id, q.id)) in ("y", "s")]
 
 
 def emergency(request):

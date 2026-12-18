@@ -1,7 +1,8 @@
 id,label,given
-head,Head,head_hit=yes|eye_q=no|nose_q=no|tooth_q=no|limb=no|body_q=no
-eye,Eye,eye_q=yes|nose_q=no|tooth_q=no|limb=no|body_q=no
-nose,Nose,eye_q=no|tooth_q=no|limb=no|body_q=no
-mouth,Mouth or teeth,eye_q=no|nose_q=no|limb=no|body_q=no
-limb,"Arm, leg, hand or foot",limb=yes|eye_q=no|nose_q=no|tooth_q=no|body_q=no
-other,Somewhere else,eye_q=no|nose_q=no|tooth_q=no|limb=no|body_q=yes
+head,Head,head_hit=yes|eye_q=no|nose_q=no|tooth_q=no|limb=no|body_q=no|face_q=no
+eye,Eye,eye_q=yes|nose_q=no|tooth_q=no|limb=no|body_q=no|face_q=no
+nose,Nose,eye_q=no|tooth_q=no|limb=no|body_q=no|face_q=yes
+mouth,Mouth or teeth,eye_q=no|nose_q=no|limb=no|body_q=no|face_q=yes
+limb,"Arm, leg, hand or foot",limb=yes|eye_q=no|nose_q=no|tooth_q=no|body_q=no|face_q=no
+body,"Back, chest, belly or hip",eye_q=no|nose_q=no|tooth_q=no|limb=no|body_q=yes|face_q=no
+other,Somewhere else,eye_q=no|nose_q=no|tooth_q=no|limb=no|body_q=no|face_q=no

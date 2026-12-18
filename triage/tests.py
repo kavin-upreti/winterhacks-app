@@ -6,7 +6,7 @@ Run:  python manage.py test triage
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from triage import engine
+from triage import content, engine
 
 
 class FlowTests(TestCase):
@@ -366,6 +366,23 @@ class FallHitTests(SimpleTestCase):
         self.assertEqual(self.visit("fell", "head", {"head_signs"}).urgency, "hospital_now")
         self.assertEqual(self.visit("fell", "head", {"drunk_dizzy"}).urgency, "doctor_today")
 
+    def test_knock_to_the_nose_without_blood_is_not_a_cut(self):
+        self.assertEqual(self.visit("hit", "nose", set()).best.id, "face_knock")
+        self.assertEqual(self.visit("hit", "mouth", set()).best.id, "face_knock")
+
+    def test_cut_box_matches_how_bad_the_cut_is(self):
+        from triage.views import cut_advice
+        for place, yes, group_first_step in [
+            ("head", {"cut_q"}, "wound_clean_cover"),
+            ("head", {"cut_q", "big_cut"}, "wound_stitches"),
+            ("eye", {"cut_q", "deep_or_face"}, "wound_hospital"),
+        ]:
+            check = engine.start(category="fell", given=dict(content.places()[place].given))
+            while (question := engine.next_question(check)) is not None:
+                engine.answer(check, question.id, "yes" if question.id in yes else "no")
+            box = cut_advice(check, engine.result(check))
+            self.assertEqual(box, content.advice()[group_first_step], (place, yes))
+
     def test_hurt_ankle_still_asks_about_the_head(self):
         found = self.visit("fell", "limb", {"head_hit", "big_knock"})
         self.assertEqual(found.urgency, "hospital_now")
@@ -386,7 +403,7 @@ class FallHitTests(SimpleTestCase):
         self.assertEqual((found.best.id, found.urgency), ("tooth_out", "hospital_now"))
 
     def test_knock_somewhere_else_needs_a_doctor(self):
-        found = self.visit("fell", "other", set())
+        found = self.visit("fell", "body", set())
         self.assertEqual((found.best.id, found.urgency), ("body_knock", "doctor_today"))
 
 
