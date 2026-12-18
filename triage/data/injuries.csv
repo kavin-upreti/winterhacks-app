@@ -1,0 +1,19 @@
+id,name,categories,photo_family,advice_group,urgency,child_urgency
+burn_small,Small burn,burned,burn,burn_cool_cover,home,doctor_today
+sunburn,Sunburn,burned,burn,burn_cool_cover,home,home
+burn_blister,Burn with blisters,burned,burn,burn_blister_care,home,doctor_today
+burn_deep,Deep burn,burned,burn,burn_hospital,hospital_now,hospital_now
+burn_chemical,Chemical burn,burned,burn,burn_chemical,doctor_today,hospital_now
+cut_small,Small cut,cut,cut,wound_clean_cover,home,home
+scrape,Scrape,cut|fell,abrasion,wound_clean_cover,home,home
+cut_deep,Deep cut,cut,cut,wound_stitches,doctor_today,doctor_today
+puncture,Puncture (nail or thorn),cut,cut,puncture_care,doctor_today,doctor_today
+bruise,Bruise,hit|fell,bruise,bruise_care,home,home
+dog_bite,Dog bite,bitten,,rabies_risk,doctor_today,doctor_today
+cat_bite,Cat bite,bitten,,rabies_risk,doctor_today,doctor_today
+monkey_bite,Monkey bite,bitten,,rabies_risk,doctor_today,doctor_today
+snake_bite,Snake bite,bitten,,snake_bite,hospital_now,hospital_now
+insect_bite,Insect bite,bitten,insect_bite,insect_bite_care,home,home
+bee_sting,Bee or wasp sting,bitten,insect_bite,sting_care,home,home
+scorpion_sting,Scorpion sting,bitten,,scorpion_sting,doctor_today,hospital_now
+chilblains,Chilblains,cold,,chilblains_care,home,home

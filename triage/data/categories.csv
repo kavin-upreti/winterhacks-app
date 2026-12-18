@@ -1,0 +1,7 @@
+id,label,do_now,photo_helps
+burned,[PLACEHOLDER: Burned],[PLACEHOLDER: Cool it under cool running water now],yes
+cut,[PLACEHOLDER: Cut or poked],[PLACEHOLDER: Press on it with a clean cloth],yes
+fell,[PLACEHOLDER: Fell],[PLACEHOLDER: Sit down and stay still for a moment],yes
+hit,[PLACEHOLDER: Got hit],[PLACEHOLDER: Hold something cold on it (wrapped in cloth)],yes
+bitten,[PLACEHOLDER: Bitten or stung],[PLACEHOLDER: Wash it with soap and running water],yes
+cold,[PLACEHOLDER: Hurt by cold],[PLACEHOLDER: Warm up slowly. No fire or very hot water],no

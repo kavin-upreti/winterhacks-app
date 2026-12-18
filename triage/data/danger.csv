@@ -1,0 +1,6 @@
+id,text,categories
+breathing,[PLACEHOLDER: Is it hard to breathe?],*
+awake,[PLACEHOLDER: Are they confused or hard to wake?],*
+bleeding,[PLACEHOLDER: Is the bleeding not stopping after 10 minutes of pressing?],cut|bitten|fell|hit
+head_vomit,[PLACEHOLDER: Did they hit their head and throw up?],fell|hit
+face_swelling,[PLACEHOLDER: Is the face or throat swelling?],bitten|burned
