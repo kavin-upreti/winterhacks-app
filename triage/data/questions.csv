@@ -1,7 +1,7 @@
 id,text,seriousness,only_if,because,sign
 burn_deep,"Does any part of the burn look white, grey, black, or dark and leathery?",6,,"White, grey, black or leathery skin can mean a deep burn, even when it doesn't hurt much.","any part of it turns white, grey or black, or dark and leathery"
 sun,Is it from the sun (not from fire or something hot)?,0,,,
-burn_big,Is the burn bigger than the palm of the hand?,6,sun=no,A burn bigger than {their} palm needs hospital care.,
+burn_big,Is the burn bigger than the palm of {their} hand?,6,sun=no,A burn bigger than {their} palm needs hospital care.,
 burn_place,"Is any part of the burn on the face, private parts or the bottom?",6,sun=no,"Burns on the face, private parts or bottom need hospital care.",
 blisters,Are there any blisters? (bubbles on the skin with water inside),1,,Blisters mean the burn has gone deeper than the top layer of skin.,
 blister_burst,Has any blister burst?,1,blisters=yes,"A burst blister leaves open skin, which can pick up germs.","it gets redder, more swollen or more painful, or has pus or a bad smell"

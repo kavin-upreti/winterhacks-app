@@ -2,7 +2,7 @@ advice_group,kind,text
 burn_cool_cover,do,"Hold the burn under cool running water for 20 minutes. No tap? Pour cool water over it, or use a wet cloth."
 burn_cool_cover,do,"Take off rings, bangles, watches or tight clothes near the burn, but not anything stuck to it."
 burn_cool_cover,do,"Once it's cool, lay cling film or a clean plastic bag loosely over it. Don't wrap it tight."
-burn_cool_cover,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
+burn_cool_cover,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
 burn_cool_cover,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it. These can make a burn worse."
 burn_cool_cover,dont,Don't use a plaster or sticky bandage on it.
 burn_cool_cover,note,Small burns usually heal in about 2 weeks.
@@ -10,21 +10,21 @@ burn_cool_cover,source,https://www.nhs.uk/conditions/burns-and-scalds/
 burn_blister_care,do,"Hold the burn under cool running water for 20 minutes. No tap? Pour cool water over it, or use a wet cloth."
 burn_blister_care,do,"Take off rings, bangles, watches or tight clothes near the burn, but not anything stuck to it."
 burn_blister_care,do,"Once it's cool, lay cling film or a clean plastic bag loosely over it. Don't wrap it tight."
-burn_blister_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
+burn_blister_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
 burn_blister_care,dont,Don't burst the blisters. They protect the skin underneath while it heals.
 burn_blister_care,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it. These can make a burn worse."
 burn_blister_care,note,Small burns usually heal in about 2 weeks.
 burn_blister_care,source,https://www.nhs.uk/conditions/burns-and-scalds/
-burn_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
+burn_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive. If the face is burnt, {they} should sit up, not lie down."
 burn_hospital,do,"Keep cooling the burn under cool running water for 20 minutes, even while you wait."
 burn_hospital,do,"Take off rings, bangles, watches or tight clothes near the burn, but not anything stuck to it."
-burn_hospital,do,"Lay cling film or a clean plastic bag loosely over the burn, and keep the rest of the body warm with a blanket."
+burn_hospital,do,"Lay cling film or a clean plastic bag loosely over the burn, but never on the face. Keep the rest of the body warm with a blanket."
 burn_hospital,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it. These can make a burn worse."
 burn_hospital,dont,Don't burst any blisters.
 burn_hospital,source,https://www.nhs.uk/conditions/burns-and-scalds/
 burn_chemical,do,"Go to a hospital now, or call 108."
 burn_chemical,do,"Wear gloves if you can. Brush off any dry powder, and take off clothes with the chemical on them."
-burn_chemical,do,"Keep cool running water on it for about an hour, even on the way to hospital."
+burn_chemical,do,"Keep cool running water on it for about an hour, even on the way to hospital, and keep the rest of the body warm. If it's in the eye, rinse the eye with water the same way."
 burn_chemical,dont,"Don't put cream, or another chemical to cancel it out, on the burn."
 burn_chemical,source,https://www.nhs.uk/conditions/acid-and-chemical-burns/
 burn_electric,do,"Switch off the power first. If it can't be switched off, nobody should touch {them}."
@@ -34,8 +34,8 @@ burn_electric,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it.
 burn_electric,source,https://www.nhs.uk/conditions/burns-and-scalds/
 sunburn_care,do,Get out of the sun.
 sunburn_care,do,"Cool the skin with a cool shower, a bath or a damp cloth. Don't let a baby or small child get too cold."
-sunburn_care,do,"Put on aftersun or a plain, unscented moisturiser."
-sunburn_care,do,Drink plenty of water. Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
+sunburn_care,do,"Put on an aftersun cream or spray, like aloe vera."
+sunburn_care,do,"Drink plenty of water. Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
 sunburn_care,dont,Don't put ice or petroleum jelly on it.
 sunburn_care,dont,"Don't pop blisters, peel the skin or wear tight clothes over it."
 sunburn_care,note,Sunburn usually gets better within a week. Keep it covered from the sun until it heals.

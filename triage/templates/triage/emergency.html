@@ -3,7 +3,8 @@
 {% block content %}
 <h1>Go to a hospital now</h1>
 <p><a href="tel:112">Call 112</a> · <a href="tel:108">Call 108 (ambulance)</a></p>
-<h2>While you wait</h2><ul>{% for check in steps %}<li>{{ check.while_waiting|person:you }}</li>{% endfor %}
+<h2>While you wait</h2>
+{% if you %}<p>Show this to someone near you, so they can help.</p>{% endif %}<ul>{% for check in steps %}<li>{{ check.while_waiting|person:you }}</li>{% endfor %}
 {% if category %}<li>{{ category.do_now|person:you }}</li>{% endif %}
-<li>Stay with them. If they stop breathing normally, start CPR and tell the 112 or 108 operator.</li></ul>
+<li>{{ "Someone should stay with {them}. If {they} stop breathing normally, start CPR and tell the 112 or 108 operator."|person:you }}</li></ul>
 {% endblock %}

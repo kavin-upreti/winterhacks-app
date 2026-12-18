@@ -93,6 +93,7 @@ class Result:
     matched: bool  # False = the answers don't fit anything we know
     child_careful: bool = False  # True = being a child made the advice more careful
     reasons: list[tuple[str, bool]] = field(default_factory=list)  # the "why we said this" lines
+    advice: Injury | None = None  # whose first-aid steps to show; matches the urgency, see advice_for()
 
 
 # ---------- loading the tables ----------
@@ -358,8 +359,27 @@ def result(check: Check) -> Result:
     # why: under "home care" the warning-sign lines would read like a contradiction, so leave them out
     why = reasons(check) if urgency != "home" else []
     return Result(
-        best=injuries[best], also=also, urgency=urgency, matched=matched, child_careful=child_careful, reasons=why
+        best=injuries[best], also=also, urgency=urgency, matched=matched, child_careful=child_careful, reasons=why,
+        advice=advice_for(check, injuries[best], urgency),
     )
+
+
+def advice_for(check: Check, best: Injury, urgency: str) -> Injury:
+    """The injury whose steps to show.
+
+    why: when the advice is "hospital now" but the likeliest injury is a home-care one (a worse injury
+    is still possible, or warning signs added up), its home-care steps ("heals in 2 weeks") would
+    contradict the heading. Use the likeliest hospital-level injury of the same kind instead.
+    """
+    injuries = load_content().injuries
+
+    def level(injury: Injury) -> str:
+        return injury.child_urgency if check.child else injury.urgency
+
+    if urgency != "hospital_now" or level(best) == "hospital_now":
+        return best
+    same_kind = [i for i in injuries.values() if set(i.categories) & set(best.categories) and level(i) == "hospital_now"]
+    return max(same_kind, key=lambda i: check.scores[i.id]) if same_kind else best
 
 
 def final_urgency(check: Check, plausible: set[str], matched: bool, child: bool) -> str:

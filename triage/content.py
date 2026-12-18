@@ -27,10 +27,12 @@ class DangerCheck:
 
 @cache
 def categories() -> dict[str, Category]:
-    return {
-        row["id"]: Category(row["id"], row["label"], row["do_now"], row["photo_helps"] == "yes")
-        for row in read_csv("categories.csv")
-    }
+    found = {}
+    for row in read_csv("categories.csv"):
+        check_placeholders(row["label"], f"categories.csv: {row['id']} label")
+        check_placeholders(row["do_now"], f"categories.csv: {row['id']} do_now")
+        found[row["id"]] = Category(row["id"], row["label"], row["do_now"], row["photo_helps"] == "yes")
+    return found
 
 
 @cache
@@ -96,7 +98,7 @@ def advice() -> dict[str, Advice]:
         collected.setdefault(group, {kind: [] for kind in STEP_KINDS})[kind].append(text)
     result = {}
     for group, kinds in collected.items():
-        if len(kinds["note"]) > 1 or len(kinds["source"]) != 1:
-            raise ValueError(f"steps.csv: {group} needs exactly one source and at most one note")
+        if not kinds["do"] or len(kinds["note"]) > 1 or len(kinds["source"]) != 1:
+            raise ValueError(f"steps.csv: {group} needs at least one 'do' step, exactly one source and at most one note")
         result[group] = Advice(tuple(kinds["do"]), tuple(kinds["dont"]), "".join(kinds["note"]), kinds["source"][0])
     return result

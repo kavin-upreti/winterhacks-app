@@ -260,3 +260,13 @@ class AdviceTests(TestCase):
     def test_injury_page_shows_the_steps(self):
         page = self.client.get(reverse("triage:injury_page", args=["burn_small"]))
         self.assertContains(page, "cool running water for 20 minutes")
+
+    def test_hospital_heading_never_shows_home_care_steps(self):
+        # why: "not sure" about the face adds hospital-level points but doesn't change the likeliest injury
+        check = engine.start(category="burned", ruled_out=PASSED_BURN_DANGER)
+        while (question := engine.next_question(check)) is not None:
+            engine.answer(check, question.id, "not_sure" if question.id == "burn_place" else "no")
+        found = engine.result(check)
+        self.assertEqual(found.urgency, "hospital_now")
+        self.assertEqual(found.best.id, "burn_small")
+        self.assertEqual(found.advice.advice_group, "burn_hospital")
