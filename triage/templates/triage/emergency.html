@@ -4,16 +4,20 @@
 {% block body_class %}serious{% endblock %}
 {% block theme %}#112633{% endblock %}
 {% block content %}
-<section class="verdict">
-  <h1>Go to a hospital now</h1>
-  {% with level="hospital_now" %}{% include "triage/_ruler.html" %}{% endwith %}
-  {% include "triage/_calls.html" %}
-</section>
-<section class="section">
-<h2>While you wait</h2>
-{% if you %}<p class="muted" style="margin-top:8px">Show this to someone near you, so they can help.</p>{% endif %}
-<ul class="plain">{% for check in steps %}<li>{{ check.while_waiting|person:you }}</li>{% endfor %}
-{% if category %}<li>{{ category.do_now|person:you }}</li>{% endif %}
-<li>{{ "Someone should stay with {them}. If {they} stop breathing normally, start CPR and tell the 112 or 108 operator."|person:you }}</li></ul>
-</section>
+<div class="split">
+  <section class="verdict">
+    <h1>Go to a hospital now</h1>
+    {% with level="hospital_now" %}{% include "triage/_ruler.html" %}{% endwith %}
+    {% include "triage/_calls.html" %}
+  </section>
+  <aside class="side">
+    <section class="side-box">
+      <h2>While you wait</h2>
+      {% if you %}<p class="muted" style="margin-top:8px">Show this to someone near you, so they can help.</p>{% endif %}
+      <ul class="plain">{% for check in steps %}<li>{{ check.while_waiting|person:you }}</li>{% endfor %}
+      {% if category %}<li>{{ category.do_now|person:you }}</li>{% endif %}
+      <li>{{ "Someone should stay with {them}. If {they} stop breathing normally, start CPR and tell the 112 or 108 operator."|person:you }}</li></ul>
+    </section>
+  </aside>
+</div>
 {% endblock %}

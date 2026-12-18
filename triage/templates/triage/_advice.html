@@ -10,8 +10,8 @@
   <p class="listen-error" data-listen-error hidden>Reading aloud isn't working right now. The steps are all written here.</p>
 </div>{% endif %}
 <ol class="steps">{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
-</section>
-{% if advice.dont %}<section class="section"><h2>Don't</h2><ul class="plain">{% for step in advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul></section>{% endif %}
-{% if advice.note and not found.raised %}<p class="note" style="margin-top:24px">{{ advice.note|person:you }}</p>{% endif %}
+{% if advice.note and not found.raised %}<p class="note gap-top">{{ advice.note|person:you }}</p>{% endif %}
 <p class="source">Based on <a href="{{ advice.source }}" rel="noopener">{{ advice.source|site_name }}</a> guidance</p>
+</section>
+{% if show_dont is not False %}{% include "triage/_dont.html" %}{% endif %}
 {% else %}<p class="note warn">[PLACEHOLDER: steps not written yet]</p>{% endif %}

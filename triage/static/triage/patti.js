@@ -43,3 +43,60 @@ document.querySelectorAll("[data-photo]").forEach((input) => {
     name.textContent = input.files.length ? "Photo ready: tap Check photo" : "Take or choose a photo";
   });
 });
+
+// The home page demo: one example check that plays by itself, then starts again.
+// why: a visitor sees the list narrowing and the advice appear before they tap anything.
+document.querySelectorAll("[data-demo]").forEach((demo) => {
+  const question = demo.querySelector("[data-demo-q]");
+  const result = demo.querySelector("[data-demo-result]");
+  const rows = Object.fromEntries([...demo.querySelectorAll("[data-demo-row]")].map((row) => [row.dataset.demoRow, row]));
+  const buttons = Object.fromEntries([...demo.querySelectorAll("[data-demo-a]")].map((b) => [b.dataset.demoA, b]));
+  // each step: the question shown, the answer "tapped", then the bar widths after that answer (0 = ruled out)
+  const script = [
+    { q: "Does any part of the burn look white, grey, black, or dark and leathery?", a: "no", bars: { small: 100, blister: 100, big: 70, deep: 0 } },
+    { q: "Is the burn bigger than the palm of their hand?", a: "no", bars: { small: 100, blister: 100, big: 0, deep: 0 } },
+    { q: "Are there any blisters? (bubbles on the skin with water inside)", a: "yes", bars: { small: 12, blister: 100, big: 0, deep: 0 } },
+  ];
+  const start = { small: 100, blister: 100, big: 100, deep: 100 };
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let paused = false;
+  demo.addEventListener("mouseenter", () => { paused = true; });
+  demo.addEventListener("mouseleave", () => { paused = false; });
+  const holdWhilePaused = async () => { while (paused) await wait(200); };
+
+  const setBars = (bars) => {
+    for (const [id, width] of Object.entries(bars)) {
+      rows[id].querySelector("i").style.width = `${width}%`;
+      rows[id].classList.toggle("gone", width === 0);
+    }
+  };
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // why: no looping motion for people who asked for less; show where the example ends up
+    question.textContent = script[script.length - 1].q;
+    setBars(script[script.length - 1].bars);
+    result.dataset.shown = "true";
+    return;
+  }
+
+  const play = async () => {
+    for (;;) {
+      setBars(start);
+      result.dataset.shown = "false";
+      for (const step of script) {
+        question.textContent = step.q;
+        await wait(1900);
+        await holdWhilePaused();
+        buttons[step.a].classList.add("tapped");
+        await wait(450);
+        buttons[step.a].classList.remove("tapped");
+        setBars(step.bars);
+        await wait(900);
+      }
+      result.dataset.shown = "true";
+      await wait(4200);
+      await holdWhilePaused();
+    }
+  };
+  play();
+});

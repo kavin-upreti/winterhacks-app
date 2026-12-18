@@ -1,6 +1,17 @@
 {% extends "triage/base.html" %}
 {% block title %}Who is hurt? · Patti{% endblock %}
 {% block content %}
-<h1>Who is hurt?</h1>
-<div style="margin-top:24px">{% include "triage/_who_form.html" %}</div>
+{% include "triage/_steps_bar.html" with step=1 %}
+<div class="split">
+  <div>
+    <h1>Who is hurt?</h1>
+    <div class="gap-top">{% include "triage/_who_form.html" %}</div>
+  </div>
+  <aside class="side">
+    <section class="side-box">
+      <h2>Why we ask</h2>
+      <p class="gap-top" style="margin-top:8px">Children's skin and bodies need more care, so Patti is more careful with them. If it's you, Patti talks to you directly.</p>
+    </section>
+  </aside>
+</div>
 {% endblock %}

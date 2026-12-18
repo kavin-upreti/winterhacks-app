@@ -2,12 +2,27 @@
 {% load person %}
 {% block title %}{{ injury.name }} · Patti{% endblock %}
 {% block content %}
-<section class="verdict">
-  <h1>{{ injury.name }}</h1>
-  {% with level=injury.urgency %}{% include "triage/_ruler.html" %}{% endwith %}
-  {% if injury.child_urgency != injury.urgency %}<p class="small muted">For a child: {% with level=injury.child_urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</p>{% endif %}
-</section>
-{% include "triage/_advice.html" %}
-{% if warning_signs and injury.urgency != "hospital_now" %}<section class="section"><h2>See a doctor if</h2><ul class="plain">{% for sign in warning_signs %}<li>{{ sign.sign|person:you|capfirst }}</li>{% endfor %}</ul></section>{% endif %}
-<p style="margin-top:40px"><a class="btn btn-main" href="{% url 'triage:who' %}">Check an injury</a></p>
+<ol class="crumbs"><li><a href="{% url 'triage:injury_list' %}">First-aid guide</a></li>{% if category %}<li><a href="{% url 'triage:injury_list' %}#{{ category.id }}">{{ category.label }}</a></li>{% endif %}</ol>
+<div class="split">
+  <div>
+    <section class="verdict">
+      <h1>{{ injury.name }}</h1>
+      {% with level=injury.urgency %}{% include "triage/_ruler.html" %}{% endwith %}
+      {% if injury.child_urgency != injury.urgency %}<p class="small muted">For a child: {% with level=injury.child_urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</p>{% endif %}
+    </section>
+    {% include "triage/_advice.html" with show_dont=False %}
+  </div>
+  <aside class="side">
+    {% include "triage/_dont.html" %}
+    {% if warning_signs and injury.urgency != "hospital_now" %}<section class="side-box"><h2>See a doctor if</h2><ul class="plain">{% for sign in warning_signs %}<li>{{ sign.sign|person:you|capfirst }}</li>{% endfor %}</ul></section>{% endif %}
+    <section class="panel">
+      <h2>Is this what happened?</h2>
+      <p class="muted small" style="margin-top:6px">Answer a few questions to see how serious it is right now.</p>
+      <a class="btn btn-main btn-wide gap-top" href="{% url 'triage:who' %}">Check an injury</a>
+    </section>
+    {% if related %}<section><h2 class="small" style="font-size:16px">Other {{ category.label|lower }} injuries</h2>
+      <ul class="related">{% for other in related %}<li><a href="{% url 'triage:injury_page' other.id %}">{{ other.name }}<span>{% with level=other.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></a></li>{% endfor %}</ul>
+    </section>{% endif %}
+  </aside>
+</div>
 {% endblock %}

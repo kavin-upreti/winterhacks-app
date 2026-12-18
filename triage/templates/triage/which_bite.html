@@ -2,9 +2,10 @@
 {% load person %}
 {% block title %}What bit or stung? · Patti{% endblock %}
 {% block content %}
+{% include "triage/_steps_bar.html" with step=4 %}
 <h1>{{ "What bit or stung {them}?"|person:you }}</h1>
-<form method="post" style="margin-top:24px">{% csrf_token %}
-<ul class="choices">
+<form method="post" class="gap-top">{% csrf_token %}
+<ul class="choices two">
 {% for bite in bites %}  <li><button class="choice" name="injury" value="{{ bite.id }}">{{ bite.name }}</button></li>
 {% endfor %}  <li><button class="choice" name="injury" value="unknown">I don't know</button></li>
 </ul>

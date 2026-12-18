@@ -101,7 +101,7 @@ def category_given(category_id: str | None) -> dict[str, str]:
 
 
 def home(request):
-    return render(request, "triage/home.html")
+    return render(request, "triage/home.html", {"categories": content.categories().values()})
 
 
 def who(request):
@@ -430,8 +430,17 @@ def emergency(request):
     return render(request, "triage/emergency.html", {"steps": steps, "category": category})
 
 
+def guide_groups() -> list[tuple[content.Category, list[engine.Injury]]]:
+    """Every injury under its main "what happened?" category (the first one it lists), in the categories' order."""
+    injuries = engine.load_content().injuries.values()
+    return [
+        (category, [i for i in injuries if i.categories and i.categories[0] == category.id])
+        for category in content.categories().values()
+    ]
+
+
 def injury_list(request):
-    return render(request, "triage/injury_list.html", {"injuries": engine.load_content().injuries.values()})
+    return render(request, "triage/injury_list.html", {"groups": guide_groups()})
 
 
 def injury_page(request, injury_id: str):
@@ -446,6 +455,12 @@ def injury_page(request, injury_id: str):
             "warning_signs": warning_signs(injury),
             "advice": content.advice().get(injury.advice_group),
             "advice_group": injury.advice_group,
+            "category": content.categories().get(injury.categories[0]) if injury.categories else None,
+            # why: the other injuries of the same kind, so people can compare and move around the guide
+            "related": [
+                i for i in engine.load_content().injuries.values()
+                if i.categories and injury.categories and i.categories[0] == injury.categories[0] and i.id != injury.id
+            ],
         },
     )
 

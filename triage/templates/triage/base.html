@@ -3,28 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Patti{% endblock %}</title>
+<title>{% block title %}Patti: how serious is this injury?{% endblock %}</title>
 <meta name="description" content="Hurt? Answer a few questions and Patti tells you how serious it looks and what to do right now. First-aid help, not a diagnosis.">
 <meta name="theme-color" content="{% block theme %}#F9F4E9{% endblock %}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='9' width='30' height='14' rx='7' fill='%23D99C70'/%3E%3Crect x='11' y='9' width='10' height='14' fill='%23F9F4E9'/%3E%3C/svg%3E">
+<link rel="preload" href="{% static 'triage/bricolage-grotesque-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'triage/patti.css' %}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
+{% with path=request.path %}
 <header class="top">
-  <a class="wordmark" href="{% url 'triage:home' %}">
-    {# a plaster: the "patti" the app is named after #}
-    <svg viewBox="0 0 34 18" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="17" rx="8.5" fill="#D99C70"/><rect x="12" y="0.5" width="10" height="17" fill="#F9F4E9"/><circle cx="15" cy="6" r="1" fill="#A59882"/><circle cx="19" cy="6" r="1" fill="#A59882"/><circle cx="15" cy="12" r="1" fill="#A59882"/><circle cx="19" cy="12" r="1" fill="#A59882"/></svg>
-    Patti
-  </a>
-  <p class="call-line">Emergency? <a href="tel:112">Call 112</a></p>
+  <div class="wrap">
+    <a class="wordmark" href="{% url 'triage:home' %}">{% include "triage/_plaster.html" %}Patti</a>
+    <nav class="nav" aria-label="Main">
+      <a href="{% url 'triage:who' %}"{% if "/check/" in path %} aria-current="page"{% endif %}>Check an injury</a>
+      <a href="{% url 'triage:injury_list' %}"{% if "/injuries/" in path %} aria-current="page"{% endif %}>First-aid guide</a>
+    </nav>
+    <a class="call" href="tel:112">Emergency <b>112</b></a>
+  </div>
 </header>
-<main class="{% block main_class %}{% endblock %}">
+<main>
+  <div class="wrap">
 {% block content %}{% endblock %}
+  </div>
 </main>
 <footer class="foot">
-  <p>Patti gives first-aid help, not a diagnosis. If you're worried, see a doctor.</p>
-  <nav><a href="{% url 'triage:who' %}">Start a new check</a><a href="{% url 'triage:injury_list' %}">All injuries</a></nav>
+  <div class="wrap">
+    <div class="about">
+      <a class="wordmark" href="{% url 'triage:home' %}">{% include "triage/_plaster.html" %}Patti</a>
+      <p>First-aid help for burns, cuts, falls, knocks, bites and cold injuries. Patti tells you how serious it looks, not what it is: it isn't a diagnosis. If you're worried, see a doctor.</p>
+    </div>
+    <div>
+      <h2>Patti</h2>
+      <ul>
+        <li><a href="{% url 'triage:who' %}">Check an injury</a></li>
+        <li><a href="{% url 'triage:injury_list' %}">First-aid guide</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Where the advice comes from</h2>
+      <p>NHS, WHO, India's Ministry of Health (MoHFW and NCDC), St John Ambulance and Mayo Clinic. Every page names its source.</p>
+    </div>
+  </div>
 </footer>
+{% endwith %}
 <script src="{% static 'triage/patti.js' %}" defer></script>
 </body>
 </html>

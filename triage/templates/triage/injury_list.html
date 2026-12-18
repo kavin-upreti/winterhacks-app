@@ -1,7 +1,18 @@
 {% extends "triage/base.html" %}
-{% block title %}All injuries · Patti{% endblock %}
+{% load person %}
+{% block title %}First-aid guide · Patti{% endblock %}
 {% block content %}
-<h1>All injuries</h1>
-<p class="lead" style="margin-top:12px">Every injury Patti knows, with how serious it usually is for an adult.</p>
-<ul class="rows">{% for injury in injuries %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a><span>{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></li>{% endfor %}</ul>
+<h1>First-aid guide</h1>
+<p class="lead gap-top">Every injury Patti knows: what to do, what not to do, and when to see a doctor. The level next to each one is for an adult; children sometimes need more care.</p>
+<nav class="jump" aria-label="Kinds of injury">{% for category, injuries in groups %}<a href="#{{ category.id }}">{{ category.label }}</a>{% endfor %}</nav>
+
+{% for category, injuries in groups %}
+<section class="group" id="{{ category.id }}">
+  <div class="group-head">
+    <h2>{{ category.label }}</h2>
+    <div class="do-now"><h3 class="visually-hidden">Do this first</h3><p>{{ category.do_now|person:False }}</p></div>
+  </div>
+  <ul class="rows">{% for injury in injuries %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}<span class="{{ injury.urgency }}">{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></a></li>{% endfor %}</ul>
+</section>
+{% endfor %}
 {% endblock %}

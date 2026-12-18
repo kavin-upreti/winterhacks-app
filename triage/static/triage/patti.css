@@ -10,7 +10,7 @@
 @font-face {
   font-family: "Bricolage Grotesque";
   src: url("bricolage-grotesque-latin.woff2") format("woff2");
-  font-weight: 400 600;
+  font-weight: 400 700;
   font-stretch: 100%;
   font-display: swap;
 }
@@ -28,6 +28,7 @@
   --line: color-mix(in oklab, var(--ink) 13%, transparent);
   --raised: color-mix(in oklab, var(--paper) 45%, white);
   --raised-hover: color-mix(in oklab, var(--paper) 80%, var(--sand));
+  --sunk: color-mix(in oklab, var(--paper) 92%, var(--sand));
   --blue-soft: color-mix(in oklab, var(--blue) 12%, var(--paper));
   --copper-soft: color-mix(in oklab, var(--copper) 24%, var(--paper));
   /* why: copper itself is too light for small text on paper, so text uses copper mixed into ink */
@@ -38,6 +39,8 @@
   --r-control: 14px;
   --r-panel: 22px;
   --tap: 56px;
+  --wrap: 1160px;
+  --gutter: clamp(20px, 4vw, 40px);
   color-scheme: light;
 }
 
@@ -49,13 +52,14 @@ body.serious {
   --line: color-mix(in oklab, var(--paper) 16%, transparent);
   --raised: color-mix(in oklab, var(--ink) 82%, var(--paper));
   --raised-hover: color-mix(in oklab, var(--ink) 72%, var(--paper));
+  --sunk: color-mix(in oklab, var(--ink) 88%, var(--paper));
   --copper-text: var(--copper);
   --link: color-mix(in oklab, var(--copper) 70%, var(--paper));
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -63,7 +67,6 @@ body {
   background: var(--ground);
   color: var(--text);
   font: 400 17px/1.55 var(--font);
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   accent-color: var(--blue);
   caret-color: var(--blue);
@@ -78,22 +81,20 @@ a:hover { text-decoration-thickness: 2px; }
 body.serious :focus-visible { outline-color: var(--copper); }
 
 h1, h2, h3 { font-weight: 600; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(28px, 7vw, 40px); line-height: 1.12; letter-spacing: -0.02em; }
-h2 { font-size: 21px; line-height: 1.25; }
+h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08; letter-spacing: -0.025em; }
+h2 { font-size: clamp(21px, 2vw, 26px); line-height: 1.2; letter-spacing: -0.01em; }
+h3 { font-size: 18px; line-height: 1.3; }
 p, li { text-wrap: pretty; }
 p { margin: 0; }
 
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* ---------- frame ---------- */
 
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 16px 20px;
-}
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--gutter); }
+
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 32px; min-height: 72px; }
 
 .wordmark {
   display: inline-flex;
@@ -101,45 +102,84 @@ p { margin: 0; }
   gap: 10px;
   color: var(--text);
   text-decoration: none;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  flex: none;
 }
 .wordmark svg { width: 34px; height: 18px; flex: none; }
 
-.call-line { font-size: 15px; color: var(--muted); }
-.call-line a { font-weight: 500; }
-/* why: hospital pages already have a big Call button, so the header line would only repeat it */
-body.serious .call-line { display: none; }
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 16px 20px 64px;
+.nav { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.nav a {
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  white-space: nowrap;
 }
-main.wide { max-width: 980px; }
-main.wide + .foot { max-width: 980px; }
+.nav a:hover { background: var(--sunk); }
+.nav a[aria-current="page"] { background: var(--sunk); box-shadow: inset 0 -2px 0 var(--copper); }
 
-.foot {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 24px 20px 40px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 15px;
-  display: grid;
+.call {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in oklab, var(--copper) 70%, transparent);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
 }
-.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.call:hover { background: var(--copper-soft); }
+.call b { font-weight: 650; font-variant-numeric: tabular-nums; }
+/* why: hospital pages already have a big Call button, so the header one would only repeat it */
+body.serious .call { display: none; }
 
-/* vertical rhythm: gaps between groups are at least twice the gaps inside them */
+main { padding-block: clamp(24px, 4vw, 56px) 88px; }
+
+.foot { border-top: 1px solid var(--line); background: var(--sunk); color: var(--muted); font-size: 15px; }
+.foot .wrap { display: grid; gap: 32px; padding-block: 40px 48px; }
+.foot h2 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; letter-spacing: 0; }
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.foot .about { max-width: 42ch; display: grid; gap: 8px; }
+.foot .about .wordmark { font-size: 21px; }
+
+/* ---------- layouts ---------- */
+
+.split { display: grid; gap: 48px; }
+.side { display: grid; gap: 32px; align-content: start; }
+
 .stack > * + * { margin-top: 12px; }
-.section { margin-top: 40px; }
-.section > h2 + * { margin-top: 12px; }
+.section { margin-top: 48px; }
+.section > h2 + *, .section > h3 + * { margin-top: 12px; }
 
-.lead { font-size: 19px; color: var(--muted); max-width: 52ch; }
+.lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--muted); max-width: 54ch; }
 .muted { color: var(--muted); }
 .small { font-size: 15px; }
+.gap-top { margin-top: 24px; }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
+.crumbs li + li::before { content: "/"; margin-right: 6px; color: var(--sand); }
+
+/* the check flow: five real steps, so numbers are honest here */
+.steps-bar { display: flex; gap: 4px; margin: 0 0 32px; padding: 0; list-style: none; counter-reset: s; }
+.steps-bar li {
+  flex: 1;
+  counter-increment: s;
+  padding-top: 10px;
+  border-top: 3px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.steps-bar li::before { content: counter(s) ". "; font-variant-numeric: tabular-nums; }
+.steps-bar li.done { border-top-color: color-mix(in oklab, var(--blue) 45%, var(--paper)); }
+.steps-bar li.now { border-top-color: var(--blue); color: var(--text); font-weight: 500; }
 
 /* ---------- controls ---------- */
 
@@ -161,23 +201,29 @@ button { font: inherit; color: inherit; }
   transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 80ms ease-out;
 }
 .btn:active { transform: scale(0.97); }
+.btn svg { width: 20px; height: 20px; flex: none; }
 
 .btn-main { background: var(--ink); color: var(--paper); }
 .btn-main:hover { background: color-mix(in oklab, var(--ink) 86%, var(--blue)); }
 body.serious .btn-main { background: var(--copper); color: var(--ink); }
 body.serious .btn-main:hover { background: color-mix(in oklab, var(--copper) 85%, var(--paper)); }
 
-.btn-quiet { background: transparent; border-color: var(--line); color: var(--text); }
-.btn-quiet:hover { background: var(--raised); }
+.btn-quiet { background: var(--raised); border-color: var(--line); color: var(--text); }
+.btn-quiet:hover { background: var(--raised-hover); }
 .btn-wide { width: 100%; }
+.btn-small { min-height: 44px; font-size: 16px; padding: 0 16px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* a tappable row: used for "who", "what happened", "which bite", places */
 .choices { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .choice {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
   width: 100%;
-  min-height: 60px;
+  min-height: 64px;
   padding: 12px 20px;
   text-align: left;
   background: var(--raised);
@@ -188,6 +234,7 @@ body.serious .btn-main:hover { background: color-mix(in oklab, var(--copper) 85%
   cursor: pointer;
   transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 80ms ease-out;
 }
+.choice small { font-size: 15px; font-weight: 400; color: var(--muted); line-height: 1.35; }
 .choice:hover { background: var(--raised-hover); border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
 .choice:active { transform: scale(0.98); }
 .choices.two { grid-template-columns: 1fr 1fr; }
@@ -197,7 +244,7 @@ textarea, input[type="file"] { font: inherit; color: inherit; }
 textarea {
   display: block;
   width: 100%;
-  min-height: 112px;
+  min-height: 132px;
   padding: 14px 16px;
   background: var(--raised);
   border: 1px solid var(--line);
@@ -212,25 +259,84 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* why: only messages that need action get a background; plain info stays plain text */
 .note.warn { padding: 14px 18px; border-radius: var(--r-control); background: var(--copper-soft); color: var(--ink); }
 
+.panel { padding: 24px; border-radius: var(--r-panel); border: 1px solid var(--line); background: var(--raised); }
+.panel h2 { font-size: 19px; }
+
 /* ---------- home ---------- */
 
-.home-intro { padding-top: 24px; }
-.home-intro h1 { max-width: 15ch; }
-.home-intro .lead { margin-top: 16px; }
-.home-who { margin-top: 40px; }
-.home-who h2 { margin-bottom: 12px; }
+.hero { display: grid; gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(36px, 5.4vw, 64px); max-width: 13ch; }
+.hero .lead { margin-top: 20px; }
+.hero-who { margin-top: 36px; }
+.hero-who h2 { font-size: 19px; margin-bottom: 12px; }
+.hero-who .choices { grid-template-columns: repeat(3, 1fr); }
+.hero-who .choice { align-items: center; text-align: center; }
+.hero-note { margin-top: 16px; font-size: 15px; color: var(--muted); }
+
+/* the demo: a scripted check playing on its own, so people see what Patti does before they start */
+.demo { margin: 0; padding: 24px; border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(17 38 51 / .05), 0 18px 40px -24px rgb(17 38 51 / .25); }
+.demo-said { font-size: 15px; color: var(--muted); }
+.demo-said q { color: var(--text); font-style: normal; }
+.demo-q { margin-top: 16px; font-size: 22px; font-weight: 600; line-height: 1.25; min-height: 2.5em; }
+.demo-answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+.demo-answers span {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  font-weight: 500; font-size: 16px; background: var(--paper);
+  transition: background-color 200ms ease-out, color 200ms ease-out, transform 120ms ease-out;
+}
+.demo-answers span.tapped { background: var(--ink); color: var(--paper); transform: scale(0.97); }
+.demo-stage { display: grid; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+/* why: the list and the result share one spot, so the card never has an empty gap waiting for the result */
+.demo-stage > * { grid-area: 1 / 1; }
+.demo-think { display: grid; gap: 10px; align-content: start; transition: opacity 400ms ease-out; }
+.demo-stage:has([data-shown="true"]) .demo-think { opacity: 0; }
+.demo-think h3 { font-size: 14px; font-weight: 500; color: var(--blue); }
+.demo .could li { transition: opacity 500ms ease-out; }
+.demo .could .bar i { animation: none; transition: width 700ms cubic-bezier(.2, .7, .2, 1); }
+.demo .could li.gone { opacity: 0.4; }
+.demo-result { display: grid; gap: 12px; align-content: center; transition: opacity 400ms ease-out; }
+.demo-result[data-shown="false"] { opacity: 0; }
+.demo-result p { font-size: 22px; font-weight: 600; }
+.demo-caption { margin-top: 12px; font-size: 14px; color: var(--muted); text-align: center; }
+
+.glance { margin-top: clamp(56px, 8vw, 104px); }
+.glance-head { display: grid; gap: 8px; margin-bottom: 24px; }
+.glance-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.glance-list li { display: grid; gap: 4px 32px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.glance-list h3 a { color: var(--text); text-decoration: none; }
+.glance-list h3 a:hover { text-decoration: underline; }
+.glance-list p { font-size: 18px; }
+.glance-list .more { font-size: 15px; }
+
+.more-in { margin-top: clamp(56px, 8vw, 104px); display: grid; gap: 16px; }
+.more-in-grid { display: grid; gap: 16px; }
+.more-in a.tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 24px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text);
+  text-decoration: none;
+}
+.more-in a.tile:hover { background: var(--raised-hover); }
+.more-in a.tile strong { font-size: 20px; font-weight: 600; }
+.more-in a.tile span { color: var(--muted); }
 
 /* ---------- "do this now" (shown as soon as we know what happened) ---------- */
 
 .do-now {
   display: grid;
   gap: 4px;
-  padding: 16px 20px;
+  padding: 18px 22px;
   border-radius: var(--r-panel);
   background: var(--copper-soft);
   color: var(--ink);
 }
-.do-now h2 { font-size: 16px; font-weight: 500; color: var(--copper-text); }
+.do-now h2 { font-size: 15px; font-weight: 500; color: var(--copper-text); letter-spacing: 0; }
 .do-now p { font-size: 19px; font-weight: 500; line-height: 1.4; }
 
 /* ---------- danger checks: one row of Yes / No / Not sure per question ---------- */
@@ -262,42 +368,22 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 
 /* ---------- the question screen: question on one side, what Patti is thinking on the other ---------- */
 
-.ask { display: grid; gap: 40px; }
-.ask h1 { font-size: clamp(26px, 6.4vw, 38px); }
-.ask .do-now { margin-top: 40px; }
-
+.ask h1 { font-size: clamp(28px, 3.6vw, 42px); }
 .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 28px; }
-.answers .btn { padding: 0 8px; background: var(--raised); border-color: var(--line); min-height: 64px; }
+.answers .btn { padding: 0 8px; background: var(--raised); border-color: var(--line); min-height: 68px; font-size: 19px; }
 .answers .btn:hover { background: var(--raised-hover); }
-
 .ask-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 16px; font-size: 15px; }
 .ask-tools form { display: contents; }
 .linkish { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; font-size: inherit; }
+.ask .do-now { margin-top: 40px; }
 
-.thinking {
-  padding: 20px;
-  border-radius: var(--r-panel);
-  border: 1px solid var(--line);
-}
-.thinking h2 { font-size: 17px; font-weight: 500; color: var(--blue); }
+.thinking h2 { font-size: 17px; font-weight: 500; color: var(--blue); letter-spacing: 0; }
 .thinking h3 { font-size: 15px; font-weight: 500; color: var(--muted); margin-top: 24px; }
 
 /* warning signs: fills up toward "see a doctor" (3 points) and "hospital" (6 points) */
 .meter { margin-top: 12px; }
-.meter-track {
-  position: relative;
-  height: 10px;
-  border-radius: 99px;
-  background: color-mix(in oklab, var(--blue) 16%, var(--paper));
-}
-.meter-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--to);
-  border-radius: inherit;
-  background: var(--blue);
-  animation: grow 600ms ease-out both;
-}
+.meter-track { position: relative; height: 10px; border-radius: 99px; background: color-mix(in oklab, var(--blue) 16%, var(--paper)); }
+.meter-fill { position: absolute; inset: 0 auto 0 0; width: var(--to); border-radius: inherit; background: var(--blue); animation: grow 600ms ease-out both; }
 .meter-fill.attention { background: var(--copper); }
 .meter-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--ink) 40%, transparent); }
 .meter-labels { position: relative; height: 22px; margin-top: 6px; font-size: 13px; color: var(--muted); }
@@ -318,9 +404,9 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 @keyframes grow { from { width: var(--from); } to { width: var(--to); } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0.5; } }
 
-/* ---------- result: how serious, then what to do ---------- */
+/* ---------- result + injury pages ---------- */
 
-.verdict { display: grid; gap: 20px; padding-top: 8px; }
+.verdict { display: grid; gap: 20px; }
 .verdict .best { font-size: 18px; }
 
 /* the ruler: Patti's one signature, the same three steps everywhere */
@@ -328,6 +414,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
+  max-width: 560px;
   padding: 4px;
   border-radius: calc(var(--r-control) + 4px);
   border: 1px solid var(--line);
@@ -335,16 +422,9 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
   list-style: none;
 }
 .ruler li {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 4px 6px;
-  border-radius: var(--r-control);
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.2;
-  color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 4px 6px; border-radius: var(--r-control);
+  text-align: center; font-size: 14px; line-height: 1.2; color: var(--muted);
 }
 .ruler li.here { color: var(--paper); font-weight: 500; }
 .ruler li.here.home { background: var(--blue); }
@@ -352,79 +432,99 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ruler li.here.hospital_now { background: var(--ink); color: var(--paper); }
 body.serious .ruler li.here.hospital_now { background: var(--paper); color: var(--ink); }
 
-.calls { display: grid; gap: 8px; }
+.calls { display: grid; gap: 8px; max-width: 560px; }
 @media (min-width: 520px) { .calls { grid-template-columns: 1fr 1fr; } }
 
-.steps { counter-reset: step; list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
-.steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 8px; font-size: 18px; }
-.steps li::before {
-  content: counter(step);
-  font-weight: 600;
-  color: var(--copper-text);
-  font-variant-numeric: tabular-nums;
-}
+.steps { counter-reset: step; list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 18px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; gap: 8px; font-size: 19px; line-height: 1.5; }
+.steps li::before { content: counter(step); font-weight: 650; color: var(--copper-text); font-variant-numeric: tabular-nums; }
 
 .plain { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .plain li::marker { color: var(--sand); }
 
 .listen {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  min-height: 44px;
-  padding: 0 16px 0 12px;
-  border-radius: 99px;
-  border: 1px solid var(--line);
-  background: var(--raised);
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-top: 12px; min-height: 44px; padding: 0 16px 0 12px;
+  border-radius: 99px; border: 1px solid var(--line); background: var(--raised);
+  font-size: 15px; font-weight: 500; cursor: pointer;
 }
 .listen:hover { background: var(--raised-hover); }
 .listen svg { width: 20px; height: 20px; color: var(--blue); }
 body.serious .listen svg { color: var(--copper); }
-[hidden] { display: none !important; }
 .listen-error { margin-top: 8px; font-size: 15px; color: var(--muted); }
 
-.source { margin-top: 16px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.source { margin-top: 20px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
+.side-box { padding: 22px 24px; border-radius: var(--r-panel); background: var(--sunk); }
+.side-box h2 { font-size: 18px; letter-spacing: 0; }
+.side-box .plain { font-size: 16px; }
+.side-box.dont { background: var(--copper-soft); color: var(--ink); }
+body.serious .side-box.dont { background: color-mix(in oklab, var(--copper) 22%, var(--ink)); color: var(--paper); }
+
+.related { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.related a { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); font-size: 16px; }
+.related a:hover { color: var(--link); }
+.related span { color: var(--muted); font-size: 14px; white-space: nowrap; }
 
 /* ---------- photo ---------- */
 
 .drop {
   position: relative;
-  display: grid;
-  place-items: center;
-  gap: 4px;
-  min-height: 160px;
-  padding: 24px;
+  display: grid; place-items: center; gap: 4px;
+  min-height: 200px; padding: 24px;
   border: 1.5px dashed color-mix(in oklab, var(--ink) 25%, transparent);
   border-radius: var(--r-panel);
   background: var(--raised);
-  text-align: center;
-  cursor: pointer;
+  text-align: center; cursor: pointer;
 }
 .drop:hover { background: var(--raised-hover); }
-.drop strong { font-size: 18px; font-weight: 500; }
+.drop strong { font-size: 19px; font-weight: 500; }
 /* a tick once a photo is picked, even without JavaScript (required makes :valid mean 'file chosen') */
 .drop:has(input:valid) strong::after { content: " ✓"; color: var(--blue); }
 .drop:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* why: the browser's own file button looks unfinished; the whole box opens the picker instead */
 .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
-/* ---------- lists of injuries ---------- */
+/* ---------- guide ---------- */
 
-.rows { list-style: none; margin: 16px 0 0; padding: 0; }
-.rows li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.rows li span { color: var(--muted); font-size: 15px; white-space: nowrap; }
-.rows h2 { margin-top: 32px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.jump a { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--raised); color: var(--text); text-decoration: none; font-weight: 500; font-size: 15px; }
+.jump a:hover { background: var(--raised-hover); }
+
+.group { margin-top: 56px; scroll-margin-top: 24px; display: grid; gap: 20px; }
+.group-head { display: grid; gap: 10px; }
+.group-head .do-now { max-width: 760px; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.rows li a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 17px; }
+.rows li a:hover { color: var(--link); }
+.rows li span { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.rows li span.doctor_today { color: var(--copper-text); }
+.rows li span.hospital_now { color: var(--text); font-weight: 600; }
 
 /* ---------- bigger screens ---------- */
 
-@media (min-width: 880px) {
-  .ask { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 64px; align-items: start; }
-  .ask .thinking { position: sticky; top: 24px; }
-  main { padding-top: 40px; }
+@media (min-width: 720px) {
+  .foot .wrap { grid-template-columns: 1.4fr 1fr 1fr; }
+  .glance-list li { grid-template-columns: 240px 1fr auto; align-items: baseline; }
+  .more-in-grid { grid-template-columns: repeat(3, 1fr); }
+  .rows { grid-template-columns: 1fr 1fr; column-gap: 40px; }
+}
+
+@media (min-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 72px; }
+  .split { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 72px; align-items: start; }
+  .split > .side { position: sticky; top: 24px; }
+}
+
+@media (max-width: 760px) {
+  .top .wrap { flex-wrap: wrap; gap: 8px 16px; padding-block: 12px; }
+  .nav { order: 3; flex-basis: 100%; overflow-x: auto; margin-inline: -8px; }
+  .call { margin-left: auto; }
+  .hero-who .choices { grid-template-columns: 1fr; }
+  .hero-who .choice { align-items: flex-start; text-align: left; }
+  .steps-bar li { font-size: 0; }
+  .steps-bar li::before { font-size: 13px; }
+  .steps-bar li.now { font-size: 13px; }
 }
 
 @media (max-width: 340px) {

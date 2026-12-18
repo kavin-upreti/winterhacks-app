@@ -1,0 +1,1 @@
+{% load person %}{% if advice.dont %}<section class="side-box dont"><h2>Don't</h2><ul class="plain">{% for step in advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul></section>{% endif %}

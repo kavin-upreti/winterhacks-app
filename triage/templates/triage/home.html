@@ -1,12 +1,55 @@
 {% extends "triage/base.html" %}
+{% load person %}
 {% block content %}
-<section class="home-intro">
-  <h1>How serious is this injury?</h1>
-  <p class="lead">For burns, cuts, falls, knocks, bites and cold injuries. Answer a few quick questions and Patti tells you if home care is enough, and what to do right now.</p>
+<section class="hero">
+  <div>
+    <h1>How serious is this injury?</h1>
+    <p class="lead">For burns, cuts, falls, knocks, bites and cold injuries. Answer a few quick questions and Patti tells you if home care is enough, what to do right now, and why.</p>
+    <div class="hero-who">
+      <h2>Who is hurt?</h2>
+      {% include "triage/_who_form.html" %}
+      <p class="hero-note">No sign-up. Nothing you tell Patti is saved.</p>
+    </div>
+  </div>
+
+  {# A scripted example check that plays on its own (patti.js). why: people see what Patti does before they start #}
+  <figure class="demo" data-demo aria-label="An example check">
+    <p class="demo-said">Someone types: <q>my son touched the hot iron</q></p>
+    <p class="demo-q" data-demo-q>Does any part of the burn look white, grey, black, or dark and leathery?</p>
+    <div class="demo-answers" aria-hidden="true"><span data-demo-a="yes">Yes</span><span data-demo-a="no">No</span><span data-demo-a="not_sure">Not sure</span></div>
+    <div class="demo-stage">
+    <div class="demo-think">
+      <h3>It could be</h3>
+      <ul class="could">
+        <li data-demo-row="small">Small burn (red skin, no blisters)<span class="bar"><i style="width:100%"></i></span></li>
+        <li data-demo-row="blister">Small burn with blisters<span class="bar"><i style="width:100%"></i></span></li>
+        <li data-demo-row="big">Big burn (bigger than a palm)<span class="bar"><i style="width:100%"></i></span></li>
+        <li data-demo-row="deep">Deep burn (white, brown or black skin)<span class="bar"><i style="width:100%"></i></span></li>
+      </ul>
+    </div>
+    <div class="demo-result" data-demo-result data-shown="false">
+      <p>See a doctor today</p>
+      {% with level="doctor_today" %}{% include "triage/_ruler.html" %}{% endwith %}
+      <span class="small muted">Blisters on a child's burn need a doctor's look. Until then: cool water for 20 minutes.</span>
+    </div>
+    </div>
+    <figcaption class="demo-caption">An example check. Yours takes about a minute.</figcaption>
+  </figure>
 </section>
-<section class="home-who">
-  <h2>Who is hurt?</h2>
-  {% include "triage/_who_form.html" %}
+
+<section class="glance" id="glance">
+  <div class="glance-head">
+    <h2>First aid at a glance</h2>
+    <p class="muted">The one thing to do first, for each kind of injury.</p>
+  </div>
+  <ul class="glance-list">
+  {% for category in categories %}
+    <li>
+      <h3><a href="{% url 'triage:injury_list' %}#{{ category.id }}">{{ category.label }}</a></h3>
+      <p>{{ category.do_now|person:False }}</p>
+      <a class="more" href="{% url 'triage:injury_list' %}#{{ category.id }}">More<span class="visually-hidden"> about {{ category.label|lower }}</span></a>
+    </li>
+  {% endfor %}
+  </ul>
 </section>
-<p class="section small muted" style="margin-top:32px">Want to read first? <a href="{% url 'triage:injury_list' %}">See all injuries</a></p>
 {% endblock %}

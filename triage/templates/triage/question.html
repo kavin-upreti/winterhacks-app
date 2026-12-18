@@ -1,9 +1,9 @@
 {% extends "triage/base.html" %}
 {% load person %}
 {% block title %}A few questions · Patti{% endblock %}
-{% block main_class %}wide{% endblock %}
 {% block content %}
-<div class="ask">
+{% include "triage/_steps_bar.html" with step=4 %}
+<div class="split ask">
 <section>
   <h1>{{ question.text|person:you }}</h1>
   <form method="post" class="answers">{% csrf_token %}
@@ -23,7 +23,7 @@
   </div>{% endif %}
 </section>
 
-<aside class="thinking" aria-label="What Patti is thinking">
+<aside class="side"><div class="panel thinking" aria-label="What Patti is thinking">
   <h2>What Patti is thinking</h2>
 
   <h3>Warning signs so far</h3>
@@ -46,6 +46,6 @@
   </ul>
   <p class="small" style="margin-top:16px"><a href="{% url 'triage:likely' %}">See the full list</a></p>
   {% endif %}
-</aside>
+</div></aside>
 </div>
 {% endblock %}
