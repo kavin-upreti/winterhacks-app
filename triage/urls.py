@@ -18,6 +18,7 @@ urlpatterns = [
     path("check/result/", views.result, name="result"),
     path("check/slip/", views.slip, name="slip"),
     path("emergency/", views.emergency, name="emergency"),
+    path("myths/", views.myths, name="myths"),
     path("injuries/", views.injury_list, name="injury_list"),
     path("injuries/<str:injury_id>/", views.injury_page, name="injury_page"),
     path("read/<str:advice_group>/", views.read_aloud, name="read_aloud"),

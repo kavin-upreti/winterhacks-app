@@ -632,3 +632,15 @@ class SlipAndTimerTests(TestCase):
     def test_burn_page_has_a_timer(self):
         page = self.client.get(reverse("triage:injury_page", args=["burn_small"]))
         self.assertContains(page, "Start a 20-minute timer")
+
+
+class MythTests(TestCase):
+    def test_every_myth_loads_with_a_source(self):
+        myths = content.myths()
+        self.assertGreaterEqual(len(myths), 30)
+        self.assertTrue(all(m.source.startswith("https://") and m.explain for m in myths))
+
+    def test_myths_page_lists_them(self):
+        page = self.client.get(reverse("triage:myths"))
+        self.assertContains(page, "Myth or fact?")
+        self.assertContains(page, "Tip your head back to stop a nosebleed")

@@ -218,3 +218,118 @@ document.querySelectorAll("[data-print]").forEach((button) => {
   button.hidden = false;
   button.addEventListener("click", () => window.print());
 });
+
+// Myth or fact: 10 shuffled cards a round, pick Myth or Fact, then see the real answer and its source.
+document.querySelectorAll("[data-myth-game]").forEach((game) => {
+  const ROUND = 10;
+  const cards = [...game.querySelectorAll("[data-myth]")];
+  const bar = game.querySelector("[data-myth-bar]");
+  const score = game.querySelector("[data-myth-score]");
+  const end = game.querySelector("[data-myth-end]");
+  const chips = [...game.querySelectorAll("[data-topic]")].filter((el) => el.tagName === "BUTTON");
+  let round = [];
+  let at = 0;
+  let right = 0;
+  let topic = "";
+
+  const side = game.querySelector("[data-myth-side]");
+  const dots = game.querySelector("[data-dots]");
+  bar.hidden = false;
+  side.hidden = false;
+  game.classList.add("playing");
+
+  const paintDots = () => {
+    [...dots.children].forEach((dot, i) => dot.classList.toggle("now", i === at));
+  };
+
+  const shuffle = (list) => {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  const showScore = () => {
+    score.textContent = `Card ${Math.min(at + 1, round.length)} of ${round.length} · ${right} right`;
+  };
+
+  const reset = (card) => {
+    card.classList.remove("right", "wrong");
+    card.querySelector("[data-myth-answer]").open = false;
+    card.querySelector("[data-myth-pick]").hidden = false;
+    card.querySelector("[data-myth-next]").hidden = true;
+    const verdict = card.querySelector("[data-verdict]");
+    verdict.textContent = card.dataset.answer === "myth" ? "Myth" : "Fact";
+  };
+
+  const show = () => {
+    cards.forEach((card) => { card.hidden = true; });
+    if (at >= round.length) {
+      paintDots();
+      end.hidden = false;
+      score.textContent = "";
+      game.querySelector("[data-myth-final]").textContent = `You got ${right} of ${round.length} right`;
+      game.querySelector("[data-myth-final-note]").textContent =
+        right === round.length ? "Every one. You'd be a good person to have around in an emergency."
+        : right >= round.length / 2 ? "Good going. The ones you missed are worth remembering."
+        : "These catch out most people. Now you know the real first aid.";
+      return;
+    }
+    end.hidden = true;
+    paintDots();
+    const card = round[at];
+    reset(card);
+    card.hidden = false;
+    showScore();
+  };
+
+  const start = () => {
+    const pool = cards.filter((card) => !topic || card.dataset.topic === topic);
+    round = shuffle(pool).slice(0, ROUND);
+    at = 0;
+    right = 0;
+    dots.replaceChildren(...round.map((_, i) => {
+      const dot = document.createElement("li");
+      dot.setAttribute("aria-label", `Card ${i + 1}`);
+      return dot;
+    }));
+    show();
+  };
+
+  cards.forEach((card) => {
+    card.querySelectorAll("[data-guess]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const correct = button.dataset.guess === card.dataset.answer;
+        if (correct) right += 1;
+        card.classList.add(correct ? "right" : "wrong");
+        dots.children[at].classList.add(correct ? "right" : "wrong");
+        dots.children[at].setAttribute("aria-label", `Card ${at + 1}: ${correct ? "right" : "missed"}`);
+        const verdict = card.querySelector("[data-verdict]");
+        verdict.textContent = `${correct ? "Right" : "Not quite"}: it's a ${card.dataset.answer}`;
+        card.querySelector("[data-myth-pick]").hidden = true;
+        card.querySelector("[data-myth-answer]").open = true;
+        const next = card.querySelector("[data-myth-next]");
+        next.textContent = at + 1 >= round.length ? "See my score" : "Next";
+        next.hidden = false;
+        next.focus();
+        showScore();
+      });
+    });
+    card.querySelector("[data-myth-next]").addEventListener("click", () => {
+      at += 1;
+      show();
+    });
+  });
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      topic = chip.dataset.topic;
+      chips.forEach((c) => c.setAttribute("aria-pressed", c === chip ? "true" : "false"));
+      start();
+    });
+  });
+  game.querySelector("[data-myth-again]").addEventListener("click", start);
+  start();
+});

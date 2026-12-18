@@ -492,6 +492,11 @@ def guide_groups() -> list[tuple[content.Category, list[engine.Injury]]]:
     ]
 
 
+def myths(request):
+    """The myth-buster game: true or myth, then the real answer and its source."""
+    return render(request, "triage/myths.html", {"myths": content.myths(), "topics": content.MYTH_TOPICS})
+
+
 def injury_list(request):
     return render(request, "triage/injury_list.html", {"groups": guide_groups()})
 

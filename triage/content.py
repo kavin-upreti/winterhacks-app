@@ -163,3 +163,35 @@ def timers() -> dict[str, Timer]:
             raise ValueError(f"timers.csv: {group} minutes must be 1-60, not {minutes}")
         found[group] = Timer(minutes, row["label"], row["done"])
     return found
+
+
+MYTH_TOPICS = {
+    "burns": "Burns",
+    "cuts": "Cuts and nosebleeds",
+    "bites": "Bites and stings",
+    "falls": "Falls, sprains and teeth",
+    "cold": "Cold and winter",
+    "everyday": "Everyday emergencies",
+}
+
+
+@dataclass(frozen=True)
+class Myth:
+    topic: str
+    claim: str
+    is_myth: bool
+    explain: str  # the real advice, in the source's own terms
+    source: str
+
+
+@cache
+def myths() -> list[Myth]:
+    """The myth-buster cards. why: every answer repeats what its source page says, nothing more."""
+    found = []
+    for row in read_csv("myths.csv"):
+        if row["topic"] not in MYTH_TOPICS or row["answer"] not in ("myth", "fact"):
+            raise ValueError(f"myths.csv: bad topic or answer in {row['claim']!r}")
+        if not row["source"].startswith("https://"):
+            raise ValueError(f"myths.csv: {row['claim']!r} needs a source link")
+        found.append(Myth(row["topic"], row["claim"], row["answer"] == "myth", row["explain"], row["source"]))
+    return found

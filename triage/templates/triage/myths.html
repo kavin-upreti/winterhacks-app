@@ -1,0 +1,56 @@
+{% extends "triage/base.html" %}
+{% load source %}
+{% block title %}Myth or fact? · Patti{% endblock %}
+{% block content %}
+<div class="myth-head">
+  <h1>Myth or fact?</h1>
+  <p class="lead gap-top">Haldi on a cut, toothpaste on a burn, a tight cloth on a snakebite. Some first aid everyone learns at home does more harm than good. Test what you know; every answer shows where it comes from.</p>
+</div>
+
+{# The game (patti.js) plays these cards one at a time. Without JavaScript they stay a plain list with tap-to-see answers. #}
+<div class="myth-game" data-myth-game>
+  <div class="myth-bar" data-myth-bar hidden>
+    <nav class="jump" aria-label="Topics" style="margin:0">
+      <button type="button" class="chip" data-topic="" aria-pressed="true">Everything</button>
+      {% for key, label in topics.items %}<button type="button" class="chip" data-topic="{{ key }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+    </nav>
+    <p class="myth-score" data-myth-score aria-live="polite"></p>
+  </div>
+
+  <div class="myth-stage">
+  <div class="myth-main">
+  <ol class="myth-list">
+  {% for myth in myths %}
+    <li class="myth-card" data-myth data-topic="{{ myth.topic }}" data-answer="{% if myth.is_myth %}myth{% else %}fact{% endif %}">
+      <p class="myth-topic">{{ topics|get_item:myth.topic }}</p>
+      <p class="myth-claim">"{{ myth.claim }}"</p>
+      <div class="myth-pick" data-myth-pick hidden>
+        <button type="button" class="btn btn-quiet" data-guess="myth">Myth</button>
+        <button type="button" class="btn btn-quiet" data-guess="fact">Fact</button>
+      </div>
+      <details class="myth-answer" data-myth-answer>
+        <summary>See the answer</summary>
+        <p class="myth-verdict" data-verdict>{% if myth.is_myth %}Myth{% else %}Fact{% endif %}</p>
+        <p>{{ myth.explain }}</p>
+        <p class="source">Source: <a href="{{ myth.source }}" target="_blank" rel="noopener">{{ myth.source|site_name }}</a></p>
+      </details>
+      <button type="button" class="btn btn-main" data-myth-next hidden>Next</button>
+    </li>
+  {% endfor %}
+  </ol>
+
+  <div class="myth-end" data-myth-end hidden>
+    <p class="myth-end-score" data-myth-final></p>
+    <p class="muted" data-myth-final-note></p>
+    <div class="actions gap-top"><button type="button" class="btn btn-main" data-myth-again>Play again</button><a class="btn btn-quiet" href="{% url 'triage:injury_list' %}">Read the first-aid guide</a></div>
+  </div>
+  </div>
+  <aside class="myth-side" data-myth-side hidden>
+    <h2>This round</h2>
+    <ol class="dots" data-dots aria-label="Your answers this round"></ol>
+    <p class="small muted">Blue: you got it. Copper: one to remember.</p>
+    <p class="small muted">{{ myths|length }} myths and facts in all, each checked against NHS, WHO or India's health ministry.</p>
+  </aside>
+  </div>
+</div>
+{% endblock %}

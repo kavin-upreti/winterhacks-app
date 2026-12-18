@@ -29,7 +29,7 @@
   --raised: color-mix(in oklab, var(--paper) 45%, white);
   --raised-hover: color-mix(in oklab, var(--paper) 80%, var(--sand));
   --sunk: color-mix(in oklab, var(--paper) 92%, var(--sand));
-  --blue-soft: color-mix(in oklab, var(--blue) 12%, var(--paper));
+  --blue-soft: color-mix(in oklab, var(--blue) 20%, var(--paper));
   --copper-soft: color-mix(in oklab, var(--copper) 24%, var(--paper));
   /* why: copper itself is too light for small text on paper, so text uses copper mixed into ink */
   --copper-text: color-mix(in oklab, var(--copper) 50%, var(--ink));
@@ -500,6 +500,49 @@ body.serious .timer-run { background: color-mix(in oklab, var(--blue) 30%, var(-
   main { padding: 0; }
   .slip { border: 0; padding: 0; background: white; max-width: none; }
 }
+
+/* ---------- myth or fact ---------- */
+
+.myth-head { max-width: 760px; }
+.myth-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 32px 0 20px; }
+.chip { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--raised); font-weight: 500; font-size: 15px; cursor: pointer; }
+.chip:hover { background: var(--raised-hover); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.myth-score { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.myth-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 16px; max-width: 820px; }
+.playing .myth-list { margin-top: 0; }
+.myth-card { padding: clamp(24px, 4vw, 44px); border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); display: grid; gap: 20px; }
+.myth-topic { font-size: 15px; color: var(--muted); }
+.myth-claim { font-size: clamp(26px, 3.4vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.myth-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 480px; }
+.myth-pick .btn { min-height: 64px; font-size: 20px; }
+.myth-answer { display: grid; gap: 8px; }
+.myth-answer summary { cursor: pointer; color: var(--link); font-weight: 500; }
+.playing .myth-answer summary { display: none; }
+.myth-answer[open] { padding: 20px 22px; border-radius: var(--r-control); background: var(--blue-soft); }
+.myth-answer p + p { margin-top: 8px; }
+.myth-answer .source { margin-top: 12px; }
+.myth-verdict { font-size: 20px; font-weight: 650; color: var(--blue); }
+.myth-card[data-answer="myth"] .myth-answer[open] { background: var(--copper-soft); }
+.myth-card[data-answer="myth"] .myth-verdict { color: var(--copper-text); }
+.myth-card.wrong .myth-verdict::before { content: "✗ "; }
+.myth-card.right .myth-verdict::before { content: "✓ "; }
+.myth-card [data-myth-next] { justify-self: start; }
+
+.myth-side { display: grid; gap: 12px; align-content: start; padding: 24px; border-radius: var(--r-panel); background: var(--sunk); }
+.myth-side h2 { font-size: 18px; letter-spacing: 0; }
+.dots { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dots li { width: 22px; height: 22px; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--ink) 20%, transparent); }
+.dots li.now { border-color: var(--ink); }
+.dots li.right { background: var(--blue); border-color: var(--blue); }
+.dots li.wrong { background: var(--copper); border-color: var(--copper); }
+@media (min-width: 960px) {
+  .playing .myth-stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+}
+
+.myth-end { max-width: 820px; padding: clamp(24px, 4vw, 44px); border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); }
+.myth-end-score { font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -0.02em; margin-bottom: 8px; }
 
 /* ---------- photo ---------- */
 
