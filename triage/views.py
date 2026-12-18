@@ -89,7 +89,7 @@ def what(request):
         category = request.POST.get("category")
         if category in content.categories():
             # why: a new category means a new check: forget any photo and danger answers from before
-            save_flow(request, category=category, photo_scores=None, photo_sure=False, danger_ok=False)
+            save_flow(request, category=category, photo_scores=None, photo_sure=False, danger_ok=False, danger_hits=[])
             return redirect("triage:danger")
     return render(request, "triage/what.html", {"categories": content.categories().values()})
 
@@ -104,9 +104,11 @@ def danger(request):
     if request.method == "POST":
         replies = [request.POST.get(check.id) for check in checks]
         if all(reply in REPLIES for reply in replies):
-            if any(reply in (engine.YES, engine.NOT_SURE) for reply in replies):
+            hits = [check.id for check, reply in zip(checks, replies) if reply in (engine.YES, engine.NOT_SURE)]
+            # why: save both every time, so going back and answering differently never leaves old answers behind
+            save_flow(request, danger_hits=hits, danger_ok=not hits)
+            if hits:
                 return redirect("triage:emergency")
-            save_flow(request, danger_ok=True)
             if category == BITE_CATEGORY:
                 return redirect("triage:which_bite")
             if content.categories()[category].photo_helps:
@@ -228,7 +230,12 @@ def warning_signs(injury: engine.Injury) -> list[engine.Question]:
 
 
 def emergency(request):
-    return render(request, "triage/emergency.html")
+    """Go to hospital now, with what to do while waiting for each danger they said yes or not sure to."""
+    flow = get_flow(request)
+    hits = flow.get("danger_hits", [])
+    steps = [check for check in content.danger_checks() if check.id in hits]
+    category = content.categories().get(flow.get("category"))
+    return render(request, "triage/emergency.html", {"steps": steps, "category": category})
 
 
 def injury_list(request):

@@ -23,6 +23,21 @@ class FlowTests(TestCase):
         self.start()
         self.assertRedirects(self.answer_danger("yes"), reverse("triage:emergency"))
 
+    def test_emergency_page_shows_what_to_do_for_the_danger_they_named(self):
+        self.start(category="bitten")
+        page = self.client.get(reverse("triage:danger"))
+        replies = {check.id: "yes" if check.id == "snake" else "no" for check in page.context["checks"]}
+        self.client.post(reverse("triage:danger"), replies)
+        page = self.client.get(reverse("triage:emergency"))
+        self.assertContains(page, "suck it or put ice on it")
+        self.assertNotContains(page, "allergy pen")
+
+    def test_answering_again_replaces_old_danger_answers(self):
+        self.start(category="bitten")
+        self.answer_danger("yes")
+        self.answer_danger("no")
+        self.assertNotContains(self.client.get(reverse("triage:emergency")), "suck it or put ice on it")
+
     def test_danger_not_sure_also_goes_to_emergency(self):
         self.start()
         self.assertRedirects(self.answer_danger("not_sure"), reverse("triage:emergency"))

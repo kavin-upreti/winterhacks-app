@@ -19,6 +19,8 @@ class DangerCheck:
     id: str
     text: str
     categories: tuple[str, ...]  # ("*",) = asked for every category
+    while_waiting: str  # what to do until help arrives, shown on the emergency page
+    source: str  # where the advice comes from
 
 
 @cache
@@ -31,7 +33,22 @@ def categories() -> dict[str, Category]:
 
 @cache
 def danger_checks() -> list[DangerCheck]:
-    return [DangerCheck(row["id"], row["text"], tuple(row["categories"].split("|"))) for row in read_csv("danger.csv")]
+    checks = [
+        DangerCheck(row["id"], row["text"], tuple(row["categories"].split("|")), row["while_waiting"], row["source"])
+        for row in read_csv("danger.csv")
+    ]
+    # why: fail loudly on typos, so a danger question is never silently skipped
+    known = set(categories()) | {"*"}
+    seen = set()
+    for check in checks:
+        if check.id in seen:
+            raise ValueError(f"danger.csv: {check.id} appears twice")
+        seen.add(check.id)
+        if not check.text.strip() or not check.while_waiting.strip():
+            raise ValueError(f"danger.csv: {check.id} needs both text and while_waiting")
+        if unknown := set(check.categories) - known:
+            raise ValueError(f"danger.csv: {check.id} has unknown categories {sorted(unknown)}")
+    return checks
 
 
 def danger_checks_for(category: str) -> list[DangerCheck]:
