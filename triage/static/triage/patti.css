@@ -477,6 +477,30 @@ body.serious .timer-run { background: color-mix(in oklab, var(--blue) 30%, var(-
 .timer-bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: inherit; transition: width 1s linear; }
 .timer-done { margin-top: 12px; max-width: 420px; padding: 14px 18px; border-radius: var(--r-control); background: var(--copper-soft); color: var(--ink); font-weight: 500; }
 
+/* ---------- summary for a doctor ---------- */
+
+.slip-tools { margin-bottom: 24px; }
+.slip { max-width: 820px; padding: clamp(24px, 4vw, 48px); border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); }
+.slip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; border-bottom: 2px solid var(--ink); }
+.slip-head .wordmark { font-size: 18px; margin-bottom: 6px; }
+.slip-head h1 { font-size: clamp(28px, 3.4vw, 38px); }
+.slip-head p:last-child { text-align: right; }
+.slip-facts { display: grid; gap: 0; margin: 0; }
+.slip-facts div { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.slip-facts dt { color: var(--muted); }
+.slip-facts dd { margin: 0; }
+.slip-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 16px; }
+.slip-table th { text-align: left; font-weight: 500; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.slip-table td { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.slip-table td:last-child, .slip-table th:last-child { width: 110px; padding-left: 16px; font-weight: 500; }
+
+@media print {
+  .top, .foot, .slip-tools, .steps-bar { display: none !important; }
+  body { background: white; font-size: 13pt; }
+  main { padding: 0; }
+  .slip { border: 0; padding: 0; background: white; max-width: none; }
+}
+
 /* ---------- photo ---------- */
 
 .drop {

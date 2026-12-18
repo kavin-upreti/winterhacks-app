@@ -595,3 +595,40 @@ class UnderstandRulesTests(SimpleTestCase):
             with self.assertRaises(ValueError):
                 understand.understand("x" * (understand.MAX_TEXT + 1))
             ask.assert_not_called()
+
+
+class SlipAndTimerTests(TestCase):
+    def burn_check(self, who: str = "child") -> None:
+        """Run a burn check up to its first question, then answer it."""
+        self.client.post(reverse("triage:who"), {"who": who})
+        self.client.post(reverse("triage:what"), {"category": "burned"})
+        checks = self.client.get(reverse("triage:danger")).context["checks"]
+        self.client.post(reverse("triage:danger"), {c.id: "no" for c in checks})
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        first = self.client.get(reverse("triage:question")).context["question"]
+        self.client.post(reverse("triage:question"), {"question": first.id, "reply": "no"})
+
+    def test_slip_needs_a_check(self):
+        self.assertRedirects(self.client.get(reverse("triage:slip")), reverse("triage:who"))
+
+    def test_slip_shows_answers_and_a_whatsapp_link(self):
+        self.burn_check()
+        page = self.client.get(reverse("triage:slip"))
+        html = page.content.decode()
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("A child", html)
+        self.assertIn("Burned or scalded", html)
+        self.assertEqual(len(page.context["answers"]), 1)
+        self.assertTrue(page.context["whatsapp"].startswith("https://wa.me/?text="))
+        self.assertNotIn("{", html.split("<body")[1])
+
+    def test_every_timer_matches_a_time_in_its_own_steps(self):
+        from triage import content
+
+        for group, timer in content.timers().items():
+            steps = " ".join(content.advice()[group].do)
+            self.assertIn(f"{timer.minutes} minutes", steps, group)
+
+    def test_burn_page_has_a_timer(self):
+        page = self.client.get(reverse("triage:injury_page", args=["burn_small"]))
+        self.assertContains(page, "Start a 20-minute timer")

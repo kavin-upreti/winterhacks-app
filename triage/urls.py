@@ -16,6 +16,7 @@ urlpatterns = [
     path("check/undo/", views.undo, name="undo"),
     path("check/likely/", views.likely, name="likely"),
     path("check/result/", views.result, name="result"),
+    path("check/slip/", views.slip, name="slip"),
     path("emergency/", views.emergency, name="emergency"),
     path("injuries/", views.injury_list, name="injury_list"),
     path("injuries/<str:injury_id>/", views.injury_page, name="injury_page"),

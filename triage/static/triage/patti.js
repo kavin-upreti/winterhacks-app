@@ -207,3 +207,14 @@ document.querySelectorAll("[data-timer]").forEach((box) => {
     if (document.visibilityState === "visible" && tick) keepAwake(true);
   });
 });
+
+// The summary page: show the check's time in the person's own time zone, and a print button.
+document.querySelectorAll("[data-now]").forEach((slot) => {
+  const now = new Date();
+  slot.dateTime = now.toISOString();
+  slot.textContent = now.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+});
+document.querySelectorAll("[data-print]").forEach((button) => {
+  button.hidden = false;
+  button.addEventListener("click", () => window.print());
+});

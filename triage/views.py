@@ -7,6 +7,7 @@ Progress lives in the visitor's session (a temporary per-browser memory): no acc
 
 import logging
 from dataclasses import asdict
+from urllib.parse import quote
 
 from botocore.exceptions import BotoCoreError, ClientError
 from django.http import Http404, HttpResponse
@@ -420,6 +421,57 @@ def warning_signs(injury: engine.Injury) -> list[engine.Question]:
     data = engine.load_content()
     # why: an 'n' cell means "people with this injury usually say no", so that sign isn't part of this injury
     return [q for q in data.questions.values() if q.sign and data.cells.get((injury.id, q.id)) in ("y", "s")]
+
+
+REPLY_WORDS = {engine.YES: "Yes", engine.NO: "No", engine.NOT_SURE: "Not sure"}
+URGENCY_WORDS = {"home": "Care at home", "doctor_today": "See a doctor today", "hospital_now": "Go to a hospital now"}
+WHO_WORDS = {"me": "Me (the person using Patti)", "child": "A child", "someone": "Someone else (an adult)"}
+
+
+def slip(request):
+    """A summary to show a doctor or send to family: who, what happened, the answers and Patti's result.
+
+    why: their own typed words are never on it (we never keep them), only what they tapped and answered.
+    """
+    check = get_check(request)
+    if check is None:
+        return redirect("triage:who")
+    flow = get_flow(request)
+    you = flow.get("who") == "me"
+    found = engine.result(check)
+    questions = engine.load_content().questions
+    category = content.categories().get(flow.get("category"))
+    answers = [(person(questions[q].text, you), REPLY_WORDS[check.answers[q]]) for q in engine.user_answers(check)]
+    # why: they only reach a result after answering No to every emergency check, so these were all No
+    no_danger = [person(c.text, you) for c in content.danger_checks_for(category.id)] if category else []
+    summary = {
+        "who": WHO_WORDS.get(flow.get("who"), "Not given"),
+        "what": category.label if category else "Not given",
+        "urgency": URGENCY_WORDS[found.urgency],
+        "best": found.best.name,
+        "also": [i.name for i in found.also],
+        "answers": answers,
+        "no_danger": no_danger,
+    }
+    return render(request, "triage/slip.html", {**summary, "level": found.urgency, "whatsapp": whatsapp_link(summary)})
+
+
+def whatsapp_link(summary: dict) -> str:
+    """A wa.me link with the summary as text. It opens WhatsApp on their own phone; nothing goes through Patti."""
+    lines = [
+        "Injury check from Patti (first-aid help, not a diagnosis)",
+        f"Who is hurt: {summary['who']}",
+        f"What happened: {summary['what']}",
+        f"Patti says: {summary['urgency']}",
+        f"Most likely: {summary['best']}",
+    ]
+    if summary["also"]:
+        lines.append(f"Could also be: {', '.join(summary['also'])}")
+    if summary["answers"]:
+        lines.append("")
+        lines.append("Answers:")
+        lines += [f"- {question} {reply}" for question, reply in summary["answers"]]
+    return "https://wa.me/?text=" + quote("\n".join(lines))
 
 
 def emergency(request):

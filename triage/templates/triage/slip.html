@@ -1,0 +1,41 @@
+{% extends "triage/base.html" %}
+{% block title %}Summary for a doctor · Patti{% endblock %}
+{% block content %}
+<div class="slip-tools actions">
+  <a class="btn btn-quiet btn-small" href="{% url 'triage:result' %}">Back to the advice</a>
+  <button type="button" class="btn btn-quiet btn-small" data-print hidden>Print or save as PDF</button>
+  <a class="btn btn-main btn-small" href="{{ whatsapp }}" target="_blank" rel="noopener">Send on WhatsApp</a>
+</div>
+
+<article class="slip">
+  <header class="slip-head">
+    <div>
+      <p class="wordmark">{% include "triage/_plaster.html" %}Patti</p>
+      <h1>Injury summary</h1>
+    </div>
+    <p class="muted small">Checked <time data-now></time><br>First-aid help, not a diagnosis</p>
+  </header>
+
+  <dl class="slip-facts">
+    <div><dt>Who is hurt</dt><dd>{{ who }}</dd></div>
+    <div><dt>What happened</dt><dd>{{ what }}</dd></div>
+    <div><dt>Patti's advice</dt><dd><strong>{{ urgency }}</strong></dd></div>
+    <div><dt>Most likely</dt><dd>{{ best }}{% if also %}<br><span class="muted">Could also be: {{ also|join:", " }}</span>{% endif %}</dd></div>
+  </dl>
+
+  {% if answers %}<section class="section">
+    <h2>Answers given</h2>
+    <table class="slip-table">
+      <thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead>
+      <tbody>{% for question, reply in answers %}<tr><td>{{ question }}</td><td>{{ reply }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>{% endif %}
+
+  {% if no_danger %}<section class="section">
+    <h2>Emergency signs checked (all answered No)</h2>
+    <ul class="plain">{% for text in no_danger %}<li>{{ text }}</li>{% endfor %}</ul>
+  </section>{% endif %}
+
+  <p class="source">Made by Patti from the answers above. Patti doesn't diagnose; a doctor should examine the injury.</p>
+</article>
+{% endblock %}
