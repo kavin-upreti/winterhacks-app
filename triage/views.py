@@ -219,7 +219,7 @@ def result(request):
         "triage/result.html",
         {
             "found": found,
-            "advice": content.advice().get(found.advice.advice_group),
+            "advice": content.advice().get(found.best.advice_group),
             "warning_signs": warning_signs(found.best),
             "stopped_early": stopped_early,
         },

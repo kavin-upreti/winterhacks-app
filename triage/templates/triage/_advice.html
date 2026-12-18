@@ -1,6 +1,6 @@
-{% load person %}{% if advice %}<h2>What to do</h2>
+{% load person %}{% if advice %}<h2>{% if found.raised %}{{ "Do this until {they} get help"|person:you }}{% else %}What to do{% endif %}</h2>
 <ol>{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
 {% if advice.dont %}<h2>Don't</h2><ul>{% for step in advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul>{% endif %}
-{% if advice.note %}<p>{{ advice.note|person:you }}</p>{% endif %}
+{% if advice.note and not found.raised %}<p>{{ advice.note|person:you }}</p>{% endif %}
 <p><small>Based on <a href="{{ advice.source }}">{{ advice.source }}</a></small></p>
 {% else %}<p>[PLACEHOLDER: steps not written yet]</p>{% endif %}

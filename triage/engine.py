@@ -93,7 +93,7 @@ class Result:
     matched: bool  # False = the answers don't fit anything we know
     child_careful: bool = False  # True = being a child made the advice more careful
     reasons: list[tuple[str, bool]] = field(default_factory=list)  # the "why we said this" lines
-    advice: Injury | None = None  # whose first-aid steps to show; matches the urgency, see advice_for()
+    raised: bool = False  # the advice is more urgent than the best match on its own, see raised_above()
 
 
 # ---------- loading the tables ----------
@@ -363,27 +363,18 @@ def result(check: Check) -> Result:
     why = reasons(check) if urgency != "home" else []
     return Result(
         best=injuries[best], also=also, urgency=urgency, matched=matched, child_careful=child_careful, reasons=why,
-        advice=advice_for(check, injuries[best], urgency),
+        raised=raised_above(check, injuries[best], urgency),
     )
 
 
-def advice_for(check: Check, best: Injury, urgency: str) -> Injury:
-    """The injury whose steps to show.
+def raised_above(check: Check, best: Injury, urgency: str) -> bool:
+    """True if the advice is more urgent than the best match alone (a worse injury is possible, or signs added up).
 
-    why: when the advice is more urgent than the likeliest injury (a worse injury is still possible,
-    or warning signs added up), its steps ("heals in 2 weeks") would contradict the heading. Use the
-    likeliest injury of the same kind whose own level matches the advice instead.
+    why: the page then shows the best match's steps as "do this until you get help" and hides its
+    reassuring note ("heals in 2 weeks"), instead of borrowing steps from an injury they may not have.
     """
-    injuries = load_content().injuries
-
-    def level(injury: Injury) -> str:
-        return injury.child_urgency if check.child else injury.urgency
-
-    if level(best) == urgency:
-        return best
-    same_kind = [i for i in injuries.values() if set(i.categories) & set(best.categories) and level(i) == urgency]
-    return max(same_kind, key=lambda i: check.scores[i.id]) if same_kind else best
-
+    own = best.child_urgency if check.child else best.urgency
+    return URGENCY_ORDER.index(urgency) > URGENCY_ORDER.index(own)
 
 def final_urgency(check: Check, plausible: set[str], matched: bool, child: bool) -> str:
     """Worst plausible case, raised by warning-sign points, skipped warning signs and unmatched answers."""

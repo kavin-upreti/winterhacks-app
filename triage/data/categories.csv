@@ -1,6 +1,6 @@
 id,label,do_now,photo_helps
 burned,[PLACEHOLDER: Burned],[PLACEHOLDER: Cool it under cool running water now],yes
-cut,"Cut, scraped or poked","If it's bleeding, press on it firmly with a clean cloth. If something is stuck in it, leave it in and press on both sides of it instead.",yes
+cut,"Cut, scraped or poked","Press on it firmly with a clean cloth until the bleeding stops, then rinse it under clean running water. If something is stuck in it, leave it in and press on both sides of it instead.",yes
 fell,[PLACEHOLDER: Fell],[PLACEHOLDER: Sit down and stay still for a moment],yes
 hit,[PLACEHOLDER: Got hit],[PLACEHOLDER: Hold something cold on it (wrapped in cloth)],yes
 bitten,[PLACEHOLDER: Bitten or stung],[PLACEHOLDER: Wash it with soap and running water],yes
