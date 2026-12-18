@@ -3,8 +3,10 @@
 Run:  python manage.py test triage
 """
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+
+from triage import engine
 
 
 class FlowTests(TestCase):
@@ -84,3 +86,43 @@ class FlowTests(TestCase):
     def test_injury_pages(self):
         self.assertContains(self.client.get(reverse("triage:injury_list")), "Dog bite")
         self.assertEqual(self.client.get(reverse("triage:injury_page", args=["nope"])).status_code, 404)
+
+
+class ReasonsTests(SimpleTestCase):
+    """The "why we said this" lines on the result page."""
+
+    def test_only_warning_signs_that_counted_are_listed(self):
+        check = engine.start(category="burned")
+        engine.answer(check, "heat", "yes")  # not a warning sign
+        engine.answer(check, "burn_big", "yes")
+        engine.answer(check, "blisters", "not_sure")
+        engine.answer(check, "special_place", "no")
+        texts = engine.reasons(check)
+        self.assertEqual([unsure for _, unsure in texts], [False, True])
+        self.assertIn("palm", texts[0][0])
+
+    def test_no_why_lines_under_home_care(self):
+        check = engine.start(category="burned")
+        engine.answer(check, "heat", "yes")
+        engine.answer(check, "blisters", "yes")  # 1 point: not enough to leave home care
+        while (question := engine.next_question(check)) is not None:
+            engine.answer(check, question.id, "no")
+        found = engine.result(check)
+        self.assertEqual(found.urgency, "home")
+        self.assertEqual(found.reasons, [])
+
+    def test_child_line_only_when_age_raised_the_urgency(self):
+        def finished(child: bool) -> engine.Result:
+            check = engine.start(known_injury="burn_small", child=child)
+            while (question := engine.next_question(check)) is not None:
+                engine.answer(check, question.id, "no")
+            return engine.result(check)
+
+        self.assertTrue(finished(child=True).child_careful)
+        self.assertFalse(finished(child=False).child_careful)
+
+    def test_no_child_line_when_an_adult_gets_the_same_advice(self):
+        # why: warning signs not asked yet raise everyone to doctor_today, so age changed nothing
+        found = engine.result(engine.start(known_injury="burn_small", child=True))
+        self.assertEqual(found.urgency, "doctor_today")
+        self.assertFalse(found.child_careful)

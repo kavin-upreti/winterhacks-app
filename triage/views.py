@@ -213,7 +213,11 @@ def result(request):
     return render(
         request,
         "triage/result.html",
-        {"found": found, "warning_signs": warning_signs(found.best), "stopped_early": stopped_early},
+        {
+            "found": found,
+            "warning_signs": warning_signs(found.best),
+            "stopped_early": stopped_early,
+        },
     )
 
 

@@ -59,6 +59,7 @@ class Question:
     text: str
     seriousness: int  # points a yes (or not sure) adds; 0 = not a warning sign
     only_if: tuple[str, str] | None  # (question id, answer) that must have been given first
+    because: str = ""  # shown on the result page when a yes / not sure made the advice more careful
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,8 @@ class Result:
     also: list[Injury]  # other plausible injuries that need different advice
     urgency: str
     matched: bool  # False = the answers don't fit anything we know
+    child_careful: bool = False  # True = being a child made the advice more careful
+    reasons: list[tuple[str, bool]] = field(default_factory=list)  # the "why we said this" lines
 
 
 # ---------- loading the tables ----------
@@ -104,6 +107,9 @@ def load_content() -> Content:
         for level in (row["urgency"], row["child_urgency"]):
             if level not in URGENCY_ORDER:
                 raise ValueError(f"injuries.csv: {row['id']} has unknown urgency {level!r}")
+        # why: a child must never get less careful advice than an adult
+        if URGENCY_ORDER.index(row["child_urgency"]) < URGENCY_ORDER.index(row["urgency"]):
+            raise ValueError(f"injuries.csv: {row['id']} child_urgency is lower than urgency")
         injuries[row["id"]] = Injury(
             row["id"], row["name"], tuple(row["categories"].split("|")),
             row["photo_family"], row["advice_group"], row["urgency"], row["child_urgency"],
@@ -116,7 +122,9 @@ def load_content() -> Content:
         only_if = tuple(row["only_if"].split("=")) if row["only_if"] else None
         if only_if and (len(only_if) != 2 or only_if[1] not in (YES, NO, NOT_SURE)):
             raise ValueError(f"questions.csv: {row['id']} only_if must look like question=yes, not {row['only_if']!r}")
-        questions[row["id"]] = Question(row["id"], row["text"], int(row["seriousness"]), only_if)
+        questions[row["id"]] = Question(
+            row["id"], row["text"], int(row["seriousness"]), only_if, (row.get("because") or "").strip()
+        )
     for question in questions.values():
         if question.only_if and question.only_if[0] not in questions:
             raise ValueError(f"questions.csv: {question.id} depends on unknown question {question.only_if[0]!r}")
@@ -300,19 +308,44 @@ def result(check: Check) -> Result:
         if group != best_group and group not in {a.advice_group for a in also}:
             also.append(injuries[injury])
 
+    matched = contradictions(check, best) < NO_MATCH_AFTER
+    # why: work out the advice for an adult AND as given, so we can tell whether age changed it
+    adult_urgency = final_urgency(check, plausible, matched, child=False)
+    urgency = final_urgency(check, plausible, matched, child=check.child)
+    child_careful = URGENCY_ORDER.index(urgency) > URGENCY_ORDER.index(adult_urgency)
+    # why: under "home care" the warning-sign lines would read like a contradiction, so leave them out
+    why = reasons(check) if urgency != "home" else []
+    return Result(
+        best=injuries[best], also=also, urgency=urgency, matched=matched, child_careful=child_careful, reasons=why
+    )
+
+
+def final_urgency(check: Check, plausible: set[str], matched: bool, child: bool) -> str:
+    """Worst plausible case, raised by warning-sign points, skipped warning signs and unmatched answers."""
+    injuries = load_content().injuries
     # why: worst plausible case. 20% snake bite must never be outvoted by 80% insect bite
     urgency = urgency_from_points(check.points)
     for injury in plausible:
-        urgency = higher(urgency, injuries[injury].child_urgency if check.child else injuries[injury].urgency)
-
+        urgency = higher(urgency, injuries[injury].child_urgency if child else injuries[injury].urgency)
     # why: if they skipped before we asked about warning signs, we can't say "home care" safely
-    if warning_signs_left(check):
+    if warning_signs_left(check) or not matched:
         urgency = higher(urgency, "doctor_today")
+    return urgency
 
-    matched = contradictions(check, best) < NO_MATCH_AFTER
-    if not matched:
-        urgency = higher(urgency, "doctor_today")
-    return Result(best=injuries[best], also=also, urgency=urgency, matched=matched)
+
+def reasons(check: Check) -> list[tuple[str, bool]]:
+    """The "because you said..." lines: (text, they were unsure) for each warning sign that counted.
+
+    why: only warning signs that added points are listed, in the order they were answered, so the
+    list explains the urgency without repeating every answer back at them.
+    """
+    questions = load_content().questions
+    lines = []
+    for question_id, reply in check.answers.items():
+        question = questions[question_id]
+        if question.seriousness and question.because and reply in (YES, NOT_SURE):
+            lines.append((question.because, reply == NOT_SURE))
+    return lines
 
 
 def warning_signs_left(check: Check) -> bool:
