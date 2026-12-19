@@ -32,6 +32,7 @@ class Understood:
     danger: list[str] = field(default_factory=list)  # danger check ids the text says yes to
     bite: str | None = None  # the bite or sting injury id, when the text names what bit them
     answers: dict[str, str] = field(default_factory=dict)  # question id -> "yes" / "no"
+    place: str | None = None  # the "Where does it hurt?" choice, when the text says where (e.g. "knee" -> leg)
 
 
 @cache
@@ -49,6 +50,7 @@ def instructions() -> str:
     dangers = "\n".join(f"- {d.id}: {d.text}" for d in content.danger_checks())
     bites = "\n".join(f"- {i.id}: {i.name}" for i in data.injuries.values() if "bitten" in i.categories)
     questions = "\n".join(f"- {q.id}: {q.text}" for q in data.questions.values())
+    places = "\n".join(f"- {p.id}: {p.label}" for p in content.places().values() if p.id != "other")
     # why: {they}/{them} placeholders read fine to the model as "the hurt person", so they're left in
     return f"""You help a first-aid app. Someone describes an injury in their own words (any language, maybe with spelling mistakes).
 Turn it into the app's own answers. Never give advice. Only use the ids listed below.
@@ -62,6 +64,9 @@ Danger checks (list an id ONLY if the text clearly says it is true):
 Bites and stings (pick one only if the text names what bit or stung them, else null):
 {bites}
 
+Where on the body (pick one only if the text says where it hurts, else null):
+{places}
+
 Questions (answer ONLY ones the text clearly answers, with "yes" or "no"; leave out everything else):
 {questions}
 
@@ -73,14 +78,16 @@ Rules:
 
 Examples:
 Text: "my daughter touched the pressure cooker, small red mark on her finger, no blisters"
-{{"category": "burned", "danger": [], "bite": null, "answers": {{"blisters": "no", "sun": "no"}}}}
+{{"category": "burned", "danger": [], "bite": null, "place": null, "answers": {{"blisters": "no", "sun": "no"}}}}
 Text: "bandar ne kaat liya, thoda khoon nikla"
-{{"category": "bitten", "danger": [], "bite": "monkey_bite", "answers": {{}}}}
+{{"category": "bitten", "danger": [], "bite": "monkey_bite", "place": null, "answers": {{}}}}
 Text: "he fell from the roof and isn't waking up"
-{{"category": "fell", "danger": ["awake"], "bite": null, "answers": {{}}}}
+{{"category": "fell", "danger": ["awake"], "bite": null, "place": null, "answers": {{}}}}
+Text: "fell off my cycle, my knee is scraped and bleeding a bit"
+{{"category": "fell", "danger": [], "bite": null, "place": "leg", "answers": {{"cut_q": "yes"}}}}
 
 Reply with JSON only, no other text:
-{{"category": "<id or null>", "danger": ["<id>", ...], "bite": "<id or null>", "answers": {{"<question id>": "yes" or "no"}}}}"""
+{{"category": "<id or null>", "danger": ["<id>", ...], "bite": "<id or null>", "place": "<id or null>", "answers": {{"<question id>": "yes" or "no"}}}}"""
 
 
 def ask_model(text: str) -> str:
@@ -142,6 +149,9 @@ def pick_known_ids(reply: dict) -> Understood:
     if reply.get("bite") in bite_ids:
         understood.bite = reply["bite"]
         understood.category = "bitten"  # why: a named bite means the bitten category, whatever else it said
+    # why: "other" is left out on purpose; we only skip the where screen when the text clearly names a place
+    if reply.get("place") in content.places() and reply["place"] != "other":
+        understood.place = reply["place"]
     answers = reply.get("answers") or {}
     if isinstance(answers, dict) and understood.category:
         for question_id, value in answers.items():

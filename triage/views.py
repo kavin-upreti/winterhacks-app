@@ -133,7 +133,9 @@ def what(request):
             # why: a new category means a new check: forget any photo, danger and story answers from before
             save_flow(
                 request, category=category, photo_scores=None, photo_sure=False, danger_ok=False, danger_hits=[],
-                where_given={}, story_danger=found.danger, story_bite=found.bite, story_answers=found.answers,
+                # why: a place read from their words ("my knee") fills in the where screen, so it isn't asked again
+                where_given=dict(content.places()[found.place].given) if found.place else {},
+                where_place=found.place, story_danger=found.danger, story_bite=found.bite, story_answers=found.answers,
                 from_story=bool(found.category),
             )
             return redirect("triage:danger")
@@ -152,6 +154,9 @@ def understood_line(flow: dict) -> str:
         return ""
     line = content.categories()[flow["category"]].label
     bite = engine.load_content().injuries.get(flow.get("story_bite") or "")
+    place = content.places().get(flow.get("where_place") or "")
+    if place and flow["category"] in content.WHERE_CATEGORIES:
+        line = f"{line}, {place.label.lower()}"
     return f"{line}: {bite.name}" if bite else line
 
 
@@ -191,7 +196,7 @@ def danger(request):
                 if bite and bite not in ruled_out:
                     return begin_questions(request, known_injury=bite)
                 return redirect("triage:which_bite")
-            if category in content.WHERE_CATEGORIES:
+            if category in content.WHERE_CATEGORIES and not flow.get("where_given"):
                 return redirect("triage:where")
             if content.categories()[category].photo_helps:
                 return redirect("triage:photo")
@@ -237,7 +242,7 @@ def where(request):
     if request.method == "POST":
         place = content.places().get(request.POST.get("place"))
         if place:
-            save_flow(request, where_given=dict(place.given))
+            save_flow(request, where_given=dict(place.given), where_place=place.id)
             if content.categories()[category].photo_helps:
                 return redirect("triage:photo")
             return begin_questions(request)

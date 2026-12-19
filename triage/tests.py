@@ -586,7 +586,7 @@ class StoryTests(TestCase):
         self.assertContains(self.tell('{"category": null, "danger": [], "bite": null, "answers": {}}'), "couldn't tell")
 
 
-class UnderstandRulesTests(SimpleTestCase):
+class UnderstandRulesTests(TestCase):
     def test_only_more_careful(self):
         found = understand.checked(
             '{"category": "cut", "danger": ["bleeding", "made_up"], "bite": null,'
@@ -609,6 +609,22 @@ class UnderstandRulesTests(SimpleTestCase):
         for reply in ('{"category": ["cut"]}', '{"category": "cut", "danger": 5}', '{"category": "cut", "danger": [{}]}'):
             with self.assertRaises(ValueError):
                 understand.checked(reply)
+
+    def test_reads_where_it_hurts(self):
+        self.assertEqual(understand.checked('{"category": "fell", "place": "leg"}').place, "leg")
+        # why: "other" (somewhere else) and made-up places are ignored, so the where screen is still asked
+        self.assertIsNone(understand.checked('{"category": "fell", "place": "other"}').place)
+        self.assertIsNone(understand.checked('{"category": "fell", "place": "knee"}').place)
+
+    def test_knee_in_their_words_skips_the_where_screen(self):
+        reply = '{"category": "fell", "danger": [], "bite": null, "place": "leg", "answers": {}}'
+        with patch("triage.understand.ask_model", return_value=reply):
+            self.client.post(reverse("triage:who"), {"who": "me"})
+            self.client.post(reverse("triage:what"), {"story": "fell off my cycle, hurt my knee"})
+        page = self.client.get(reverse("triage:danger"))
+        self.assertContains(page, "leg, knee, ankle or foot")
+        response = self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
+        self.assertRedirects(response, reverse("triage:photo"))
 
     def test_rejects_long_text_without_calling_aws(self):
         with patch("triage.understand.ask_model") as ask:
