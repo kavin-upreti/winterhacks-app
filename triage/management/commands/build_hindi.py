@@ -73,7 +73,7 @@ class Command(BaseCommand):
         yield "".join(f"<strong>{words}</strong>" for words in triage_views.STORY_ANSWER_WORDS.values())
         yield '<p class="eyebrow">You mentioned something like this. Please check it.</p>'
         for saw in triage_views.PHOTO_WORDS.values():
-            yield f'<p class="photo-saw">Your photo looks like {saw}. Patti has used that, and asks only what a photo can\'t show.</p>'
+            yield f'<p class="photo-saw">Your photo looks like {saw}, like this one. Patti has used that, and asks only what a photo can\'t show. <span>Example photo:</span></p>'
         yield render_to_string("triage/_about.html", {"about_card": True, "photo": content.photos()["bruise"][0],
                                                        "found": engine.result(engine.start(known_injury="bruise"))})
 

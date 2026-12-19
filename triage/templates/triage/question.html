@@ -1,11 +1,15 @@
 {% extends "triage/base.html" %}
+{% load static %}
 {% load person %}
 {% block title %}A few questions · Patti{% endblock %}
 {% block content %}
 {% include "triage/_steps_bar.html" with step=4 %}
 <div class="ask-board">
 <section class="ask-main">
-  {% if photo_saw %}<p class="photo-saw">Your photo looks like {{ photo_saw }}. Patti has used that, and asks only what a photo can't show.</p>{% endif %}
+  {% if photo_saw %}<div class="photo-saw">
+    {% if photo_like %}<img src="{% static photo_like.file %}" alt="{{ photo_like.caption }}" width="72" height="72">{% endif %}
+    <p>Your photo looks like {{ photo_saw }}{% if photo_like %}, like this one{% endif %}. Patti has used that, and asks only what a photo can't show.{% if photo_like %} <span class="credit">Example photo: <a href="{{ photo_like.page }}" target="_blank" rel="noopener">{{ photo_like.credit }}</a>, {{ photo_like.licence }}</span>{% endif %}</p>
+  </div>{% endif %}
   {% if from_words %}<p class="eyebrow">You mentioned something like this. Please check it.</p>{% endif %}
   <h1>{{ question.text|person:you }}</h1>
   {% if hint %}<div class="hints">{% include hint %}</div>{% endif %}

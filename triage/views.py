@@ -119,6 +119,16 @@ def photo_top(flow: dict) -> str | None:
     return top if flow.get("category") in PHOTO_FITS.get(top, set()) else None
 
 
+# the injury whose guide photo shows each kind the photo model knows
+PHOTO_REFERENCE = {"abrasion": "scrape", "cut": "cut_small", "bruise": "bruise", "burn": "burn_small", "insect_bite": "insect_bite"}
+
+
+def photo_reference(kind: str | None) -> content.Photo | None:
+    """Our own guide photo of what their photo looked like, so they can compare for themselves."""
+    photos = content.photos().get(PHOTO_REFERENCE.get(kind or "", ""), ())
+    return photos[0] if photos else None
+
+
 def photo_given(flow: dict) -> dict[str, str]:
     """The answers a sure photo gives, e.g. {"cut_q": "yes", "scrape_q": "yes"} for a graze."""
     return dict(PHOTO_ANSWERS.get(photo_top(flow) or "", {}))
@@ -381,6 +391,7 @@ def question(request):
             # why: a warning sign their words seemed to mention is asked first; saying so shows we listened
             "from_words": next_up.id in (check.start_with.get("ask_first") or []),
             "photo_saw": PHOTO_WORDS.get(photo_top(get_flow(request)) or ""),
+            "photo_like": photo_reference(photo_top(get_flow(request))),
             # why: keep the first-aid step in view, so they keep cooling or pressing while they answer
             "category": content.categories().get(get_flow(request).get("category")),
             **thinking(check),
