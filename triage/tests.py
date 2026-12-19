@@ -159,8 +159,8 @@ class ReasonsTests(SimpleTestCase):
         check = engine.start(category="burned")
         engine.answer(check, "sun", "no")  # not a warning sign
         engine.answer(check, "burn_big", "yes")
-        engine.answer(check, "blisters", "not_sure")
-        engine.answer(check, "burn_place", "no")
+        engine.answer(check, "blisters", "not_sure")  # worth 1 point, so a doubt adds nothing and isn't listed
+        engine.answer(check, "burn_place", "not_sure")  # hospital-level: a doubt counts in full
         texts = engine.reasons(check)
         self.assertEqual([unsure for _, unsure in texts], [False, True])
         self.assertIn("palm", texts[0][0])
@@ -382,18 +382,18 @@ class FallHitTests(SimpleTestCase):
         return engine.result(check)
 
     def test_twisted_ankle_is_home_care(self):
-        self.assertEqual(self.visit("fell", "limb", set()).best.id, "sprain")
-        self.assertEqual(self.visit("fell", "limb", set()).urgency, "home")
+        self.assertEqual(self.visit("fell", "leg", {"twisted"}).best.id, "sprain")
+        self.assertEqual(self.visit("fell", "leg", {"twisted"}).urgency, "home")
 
     def test_cannot_stand_on_it_needs_a_doctor(self):
-        self.assertEqual(self.visit("fell", "limb", {"bad_limb"}).urgency, "doctor_today")
+        self.assertEqual(self.visit("fell", "leg", {"bad_limb"}).urgency, "doctor_today")
 
     def test_crack_or_numb_limb_is_hospital(self):
-        self.assertEqual(self.visit("fell", "limb", {"crack"}).urgency, "hospital_now")
+        self.assertEqual(self.visit("fell", "leg", {"crack"}).urgency, "hospital_now")
 
     def test_a_cut_after_a_fall_is_always_checked(self):
         # why: a fall can cause two injuries; a gaping cut must count even when the best match is a sprain or head bump
-        self.assertEqual(self.visit("fell", "limb", {"cut_q", "big_cut"}).urgency, "doctor_today")
+        self.assertEqual(self.visit("fell", "leg", {"cut_q", "big_cut"}).urgency, "doctor_today")
         self.assertEqual(self.visit("fell", "head", {"cut_q", "deep_or_face"}).urgency, "hospital_now")
         self.assertEqual(self.visit("hit", "eye", {"cut_q", "deep_or_face"}).urgency, "hospital_now")
 
@@ -422,7 +422,7 @@ class FallHitTests(SimpleTestCase):
             self.assertEqual(box, content.advice()[group_first_step], (place, yes))
 
     def test_hurt_ankle_still_asks_about_the_head(self):
-        found = self.visit("fell", "limb", {"head_hit", "big_knock"})
+        found = self.visit("fell", "leg", {"head_hit", "big_knock"})
         self.assertEqual(found.urgency, "hospital_now")
 
     def test_head_bump_is_home_for_adult_doctor_for_child(self):
@@ -440,6 +440,26 @@ class FallHitTests(SimpleTestCase):
         found = self.visit("hit", "mouth", {"tooth_q", "tooth_out_q"})
         self.assertEqual((found.best.id, found.urgency), ("tooth_out", "hospital_now"))
 
+    def test_scraped_knee_from_a_fall_is_home_care(self):
+        # why: a scrape must not come out as "sprain" just because the cut rows were blank for limb questions
+        found = self.visit("fell", "leg", {"cut_q", "scrape_q"})
+        self.assertEqual((found.best.advice_group, found.urgency), ("wound_clean_cover", "home"))
+
+    def test_scraped_knee_and_hit_head_still_counts_the_head(self):
+        found = self.visit("fell", "leg", {"cut_q", "head_hit"})
+        self.assertIn("head_bump", {found.best.id} | {i.id for i in found.also})
+
+    def test_unsure_about_a_doctor_level_sign_alone_stays_home(self):
+        check = engine.start(category="fell", given=dict(content.places()["leg"].given))
+        while (question := engine.next_question(check)) is not None:
+            engine.answer(check, question.id, "not_sure" if question.id == "dirty" else "yes" if question.id == "cut_q" else "no")
+        self.assertEqual(engine.result(check).urgency, "home")
+
+    def test_unsure_about_a_hospital_level_sign_still_counts_in_full(self):
+        check = engine.start(category="cut", given={"cut_q": "yes"})
+        engine.answer(check, "deep_or_face", "not_sure")
+        self.assertEqual(engine.urgency_from_points(check.points), "hospital_now")
+
     def test_knock_somewhere_else_needs_a_doctor(self):
         found = self.visit("fell", "body", set())
         self.assertEqual((found.best.id, found.urgency), ("body_knock", "doctor_today"))
@@ -452,7 +472,7 @@ class WhereScreenTests(TestCase):
         page = self.client.get(reverse("triage:danger"))
         response = self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
         self.assertRedirects(response, reverse("triage:where"))
-        self.client.post(reverse("triage:where"), {"place": "limb"})
+        self.client.post(reverse("triage:where"), {"place": "leg"})
         self.client.post(reverse("triage:photo"), {"skip": "1"})
         given = self.client.session["check"]["start_with"]["given"]
         self.assertEqual(given["limb"], "yes")
@@ -464,14 +484,14 @@ class WhereScreenTests(TestCase):
         self.client.post(reverse("triage:what"), {"category": "fell"})
         page = self.client.get(reverse("triage:danger"))
         self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
-        self.client.post(reverse("triage:where"), {"place": "limb"})
+        self.client.post(reverse("triage:where"), {"place": "leg"})
         self.client.post(reverse("triage:photo"), {"skip": "1"})
         for _ in range(20):
             page = self.client.get(reverse("triage:question"))
             if page.status_code == 302:
                 break
             qid = page.context["question"].id
-            self.client.post(reverse("triage:question"), {"question": qid, "reply": "yes" if qid == "cut_q" else "no"})
+            self.client.post(reverse("triage:question"), {"question": qid, "reply": "yes" if qid in ("cut_q", "twisted") else "no"})
         page = self.client.get(reverse("triage:result"))
         self.assertContains(page, "For the cut or scrape")
 

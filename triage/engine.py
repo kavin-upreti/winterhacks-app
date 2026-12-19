@@ -6,7 +6,7 @@ first aid:
   * it tells ADVICE apart, not injury names (two burns with the same first aid need no more questions)
   * urgency = the worst injury that is still plausible, never just the top match
   * warning signs carry seriousness points that ADD UP (several small signs together = see a doctor);
-    they are always asked, and "not sure" counts as yes for them
+    they are always asked; "not sure" counts in full for hospital-level signs, as a third for the others
 
 Pure Python, no Django, so it can be played and tested in the terminal. A `Check` holds only plain
 values (dicts, strings, numbers), so the web app can keep it in the visitor's session.
@@ -43,6 +43,10 @@ MIN_GAIN = 0.01  # a question that clears up less than this isn't worth the user
 NO_MATCH_AFTER = 2  # this many answers contradicting even the best match = "we don't know this one"
 # Seriousness points needed for each urgency level (a warning sign worth 6 alone = hospital now)
 POINTS_FOR = {"doctor_today": 3, "hospital_now": 6}
+# why: "not sure" about a doctor-level sign counts for a third of its points, so one doubt alone
+# doesn't send someone to a doctor for a scrape (it's listed under "see a doctor if..." instead).
+# A doubt about a hospital-level sign still counts in full: being wrong there is too dangerous.
+UNSURE_DIVISOR = 3
 
 
 @dataclass(frozen=True)
@@ -156,6 +160,17 @@ def load_content() -> Content:
 
 def chance_of_yes(injury_id: str, question_id: str) -> float:
     return CHANCE_OF_YES[load_content().cells.get((injury_id, question_id), "")]
+
+
+def points_for(question: Question, reply: str) -> int:
+    """Seriousness points one reply adds: all of them for yes, see UNSURE_DIVISOR for not sure."""
+    if reply == YES:
+        return question.seriousness
+    if reply == NOT_SURE:
+        if question.seriousness >= POINTS_FOR["hospital_now"]:
+            return question.seriousness
+        return question.seriousness // UNSURE_DIVISOR
+    return 0
 
 
 def urgency_from_points(points: int) -> str:
@@ -345,9 +360,7 @@ def answer(check: Check, question_id: str, reply: str) -> None:
     if not question.seriousness:
         check.questions_asked += 1
 
-    # why: "not sure" about a warning sign counts as yes, so a doubt never makes us less careful
-    if reply in (YES, NOT_SURE):
-        check.points += question.seriousness
+    check.points += points_for(question, reply)
 
     if reply == NOT_SURE:
         return
@@ -418,7 +431,7 @@ def reasons(check: Check) -> list[tuple[str, bool]]:
     # why: all answers, not just tapped ones, so a warning sign read from their own words is explained too
     for question_id, reply in check.answers.items():
         question = questions[question_id]
-        if question.seriousness and question.because and reply in (YES, NOT_SURE):
+        if question.because and points_for(question, reply):
             lines.append((question.because, reply == NOT_SURE))
     return lines
 

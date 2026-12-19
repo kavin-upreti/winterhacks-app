@@ -13,7 +13,7 @@ big_cut,"Does the cut gape open, or is it longer than {their} thumb?",3,cut_q=ye
 deep_or_face,"Is it a deep cut on the face or palm, or so deep you can see yellow fat, muscle or bone?",6,cut_q=yes,"Very deep cuts, and bad cuts on the face or palm, need hospital care so they heal well.",,
 numb,"Is the part near the cut numb, or hard to move (like a finger that won't bend)?",6,cut_q=yes,Numbness or trouble moving can mean a nerve or tendon is hurt.,"the part near it goes numb, or gets hard to move",
 dirty,"After washing, is there still dirt, soil or dung in it?",3,cut_q=yes,"Dirt or soil that stays in a wound can cause infection or tetanus, so a doctor should clean it.",,
-scrape_q,"Is it a scrape from rough ground, rather than a cut?",0,,,,cut
+scrape_q,"Is it a scrape from rough ground, rather than a cut?",0,cut_q=yes,,,cut|fell|hit
 poke,"Did something sharp poke deep in, like a nail or thorn?",0,,,,cut
 splinter_q,"Is there a small splinter, like a sliver of wood, stuck just under the skin?",0,,,,cut
 head_hit,Did {they} hit {their} head?,0,,,,fell|hit
@@ -29,6 +29,7 @@ tooth_out_q,Has a whole tooth come out?,6,tooth_q=yes,A knocked-out tooth has th
 limb,"Is it an arm, leg, hand or foot that hurts most?",0,,,,fell|hit
 crack,"Did {they} hear a crack, or is it blue, grey, cold or numb?",6,limb=yes,"A crack, or an arm or leg that is cold, blue or numb, can mean a broken bone or poor blood flow.",,fell|hit
 bad_limb,"Is it too painful to use or stand on, or is the swelling big and getting worse?",3,limb=yes,"Not being able to use it, or swelling that keeps growing, can mean a bad sprain or a broken bone. It needs an X-ray.","the pain or swelling gets worse, or it isn't getting better after a few days",fell|hit
+twisted,"Did it twist or bend the wrong way, or is the joint swollen?",0,,,,fell|hit
 dark_skin_patch,"Is there a blue, purple or dark patch on the skin?",0,,,,
 body_q,"Is it the back, chest, belly or hip?",0,,,,fell|hit
 face_q,Is it the nose or mouth?,0,,,,fell|hit
