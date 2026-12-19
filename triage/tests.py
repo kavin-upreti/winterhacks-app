@@ -735,6 +735,54 @@ class PrepareTests(TestCase):
         self.assertTrue(all(item.source.startswith("https://") for item in content.kit()))
 
 
+class BodyPartTests(TestCase):
+    """A part named in their words ("my left ankle") shows up in the questions and the result."""
+
+    def test_part_fills_the_slot_and_falls_back_without_one(self):
+        from triage.wording import Speaker, person
+        text = "Is {part|it} swollen? {Part|It} hurts."
+        self.assertEqual(person(text, Speaker(True, "ankle")), "Is your ankle swollen? Your ankle hurts.")
+        self.assertEqual(person(text, Speaker(False, "knee")), "Is their knee swollen? Their knee hurts.")
+        self.assertEqual(person(text, False), "Is it swollen? It hurts.")
+        self.assertEqual(person(text, Speaker(True, "made up")), "Is it swollen? It hurts.")
+
+    def test_reads_part_and_side_and_drops_a_mismatch(self):
+        found = understand.checked('{"category": "fell", "place": "leg", "part": "ankle", "side": "left", "answers": {}}')
+        self.assertEqual((found.place, found.part, found.side), ("leg", "ankle", "left"))
+        found = understand.checked('{"category": "fell", "place": "arm", "part": "knee", "side": "up", "answers": {}}')
+        self.assertEqual((found.place, found.part, found.side), ("arm", "", ""))
+        found = understand.checked('{"category": "fell", "place": null, "part": "wrist", "answers": {}}')
+        self.assertEqual((found.place, found.part), ("arm", "wrist"))  # the part tells the place
+
+    def start_story(self, reply: str, who: str = "someone") -> None:
+        with patch("triage.understand.ask_model", return_value=reply):
+            self.client.post(reverse("triage:who"), {"who": who})
+            self.client.post(reverse("triage:what"), {"story": "jumped in badminton and twisted my left ankle"})
+        page = self.client.get(reverse("triage:danger"))
+        self.assertContains(page, "Fell, left ankle")
+        self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+
+    def test_questions_and_result_name_their_part(self):
+        self.start_story('{"category": "fell", "place": "leg", "part": "ankle", "side": "left", "answers": {"twisted": "yes"}}')
+        texts = []
+        for _ in range(12):
+            page = self.client.get(reverse("triage:question"))
+            question = (page.context or {}).get("question")
+            if question is None:
+                break
+            texts.append(page.content.decode())
+            self.client.post(reverse("triage:question"), {"question": question.id, "reply": "no"})
+        self.assertTrue(any("their ankle now blue" in t for t in texts))
+        self.assertTrue(all("the arm or leg" not in t for t in texts))
+        self.assertContains(self.client.get(reverse("triage:result")), "Most likely, for their left ankle")
+
+    def test_tapping_another_place_forgets_the_part(self):
+        self.start_story('{"category": "fell", "place": "leg", "part": "ankle", "side": "left", "answers": {}}')
+        self.client.post(reverse("triage:where"), {"place": "arm"})
+        self.assertEqual(self.client.session["flow"]["part"], "")
+
+
 class ResultCardTests(TestCase):
     """The "what it is" card on the result page."""
 

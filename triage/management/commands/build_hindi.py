@@ -12,7 +12,7 @@ from django.test import Client
 from django.test.utils import setup_test_environment
 from django.urls import reverse
 
-from triage import content, engine, hindi
+from triage import content, engine, hindi, hindi_parts
 
 ANSWER_RUNS = 15  # random answer paths per category and person, to reach most questions and results
 
@@ -27,9 +27,12 @@ class Command(BaseCommand):
             for text in hindi.texts_in(page):
                 texts.setdefault(text)
         have = dict(hindi.catalog())
+        # why: sentences naming a body part come from hand-written templates, never from the model
+        have.update(hindi_parts.translations(have))
         missing = [t for t in texts if t not in have]
         self.stdout.write(f"{len(texts)} texts on Patti's pages, {len(missing)} not in hi.json yet")
         have.update(hindi.translate_many(missing))
+        have.update(hindi_parts.translations(have))  # again: a new plain sentence may have just been translated
         still_missing = [t for t in texts if t not in have]
         hindi.save_catalog(have)
         self.stdout.write(f"wrote {len(have)} translations to {hindi.CATALOG}")
@@ -65,8 +68,24 @@ class Command(BaseCommand):
         for about in content.about().values():
             for you in (True, False):
                 yield f"<p>{person(about.what_it_is, you)}</p>"
+        yield from self.part_texts()
         yield render_to_string("triage/_about.html", {"about_card": True, "photo": "triage/photos/bruise.jpg",
                                                        "found": engine.result(engine.start(known_injury="bruise")), "photo_credit": views.PHOTO_CREDITS["wound"]})
+
+    def part_texts(self):
+        """Every sentence with a body part filled in ("your ankle"), since Hindi is looked up by whole sentence."""
+        from triage.wording import PARTS, SIDES, Speaker, part_phrase, person
+
+        with_part = hindi_parts.texts_with_a_part()
+        for part in PARTS:
+            for you in (True, False):
+                yield "".join(f"<p>{person(text, Speaker(you, part))}</p>" for text in with_part)
+                for side in ("", *SIDES):
+                    yield f"<p>Most likely, for {part_phrase(you, part, side)}</p>"
+            for category in content.WHERE_CATEGORIES:
+                for side in ("", *SIDES):
+                    label = content.categories()[category].label
+                    yield f"<p>{label}, {' '.join(word for word in (side, part) if word)}</p>"
 
     def check_path(self, who: str, category: str, rng: random.Random, danger_yes: bool):
         """One check from start to the advice, answering at random. Yields each page's HTML."""

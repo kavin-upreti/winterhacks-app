@@ -18,8 +18,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.views.decorators.http import require_POST
 
-from triage import content, engine, games, hindi, photo, speech, understand
-from triage.wording import is_you, person
+from triage import content, engine, games, hindi, photo, speech, understand, wording
+from triage.wording import is_you, part_phrase, person
 
 log = logging.getLogger(__name__)
 
@@ -140,6 +140,7 @@ def what(request):
                 # why: a place read from their words ("my knee") skips the where screen, but only its "yes" part
                 # counts: its "no"s (e.g. "not the nose") would close gates and hide warning signs nobody denied
                 where_given=story_place_given(found.place), where_place=found.place, place_from_story=bool(found.place),
+                part=found.part, side=found.side,
                 story_danger=found.danger, story_bite=found.bite, story_answers=found.answers,
                 story_ask_first=found.ask_first,
                 from_story=bool(found.category),
@@ -167,7 +168,9 @@ def understood_line(flow: dict) -> str:
     line = content.categories()[flow["category"]].label
     bite = engine.load_content().injuries.get(flow.get("story_bite") or "")
     place = content.places().get(flow.get("where_place") or "")
-    if place and flow.get("place_from_story") and flow["category"] in content.WHERE_CATEGORIES:
+    if flow.get("part") and flow["category"] in content.WHERE_CATEGORIES:
+        line = f"{line}, {' '.join(word for word in (flow.get('side'), flow['part']) if word)}"
+    elif place and flow.get("place_from_story") and flow["category"] in content.WHERE_CATEGORIES:
         line = f"{line}, {place.label.lower()}"
     return f"{line}: {bite.name}" if bite else line
 
@@ -255,7 +258,13 @@ def where(request):
     if request.method == "POST":
         place = content.places().get(request.POST.get("place"))
         if place:
-            save_flow(request, where_given=dict(place.given), where_place=place.id, place_from_story=False)
+            flow = get_flow(request)
+            # why: tapping a different place than the part they typed ("knee", then "Arm") means the part was wrong
+            keep_part = wording.PARTS.get(flow.get("part") or "") == place.id
+            save_flow(
+                request, where_given=dict(place.given), where_place=place.id, place_from_story=False,
+                part=flow.get("part") if keep_part else "", side=flow.get("side") if keep_part else "",
+            )
             if content.categories()[category].photo_helps:
                 return redirect("triage:photo")
             return begin_questions(request)
@@ -422,7 +431,8 @@ def result(request):
     found = engine.result(check)
     stopped_early = engine.next_question(check) is not None
     about = content.about().get(found.best.advice_group)
-    photo = injury_photo(found.best.id, get_flow(request).get("category"))
+    flow = get_flow(request)
+    photo = injury_photo(found.best.id, flow.get("category"))
     return render(
         request,
         "triage/result.html",
@@ -436,6 +446,7 @@ def result(request):
             "photo": photo,
             # why: the note moves into the about card only when that card is shown, so it's never lost
             "about_card": bool(about or photo),
+            "part_phrase": part_phrase(flow.get("who") == "me", flow.get("part") or "", flow.get("side") or ""),
             "photo_credit": photo_credit(photo),
             "warning_signs": warning_signs(found.best),
             "unsure_signs": engine.unsure_signs(check) if found.urgency == "home" else [],
@@ -513,7 +524,7 @@ def slip(request):
     if check is None:
         return redirect("triage:who")
     flow = get_flow(request)
-    you = flow.get("who") == "me"
+    you = is_you(request)["you"]
     found = engine.result(check)
     questions = engine.load_content().questions
     category = content.categories().get(flow.get("category"))

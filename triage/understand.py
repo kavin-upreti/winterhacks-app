@@ -19,7 +19,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import NoCredentialsError
 
-from triage import content, engine
+from triage import content, engine, wording
 
 log = logging.getLogger(__name__)
 
@@ -35,7 +35,14 @@ class Understood:
     bite: str | None = None  # the bite or sting injury id, when the text names what bit them
     answers: dict[str, str] = field(default_factory=dict)  # question id -> "yes" / "no"
     place: str | None = None  # the "Where does it hurt?" choice, when the text says where (e.g. "knee" -> leg)
-    ask_first: list[str] = field(default_factory=list)  # warning signs the text seems to mention: asked first
+    ask_first: list[str] = field(default_factory=list)
+    part: str = ""  # the body part their words named, from wording.PARTS (e.g. "ankle"), or ""
+    side: str = ""  # "left" / "right" when their words said it  # warning signs the text seems to mention: asked first
+
+
+def plain(text: str) -> str:
+    """The text with each {part|...} slot read as its plain words ("an arm or leg"), so the model isn't confused."""
+    return wording.PART_PLACEHOLDER.sub(lambda match: match.group(2), text)
 
 
 @cache
@@ -50,9 +57,9 @@ def instructions() -> str:
     """The model's instructions, listing every id it may use."""
     data = engine.load_content()
     categories = "\n".join(f"- {c.id}: {c.label}" for c in content.categories().values())
-    dangers = "\n".join(f"- {d.id}: {d.text}" for d in content.danger_checks())
+    dangers = "\n".join(f"- {d.id}: {plain(d.text)}" for d in content.danger_checks())
     bites = "\n".join(f"- {i.id}: {i.name}" for i in data.injuries.values() if "bitten" in i.categories)
-    questions = "\n".join(f"- {q.id}: {q.text}" for q in data.questions.values())
+    questions = "\n".join(f"- {q.id}: {plain(q.text)}" for q in data.questions.values())
     places = "\n".join(f"- {p.id}: {p.label}" for p in content.places().values() if p.id != "other")
     # why: {they}/{them} placeholders read fine to the model as "the hurt person", so they're left in
     return f"""You help a first-aid app. Someone describes an injury in their own words (any language, maybe with spelling mistakes).
@@ -70,6 +77,11 @@ Bites and stings (pick one only if the text names what bit or stung them, else n
 Where on the body (pick one only if the text says where it hurts, else null):
 {places}
 
+Body part (only if the text names one of these, else null; "ghutna" is knee, "takhna" is ankle, "kalai" is wrist, "ungli" is finger).
+Each part goes with the place in brackets; use that place too:
+{", ".join(f"{part} ({place})" for part, place in wording.PARTS.items())}
+Side: "left" or "right" only if the text says which, else null.
+
 Questions (answer ONLY ones the text clearly answers, with "yes" or "no"; leave out everything else):
 {questions}
 
@@ -78,6 +90,9 @@ Rules:
 - "A little blood" is NOT the bleeding danger check; that one is only for blood pouring or spurting.
 - A big blister is not the same as a big burn; the burn size question is about the whole burn.
 - Coming off a bike, cycle, scooter or motorbike, or slipping or tripping, is "fell", even if they don't say "fell".
+- A danger check needs everything it asks about: "hit her head" alone is NOT the head danger check (that one needs
+  throwing up, passing out, a fit or a headache that won't go away). Answer the question head_hit "yes" instead.
+- "Rolled", "sprained", "twisted", "moch" or "mud gaya" means the question twisted is "yes".
 - Words like "kaat liya" (bit), "jal gaya" (got burned), "gir gaya" (fell) and "kutta" (dog) are Hindi.
 
 Examples:
@@ -88,10 +103,14 @@ Text: "bandar ne kaat liya, thoda khoon nikla"
 Text: "he fell from the roof and isn't waking up"
 {{"category": "fell", "danger": ["awake"], "bite": null, "place": null, "answers": {{}}}}
 Text: "fell off my cycle, my knee is scraped and bleeding a bit"
-{{"category": "fell", "danger": [], "bite": null, "place": "leg", "answers": {{}}}}
+{{"category": "fell", "danger": [], "bite": null, "place": "leg", "part": "knee", "side": null, "answers": {{}}}}
+Text: "my grandpa slipped in the bathroom and hit his head on the wall, he has a bump"
+{{"category": "fell", "danger": [], "bite": null, "place": "head", "part": null, "side": null, "answers": {{"head_hit": "yes"}}}}
+Text: "twisted my right wrist playing volleyball"
+{{"category": "fell", "danger": [], "bite": null, "place": "arm", "part": "wrist", "side": "right", "answers": {{"twisted": "yes"}}}}
 
 Reply with JSON only, no other text:
-{{"category": "<id or null>", "danger": ["<id>", ...], "bite": "<id or null>", "place": "<id or null>", "answers": {{"<question id>": "yes" or "no"}}}}"""
+{{"category": "<id or null>", "danger": ["<id>", ...], "bite": "<id or null>", "place": "<id or null>", "part": "<word or null>", "side": "<left, right or null>", "answers": {{"<question id>": "yes" or "no"}}}}"""
 
 
 def ask_model(text: str) -> str:
@@ -156,6 +175,13 @@ def pick_known_ids(reply: dict) -> Understood:
     # why: "other" is left out on purpose; we only skip the where screen when the text clearly names a place
     if reply.get("place") in content.places() and reply["place"] != "other":
         understood.place = reply["place"]
+    part = reply.get("part")
+    # why: a part only counts when it agrees with the place (a "knee" with place "arm" is a misread: drop it)
+    if isinstance(part, str) and part in wording.PARTS and understood.place in (None, wording.PARTS[part]):
+        understood.part = part
+        understood.place = wording.PARTS[part]
+        if reply.get("side") in wording.SIDES:
+            understood.side = reply["side"]
     answers = reply.get("answers") or {}
     if isinstance(answers, dict) and understood.category:
         for question_id, value in answers.items():

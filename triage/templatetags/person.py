@@ -6,6 +6,7 @@ register = template.Library()
 
 
 @register.filter
-def person(text: str, you: bool) -> str:
-    """{{ question.text|person:you }} -> "your" / "their" wording (see triage/wording.py)."""
-    return fill_person(text or "", bool(you))
+def person(text: str, you) -> str:
+    """{{ question.text|person:you }} -> "your" / "their" wording, and the part they named (see triage/wording.py)."""
+    # why: `you` is a Speaker from the context processor; a plain bool (e.g. in tests) still works
+    return fill_person(text or "", you)

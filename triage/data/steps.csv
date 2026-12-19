@@ -40,7 +40,7 @@ sunburn_care,dont,Don't put ice or petroleum jelly on it.
 sunburn_care,dont,"Don't pop blisters, peel the skin or wear tight clothes over it."
 sunburn_care,note,Sunburn usually gets better within a week. Keep it covered from the sun until it heals.
 sunburn_care,source,https://www.nhs.uk/conditions/sunburn/
-wound_clean_cover,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise the hurt part if you can."
+wound_clean_cover,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise {part|the hurt part} if you can."
 wound_clean_cover,do,"Rinse it well under clean running water, and wash the skin around it with soap and water."
 wound_clean_cover,do,"Pat it dry. If you have one, put on a thin layer of antibacterial ointment, like Soframycin or Neosporin."
 wound_clean_cover,do,Cover it with a plaster or clean dressing. Change it if it gets wet or dirty.
@@ -49,14 +49,14 @@ wound_clean_cover,dont,"Don't put hydrogen peroxide, iodine, powders or home pas
 wound_clean_cover,note,"Most cuts and scrapes start to heal in a few days. If {their} last tetanus shot was more than 5 years ago and the wound was dirty, ask a doctor about a booster."
 wound_clean_cover,source,https://www.nhs.uk/conditions/cuts-and-grazes/
 wound_clean_cover,source,https://medlineplus.gov/ency/article/000043.htm
-wound_stitches,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise the hurt part if you can."
+wound_stitches,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise {part|the hurt part} if you can."
 wound_stitches,do,"Rinse it under clean running water, then cover it with a clean dressing."
 wound_stitches,do,"See a doctor today, the sooner the better. It may need stitches, glue or strips to close it."
 wound_stitches,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
 wound_stitches,source,https://www.nhs.uk/conditions/cuts-and-grazes/
 wound_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
 wound_hospital,do,"Press on it firmly with a clean cloth. If something is stuck in it, leave it in and press on both sides of it instead."
-wound_hospital,do,"If blood soaks through, add more cloth on top. Raise the hurt part if you can."
+wound_hospital,do,"If blood soaks through, add more cloth on top. Raise {part|the hurt part} if you can."
 wound_hospital,dont,Don't pull out anything stuck in the wound. It can make the bleeding much worse.
 wound_hospital,source,https://www.nhs.uk/conditions/cuts-and-grazes/
 puncture_care,do,"Rinse it well under clean running water, and wash around it with soap and water."
@@ -85,7 +85,7 @@ bruise_care,dont,Don't take aspirin for a bruise. It can make bruising worse.
 bruise_care,dont,Don't put ice straight on the skin.
 bruise_care,note,"Most bruises fade within 2 weeks. See a doctor if it hasn't gone in 3 weeks, or if a hard lump forms."
 bruise_care,source,https://www.mayoclinic.org/first-aid/first-aid-bruise/basics/art-20056663
-sprain_care,do,"Rest it, and try not to put weight on it."
+sprain_care,do,"Rest {part|it}, and try not to put weight on it."
 sprain_care,do,"Hold an ice pack or frozen peas, wrapped in a cloth, on it for up to 20 minutes, every 2 to 3 hours."
 sprain_care,do,"Keep it raised on a pillow as much as you can, and support it with a bandage during the day."
 sprain_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
