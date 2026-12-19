@@ -797,11 +797,13 @@ body.serious .related span.hospital_now { background: var(--paper); color: var(-
 @media (min-width: 760px) { .where-board { grid-template-columns: minmax(220px, 300px) 1fr; gap: 48px; } }
 .body-map { margin: 0; display: grid; justify-items: center; gap: 8px; }
 .body-map svg { width: min(100%, 280px); height: auto; overflow: visible; }
-.body-map .part { cursor: pointer; }
+.body-map .part.live { cursor: pointer; }
+.body-map-tip { margin: 0; }
+.body-map[hidden] { display: none; }
 .body-map .part > :not(.mark) { fill: var(--raised); stroke: color-mix(in oklab, var(--ink) 35%, transparent); stroke-width: 2; transition: fill .15s ease-out; }
 .body-map .part.small > * { fill: var(--sunk); }
 .body-map .part .mark { fill: none; stroke: color-mix(in oklab, var(--ink) 25%, transparent); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
-.body-map .part:hover > :not(.mark), .body-map .part.on > :not(.mark) { fill: var(--blue-soft); stroke: var(--blue); }
+.body-map .part.live:hover > :not(.mark), .body-map .part.on > :not(.mark) { fill: var(--blue-soft); stroke: var(--blue); }
 .body-map-name { min-height: 1.5em; font-weight: 700; color: var(--blue); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .body-map .part > * { transition: none; } }
 

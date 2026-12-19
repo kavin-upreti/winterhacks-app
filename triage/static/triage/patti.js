@@ -500,12 +500,15 @@ document.querySelectorAll("[data-body-map]").forEach((map) => {
   const form = document.querySelector("[data-where-form]");
   const name = map.querySelector(".body-map-name");
   if (!form) return;
+  map.hidden = false; // why: without this script the picture can't do anything, so it stays hidden
   const buttonFor = (part) => form.querySelector(`button[name="place"][value="${part.dataset.place}"]`);
   map.querySelectorAll(".part").forEach((part) => {
     const button = buttonFor(part);
     if (!button) return;
+    part.classList.add("live"); // why: only parts that work look tappable
     // why: on a computer the name shows on hover, so a near-miss on a small part (eye vs head) is easy to spot
     part.addEventListener("pointerenter", () => { name.textContent = button.textContent; });
+    part.addEventListener("pointerleave", () => { if (!part.classList.contains("on")) name.textContent = ""; });
     part.addEventListener("click", (event) => {
       event.stopPropagation();
       map.querySelectorAll(".part.on").forEach((other) => other.classList.remove("on"));

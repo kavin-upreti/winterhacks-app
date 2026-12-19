@@ -84,7 +84,7 @@ Text: "bandar ne kaat liya, thoda khoon nikla"
 Text: "he fell from the roof and isn't waking up"
 {{"category": "fell", "danger": ["awake"], "bite": null, "place": null, "answers": {{}}}}
 Text: "fell off my cycle, my knee is scraped and bleeding a bit"
-{{"category": "fell", "danger": [], "bite": null, "place": "leg", "answers": {{"cut_q": "yes"}}}}
+{{"category": "fell", "danger": [], "bite": null, "place": "leg", "answers": {{}}}}
 
 Reply with JSON only, no other text:
 {{"category": "<id or null>", "danger": ["<id>", ...], "bite": "<id or null>", "place": "<id or null>", "answers": {{"<question id>": "yes" or "no"}}}}"""

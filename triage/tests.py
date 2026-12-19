@@ -462,6 +462,11 @@ class FallHitTests(SimpleTestCase):
         engine.answer(check, "deep_or_face", "not_sure")  # hospital-level: counted in full, so not listed
         self.assertEqual([q.id for q in engine.unsure_signs(check)], ["dirty"])
 
+    def test_unsure_one_point_signs_are_not_listed(self):
+        check = engine.start(category="burned")
+        engine.answer(check, "blisters", "not_sure")
+        self.assertEqual(engine.unsure_signs(check), [])
+
     def test_unsure_about_a_hospital_level_sign_still_counts_in_full(self):
         check = engine.start(category="cut", given={"cut_q": "yes"})
         engine.answer(check, "deep_or_face", "not_sure")
@@ -632,6 +637,26 @@ class UnderstandRulesTests(TestCase):
         self.assertContains(page, "leg, knee, ankle or foot")
         response = self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
         self.assertRedirects(response, reverse("triage:photo"))
+
+    def test_place_from_their_words_never_closes_a_gate(self):
+        # why: "scraped knee, nose bleeding a lot" must still ask the nosebleed warning sign
+        reply = '{"category": "fell", "danger": [], "bite": null, "place": "leg", "answers": {}}'
+        with patch("triage.understand.ask_model", return_value=reply):
+            self.client.post(reverse("triage:who"), {"who": "me"})
+            self.client.post(reverse("triage:what"), {"story": "fell off bike, scraped knee, nose bleeding a lot"})
+        page = self.client.get(reverse("triage:danger"))
+        self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        self.assertEqual(self.client.session["check"]["start_with"]["given"], {"limb": "yes"})
+
+    def test_a_tapped_place_is_asked_again_after_going_back(self):
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        self.client.post(reverse("triage:what"), {"category": "fell"})
+        page = self.client.get(reverse("triage:danger"))
+        no_danger = dict.fromkeys([c.id for c in page.context["checks"]], "no")
+        self.client.post(reverse("triage:danger"), no_danger)
+        self.client.post(reverse("triage:where"), {"place": "leg"})
+        self.assertRedirects(self.client.post(reverse("triage:danger"), no_danger), reverse("triage:where"))
 
     def test_rejects_long_text_without_calling_aws(self):
         with patch("triage.understand.ask_model") as ask:

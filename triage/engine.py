@@ -443,7 +443,9 @@ def unsure_signs(check: Check) -> list[Question]:
     """
     questions = load_content().questions
     unsure = [questions[question_id] for question_id, reply in check.answers.items() if reply == NOT_SURE]
-    return [question for question in unsure if points_for(question, NOT_SURE) < question.seriousness]
+    # why: only signs that would mean "see a doctor" on their own, so the box never overstates a 1-point sign
+    doctor = POINTS_FOR["doctor_today"]
+    return [q for q in unsure if q.seriousness >= doctor and points_for(q, NOT_SURE) < q.seriousness]
 
 
 def warning_signs_left(check: Check) -> bool:

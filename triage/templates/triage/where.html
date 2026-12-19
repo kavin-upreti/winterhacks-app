@@ -4,7 +4,6 @@
 {% block content %}
 {% include "triage/_steps_bar.html" with step=4 %}
 <h1>{{ "Where does it hurt most?"|person:you }}</h1>
-<p class="muted">Tap the body, or pick from the list.</p>
 <div class="where-board gap-top">
 {% include "triage/_body_map.html" %}
 <form method="post" data-where-form>{% csrf_token %}

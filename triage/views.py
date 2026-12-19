@@ -75,7 +75,7 @@ def begin_questions(request, known_injury: str | None = None):
             photo_sure=flow.get("photo_sure", False),
             ruled_out=ruled_out_for(flow),
             # why: where_given only counts for the categories that ask "Where does it hurt?"
-            # why: what they tap (category, "where does it hurt?") wins over what we read from their words
+            # why: later wins: the category, then the place (a tap, or only the "yes" part when read from their words)
             given={
                 **(flow.get("story_answers") or {}),
                 **category_given(flow.get("category")),
@@ -135,9 +135,10 @@ def what(request):
             # why: a new category means a new check: forget any photo, danger and story answers from before
             save_flow(
                 request, category=category, photo_scores=None, photo_sure=False, danger_ok=False, danger_hits=[],
-                # why: a place read from their words ("my knee") fills in the where screen, so it isn't asked again
-                where_given=dict(content.places()[found.place].given) if found.place else {},
-                where_place=found.place, story_danger=found.danger, story_bite=found.bite, story_answers=found.answers,
+                # why: a place read from their words ("my knee") skips the where screen, but only its "yes" part
+                # counts: its "no"s (e.g. "not the nose") would close gates and hide warning signs nobody denied
+                where_given=story_place_given(found.place), where_place=found.place, place_from_story=bool(found.place),
+                story_danger=found.danger, story_bite=found.bite, story_answers=found.answers,
                 from_story=bool(found.category),
             )
             return redirect("triage:danger")
@@ -150,6 +151,12 @@ def what(request):
     )
 
 
+def story_place_given(place_id: str | None) -> dict[str, str]:
+    """The answers a place read from their words gives: only the yes ones (e.g. {"limb": "yes"} for a knee)."""
+    place = content.places().get(place_id or "")
+    return {question: reply for question, reply in place.given if reply == engine.YES} if place else {}
+
+
 def understood_line(flow: dict) -> str:
     """'Bitten or stung: Dog bite or scratch', so they can check what we read from their words ("" = they tapped)."""
     if not flow.get("from_story"):
@@ -157,7 +164,7 @@ def understood_line(flow: dict) -> str:
     line = content.categories()[flow["category"]].label
     bite = engine.load_content().injuries.get(flow.get("story_bite") or "")
     place = content.places().get(flow.get("where_place") or "")
-    if place and flow["category"] in content.WHERE_CATEGORIES:
+    if place and flow.get("place_from_story") and flow["category"] in content.WHERE_CATEGORIES:
         line = f"{line}, {place.label.lower()}"
     return f"{line}: {bite.name}" if bite else line
 
@@ -198,7 +205,8 @@ def danger(request):
                 if bite and bite not in ruled_out:
                     return begin_questions(request, known_injury=bite)
                 return redirect("triage:which_bite")
-            if category in content.WHERE_CATEGORIES and not flow.get("where_given"):
+            # why: only a place from their words skips it; a tapped place is asked again after going back
+            if category in content.WHERE_CATEGORIES and not flow.get("place_from_story"):
                 return redirect("triage:where")
             if content.categories()[category].photo_helps:
                 return redirect("triage:photo")
@@ -244,7 +252,7 @@ def where(request):
     if request.method == "POST":
         place = content.places().get(request.POST.get("place"))
         if place:
-            save_flow(request, where_given=dict(place.given), where_place=place.id)
+            save_flow(request, where_given=dict(place.given), where_place=place.id, place_from_story=False)
             if content.categories()[category].photo_helps:
                 return redirect("triage:photo")
             return begin_questions(request)
