@@ -32,6 +32,13 @@ DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 # why: the server's address comes from .env (e.g. its public IP); empty = only localhost while DEBUG is on
 ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if host]
 
+# why: behind nginx with a certificate, nginx tells Django the visit was https; cookies then only travel over https
+if os.environ.get("DJANGO_HTTPS") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
+
 
 # Application definition
 

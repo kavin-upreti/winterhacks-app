@@ -22,7 +22,20 @@ uv pip install --python .venv/bin/python --torch-backend cpu -r requirements.txt
 .venv/bin/python manage.py collectstatic --noinput
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/default
+# HTTPS: PATTI_DOMAIN in .env (e.g. 54-66-67-4.sslip.io) gets a free Let's Encrypt certificate once.
+# why: we keep writing our own nginx file on every deploy, so certbot only fetches the certificate (certonly)
+DOMAIN=$(grep -E '^PATTI_DOMAIN=' .env | cut -d= -f2- || true)
+if [ -n "$DOMAIN" ]; then
+  sudo apt-get install -y -q certbot python3-certbot-nginx
+  if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
+    sudo cp deploy/nginx.conf /etc/nginx/sites-available/default && sudo systemctl restart nginx
+    sudo certbot certonly --nginx -d "$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email
+  fi
+  sed "s/PATTI_DOMAIN/$DOMAIN/g" deploy/nginx-https.conf | sudo tee /etc/nginx/sites-available/default >/dev/null
+else
+  sudo cp deploy/nginx.conf /etc/nginx/sites-available/default
+fi
+sudo nginx -t
 sudo cp deploy/winterhacks.service /etc/systemd/system/winterhacks.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now winterhacks
