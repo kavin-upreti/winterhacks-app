@@ -773,9 +773,33 @@ class BodyPartTests(TestCase):
                 break
             texts.append(page.content.decode())
             self.client.post(reverse("triage:question"), {"question": question.id, "reply": "no"})
-        self.assertTrue(any("their ankle now blue" in t for t in texts))
+        self.assertTrue(any("their ankle, or any other arm or leg, now blue" in t for t in texts))
         self.assertTrue(all("the arm or leg" not in t for t in texts))
         self.assertContains(self.client.get(reverse("triage:result")), "Most likely, for their left ankle")
+
+    def test_warning_signs_add_the_part_and_keep_every_limb(self):
+        # why: "scraped my knee" + a bent wrist: the bent-bone check must still ask about any arm or leg
+        from triage.wording import Speaker, person
+        bone = next(c.text for c in content.danger_checks() if c.id == "bone")
+        self.assertIn("your knee, or any other arm or leg", person(bone, Speaker(True, "knee")))
+        crack = engine.load_content().questions["crack"].text
+        self.assertIn("their ankle, or any other arm or leg", person(crack, Speaker(False, "ankle")))
+
+    def test_guide_pages_never_name_the_part(self):
+        self.start_story('{"category": "fell", "place": "leg", "part": "ankle", "side": "left", "answers": {}}')
+        page = self.client.get(reverse("triage:injury_page", args=["sprain"])).content.decode()
+        self.assertIn("Rest it,", page)
+        self.assertNotIn("ankle", page.split("<main")[1] if "<main" in page else page)
+
+    def test_every_part_sentence_has_hand_written_hindi(self):
+        from triage import hindi, hindi_parts
+        from triage.wording import PARTS, Speaker, person
+        made = hindi_parts.translations(dict(hindi.catalog()))
+        self.assertGreaterEqual(len(hindi_parts.texts_with_a_part()), 8)  # crack, bone, twisted, patch, rest, raise...
+        for text in hindi_parts.texts_with_a_part():
+            for part in PARTS:
+                for you in (True, False):
+                    self.assertIn(person(text, Speaker(you, part)), made)
 
     def test_tapping_another_place_forgets_the_part(self):
         self.start_story('{"category": "fell", "place": "leg", "part": "ankle", "side": "left", "answers": {}}')

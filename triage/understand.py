@@ -35,14 +35,14 @@ class Understood:
     bite: str | None = None  # the bite or sting injury id, when the text names what bit them
     answers: dict[str, str] = field(default_factory=dict)  # question id -> "yes" / "no"
     place: str | None = None  # the "Where does it hurt?" choice, when the text says where (e.g. "knee" -> leg)
-    ask_first: list[str] = field(default_factory=list)
+    ask_first: list[str] = field(default_factory=list)  # warning signs the text seems to mention: asked first
     part: str = ""  # the body part their words named, from wording.PARTS (e.g. "ankle"), or ""
-    side: str = ""  # "left" / "right" when their words said it  # warning signs the text seems to mention: asked first
+    side: str = ""  # "left" / "right" when their words said it
 
 
 def plain(text: str) -> str:
     """The text with each {part|...} slot read as its plain words ("an arm or leg"), so the model isn't confused."""
-    return wording.PART_PLACEHOLDER.sub(lambda match: match.group(2), text)
+    return wording.PART_PLACEHOLDER.sub(lambda match: match.group(3), text)
 
 
 @cache

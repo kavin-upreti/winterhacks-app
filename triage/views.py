@@ -433,6 +433,7 @@ def result(request):
     about = content.about().get(found.best.advice_group)
     flow = get_flow(request)
     photo = injury_photo(found.best.id, flow.get("category"))
+    part = result_part(flow, found)
     return render(
         request,
         "triage/result.html",
@@ -446,7 +447,11 @@ def result(request):
             "photo": photo,
             # why: the note moves into the about card only when that card is shown, so it's never lost
             "about_card": bool(about or photo),
-            "part_phrase": part_phrase(flow.get("who") == "me", flow.get("part") or "", flow.get("side") or ""),
+            "part_phrase": part_phrase(flow.get("who") == "me", part, flow.get("side") or ""),
+            "you": wording.Speaker(flow.get("who") == "me", part),
+            # why: the extra cut box may be a cut somewhere else, so it never names the part
+            "you_plain": wording.Speaker(flow.get("who") == "me"),
+            "listen_with_part": bool(part),
             "photo_credit": photo_credit(photo),
             "warning_signs": warning_signs(found.best),
             "unsure_signs": engine.unsure_signs(check) if found.urgency == "home" else [],
@@ -483,6 +488,19 @@ def photo_credit(photo: str) -> tuple[str, str] | None:
 
 
 WOUND_GROUPS = ("wound_clean_cover", "wound_stitches", "wound_hospital", "puncture_care", "splinter_care")
+
+
+# questions whose "yes" means the injury is NOT on an arm or leg
+NOT_A_LIMB = ("head_hit", "body_q", "face_q", "eye_q", "nose_q", "tooth_q")
+
+
+def result_part(flow: dict, found: engine.Result) -> str:
+    """The part they named, if it fits the most likely injury ("" for "your left ankle: Bump on the head")."""
+    part = flow.get("part") or ""
+    cells = engine.load_content().cells
+    if any(cells.get((found.best.id, question)) == "y" for question in NOT_A_LIMB):
+        return ""
+    return part
 
 
 def cut_advice(check: engine.Check, found: engine.Result) -> content.Advice | None:
@@ -524,8 +542,8 @@ def slip(request):
     if check is None:
         return redirect("triage:who")
     flow = get_flow(request)
-    you = is_you(request)["you"]
     found = engine.result(check)
+    you = wording.Speaker(flow.get("who") == "me", result_part(flow, found))
     questions = engine.load_content().questions
     category = content.categories().get(flow.get("category"))
     answers = [(person(questions[q].text, you), REPLY_WORDS[check.answers[q]]) for q in engine.user_answers(check)]
@@ -654,6 +672,10 @@ def read_aloud(request, advice_group: str):
     if advice is None:
         raise Http404("No steps for this advice group")
     you = is_you(request)["you"]
+    check = get_check(request)
+    if request.GET.get("part") == "1" and check is not None:
+        # why: only the result page asks for its own part; guide pages read the plain steps
+        you = wording.Speaker(you.you, result_part(get_flow(request), engine.result(check)))
     in_hindi = request.COOKIES.get(hindi.COOKIE) == "hi"
     say = hindi.to_hindi if in_hindi else str
     text = speech.steps_text(

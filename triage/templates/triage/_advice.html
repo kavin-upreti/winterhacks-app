@@ -2,11 +2,11 @@
 <h2>{% if found.raised %}{{ "Do this until {they} get help"|person:you }}{% else %}What to do{% endif %}</h2>
 {% if advice_group %}<div>
   {# why: hidden until patti.js runs; without JavaScript the plain audio player below shows instead #}
-  <button type="button" class="listen" data-listen="{% url 'triage:read_aloud' advice_group %}" hidden>
+  <button type="button" class="listen" data-listen="{% url 'triage:read_aloud' advice_group %}{% if listen_with_part %}?part=1{% endif %}" hidden>
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 6.5v7l5.5-3.5z" fill="currentColor"/></svg>
     <span data-label>Listen to these steps</span>
   </button>
-  <noscript><p class="small muted" style="margin-top:12px">Listen to these steps:</p><audio controls preload="none" src="{% url 'triage:read_aloud' advice_group %}"></audio></noscript>
+  <noscript><p class="small muted" style="margin-top:12px">Listen to these steps:</p><audio controls preload="none" src="{% url 'triage:read_aloud' advice_group %}{% if listen_with_part %}?part=1{% endif %}"></audio></noscript>
   <p class="listen-error" data-listen-error hidden>Reading aloud isn't working right now. The steps are all written here.</p>
 </div>{% endif %}
 {% include "triage/_timer.html" %}

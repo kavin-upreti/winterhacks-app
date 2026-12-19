@@ -7,7 +7,7 @@ the sentences are built from templates, so all of them agree and none are guesse
 """
 
 from triage import content, engine
-from triage.wording import PARTS, SIDES, Speaker, part_phrase, person
+from triage.wording import PART_PLACEHOLDER, PARTS, SIDES, Speaker, part_phrase, person
 
 # part -> (Hindi noun, its form before को/पर/के, feminine?)
 PART_WORDS = {
@@ -26,6 +26,7 @@ PART_WORDS = {
     "shoulder": ("कंधा", "कंधे", False),
     "arm": ("बांह", "बांह", True),
 }
+ANY_OTHER_HI = "या कोई और हाथ या पैर"
 SIDE_WORDS = {"left": ("बायां", "बाएं", "बाईं"), "right": ("दायां", "दाएं", "दाईं")}  # masc, masc before को, fem
 
 
@@ -56,10 +57,11 @@ def sentence_templates() -> dict[str, object]:
     by_id = {q.id: q.text for q in data.questions.values()}
     danger = {c.id: c.text for c in content.danger_checks()}
 
+    # why: crack and bone ADD the part ("your ankle, or any other arm or leg"); the verb then agrees with
+    # the nearest one, हाथ या पैर, so it's masculine
     def crack(you, part):
-        plain, _, fem = words(you, part)
-        return (f"क्या चोट लगते समय चटकने की आवाज़ आई, या क्या {plain} अब {ending(fem, 'नीला', 'नीली')}, "
-                f"स्लेटी, {ending(fem, 'ठंडा', 'ठंडी')} या सुन्न है?")
+        plain, _, _ = words(you, part)
+        return f"क्या चोट लगते समय चटकने की आवाज़ आई, या क्या {plain} {ANY_OTHER_HI} अब नीला, स्लेटी, ठंडा या सुन्न है?"
 
     def bad_limb(you, part):
         _, oblique, _ = words(you, part)
@@ -74,18 +76,29 @@ def sentence_templates() -> dict[str, object]:
         return f"क्या {oblique} पर नीला, बैंगनी या काला निशान है?"
 
     def bone(you, part):
-        plain, _, fem = words(you, part)
-        return (f"क्या कोई हड्डी त्वचा से बाहर निकल रही है, या क्या {plain} गलत तरफ़ "
-                f"{ending(fem, 'मुड़ा हुआ दिखता', 'मुड़ी हुई दिखती')} है?")
+        plain, _, _ = words(you, part)
+        return f"क्या कोई हड्डी त्वचा से बाहर निकल रही है, या क्या {plain} {ANY_OTHER_HI} गलत तरफ़ मुड़ा हुआ दिखता है?"
 
     def rest(you, part):
         _, oblique, _ = words(you, part)
-        return f"{oblique} को आराम दें, और कोशिश करें कि उस पर वज़न न डालें।"
+        return f"{own(oblique, you)} को आराम दें, और कोशिश करें कि उस पर वज़न न डालें।"
 
     return {
         by_id["crack"]: crack, by_id["bad_limb"]: bad_limb, by_id["twisted"]: twisted,
-        by_id["dark_skin_patch"]: patch, danger["bone"]: bone, "Rest {part|it}, and try not to put weight on it.": rest,
+        by_id["dark_skin_patch"]: patch, danger["bone"]: bone, rest_step(): rest,
     }
+
+
+def rest_step() -> str:
+    """The sprain step "Rest {part|it}, ..." as steps.csv writes it today."""
+    return next(step for step in content.advice()["sprain_care"].do if step.startswith("Rest {part|"))
+
+
+def own(oblique: str, you: bool) -> str:
+    """In a "do this" step for yourself Hindi says अपने/अपनी, not आपके/आपकी ("अपने टखने को आराम दें")."""
+    if not you:
+        return oblique
+    return oblique.replace("आपके", "अपने", 1).replace("आपकी", "अपनी", 1)
 
 
 RAISE_EN = "Raise {part|the hurt part} if you can."
@@ -98,7 +111,7 @@ def texts_with_a_part() -> list[str]:
     texts = [q.text for q in data.questions.values()]
     texts += [text for c in content.danger_checks() for text in (c.text, c.while_waiting)]
     texts += [step for advice in content.advice().values() for step in (*advice.do, *advice.dont)]
-    return sorted({text for text in texts if "{part|" in text or "{Part|" in text})
+    return sorted({text for text in texts if PART_PLACEHOLDER.search(text)})
 
 
 def translations(catalog: dict[str, str]) -> dict[str, str]:
@@ -115,7 +128,7 @@ def translations(catalog: dict[str, str]) -> dict[str, str]:
                     # why: the "raise it" steps are longer sentences; only their last part changes
                     plain_hi = catalog.get(person(text, Speaker(you, "")))
                     if plain_hi and RAISE_HI in plain_hi:
-                        found[english] = plain_hi.replace(RAISE_HI, words(you, part)[1])
+                        found[english] = plain_hi.replace(RAISE_HI, own(words(you, part)[1], you))
     for part in PARTS:
         for side in ("", *SIDES):
             for you in (True, False):
@@ -125,8 +138,9 @@ def translations(catalog: dict[str, str]) -> dict[str, str]:
                 label_hi = catalog.get(label)
                 if label_hi:
                     noun, _, fem = PART_WORDS[part]
-                    masc_side, _, fem_side = SIDE_WORDS.get(side, ("", "", ""))
-                    side_hi = fem_side if fem else masc_side
+                    masc_side, masc_before, fem_side = SIDE_WORDS.get(side, ("", "", ""))
+                    # why: in "पैर की उंगली" the side agrees with पैर: "बाएं पैर की उंगली"
+                    side_hi = masc_before if part == "toe" else fem_side if fem else masc_side
                     english = f"{label}, {' '.join(word for word in (side, part) if word)}"
                     found[english] = f"{label_hi}, {' '.join(word for word in (side_hi, noun) if word)}"
     return found

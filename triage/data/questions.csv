@@ -27,7 +27,7 @@ eye_bad,"Is there blood in the eye itself, trouble seeing, or does the eye not m
 tooth_q,"Is a tooth broken, loose or knocked out?",0,,,,fell|hit
 tooth_out_q,Has a whole tooth come out?,6,tooth_q=yes,A knocked-out tooth has the best chance of being saved in the first hour.,,fell|hit
 limb,"Is it an arm, leg, hand or foot that hurts most?",0,,,,fell|hit
-crack,"Did {they} hear a crack when it happened, or is {part|the arm or leg} now blue, grey, cold or numb?",6,limb=yes,"A crack, or an arm or leg that is cold, blue or numb, can mean a broken bone or poor blood flow.",,fell|hit
+crack,"Did {they} hear a crack when it happened, or is {part+|the arm or leg} now blue, grey, cold or numb?",6,limb=yes,"A crack, or an arm or leg that is cold, blue or numb, can mean a broken bone or poor blood flow.",,fell|hit
 bad_limb,"Is {part|it} too painful to move or put weight on, or is the swelling big and getting worse?",3,limb=yes,"Not being able to use it, or swelling that keeps growing, can mean a bad sprain or a broken bone. It needs an X-ray.","the pain or swelling gets worse, or it isn't getting better after a few days",fell|hit
 twisted,"Did {part|it} twist or bend the wrong way, or is it swollen?",0,,,,fell|hit
 dark_skin_patch,"Is there a blue, purple or dark patch on {part|the skin}?",0,,,,

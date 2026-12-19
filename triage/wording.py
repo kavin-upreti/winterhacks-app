@@ -6,6 +6,8 @@ works both ways. A capital first letter ({They}) gives a capital result ("You").
 
 {part|fallback} names the hurt body part when their own words said it ("your ankle"), and is the
 fallback text otherwise ("the arm or leg"). {Part|It} gives a capital result.
+{part+|fallback} ADDS the part instead of swapping it in ("your ankle, or any other arm or leg"):
+for warning signs, where naming only one part could hide a second hurt arm or leg.
 """
 
 import re
@@ -19,7 +21,8 @@ PERSON_WORDS = {
     "themselves": ("yourself", "themselves"),
 }
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
-PART_PLACEHOLDER = re.compile(r"\{([Pp]art)\|([^{}|]+)\}")
+PART_PLACEHOLDER = re.compile(r"\{([Pp]art)(\+?)\|([^{}|]+)\}")
+ANY_OTHER = ", or any other arm or leg,"
 
 # body parts their words may name -> the where.csv place they belong to
 # why: a fixed list, so the model can only ever put one of these words on the page
@@ -53,7 +56,10 @@ def person(text: str, you: "bool | Speaker") -> str:
         return filled.capitalize() if word[0].isupper() else filled
 
     def fill_part(match: re.Match) -> str:
-        filled = f"{'your' if you else 'their'} {part}" if part in PARTS else match.group(2)
+        if part not in PARTS:
+            filled = match.group(3)
+        else:
+            filled = f"{'your' if you else 'their'} {part}" + (ANY_OTHER if match.group(2) else "")
         return filled[0].upper() + filled[1:] if match.group(1) == "Part" else filled
 
     return PLACEHOLDER.sub(fill, PART_PLACEHOLDER.sub(fill_part, text))
@@ -77,7 +83,13 @@ def check_placeholders(text: str, where: str) -> None:
         raise ValueError(f"{where}: a {{ or }} doesn't form a placeholder like {{their}}")
 
 
+# why: only the check's own pages name the part; the guide pages are for anyone and any injury
+PART_PAGES = {"danger", "question"}
+
+
 def is_you(request) -> dict:
-    """Template context: `you` is true when the user is the one who's hurt, and carries the part they named."""
+    """Template context: `you` is true when the user is the one who's hurt; on check pages it carries their part."""
     flow = request.session.get("flow", {})
-    return {"you": Speaker(flow.get("who") == "me", flow.get("part") or "")}
+    match = getattr(request, "resolver_match", None)
+    part = flow.get("part") or "" if match and match.url_name in PART_PAGES else ""
+    return {"you": Speaker(flow.get("who") == "me", part)}

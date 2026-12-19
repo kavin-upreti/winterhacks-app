@@ -12,7 +12,7 @@
       {% with level=found.urgency %}{% include "triage/_ruler.html" %}{% endwith %}
       {% if found.urgency == "hospital_now" %}{% include "triage/_calls.html" %}{% endif %}
       {% if found.urgency != "home" %}<div class="actions">{% include "triage/_find_care.html" with level=found.urgency %}</div>{% endif %}
-      {% if not about_card %}<p class="best">{% if part_phrase %}Most likely, for {{ part_phrase }}{% else %}Most likely{% endif %}: <a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a></p>{% endif %}
+      {% if not about_card %}<p class="best"><span>{% if part_phrase %}Most likely, for {{ part_phrase }}{% else %}Most likely{% endif %}</span>: <a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a></p>{% endif %}
     </section>
     {% if stopped_early %}<p class="note" style="margin-top:20px">We stopped early, so we're being extra careful. <a href="{% url 'triage:question' %}">Answer a few more questions</a> for a more exact answer.</p>{% endif %}
     {% if unsure_signs %}<section class="note warn" style="margin-top:20px"><p><strong>You weren't sure about {% if unsure_signs|length == 1 %}this{% else %}these{% endif %}. If the answer is yes, see a doctor today:</strong></p><ul class="plain">{% for question in unsure_signs %}<li>{{ question.text|person:you }}</li>{% endfor %}</ul></section>{% endif %}
@@ -22,7 +22,7 @@
     {% include "triage/_advice.html" with show_dont=False hide_note=about_card %}
     {% include "triage/_need.html" %}
 
-    {% if cut_advice %}<section class="section"><h2>For the cut or scrape</h2><ol class="steps">{% for step in cut_advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>{% if cut_advice.dont %}<ul class="plain">{% for step in cut_advice.dont %}<li>{{ step|person:you }}</li>{% endfor %}</ul>{% endif %}</section>{% endif %}
+    {% if cut_advice %}<section class="section"><h2>For the cut or scrape</h2><ol class="steps">{% for step in cut_advice.do %}<li>{{ step|person:you_plain }}</li>{% endfor %}</ol>{% if cut_advice.dont %}<ul class="plain">{% for step in cut_advice.dont %}<li>{{ step|person:you_plain }}</li>{% endfor %}</ul>{% endif %}</section>{% endif %}
   </div>
 
   <aside class="side">
