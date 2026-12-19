@@ -81,12 +81,36 @@ def begin_questions(request, known_injury: str | None = None):
             # why: later wins: the category, then the place (a tap, or only the "yes" part when read from their words)
             given={
                 **(flow.get("story_answers") or {}),
+                **photo_given(flow),
                 **category_given(flow.get("category")),
                 **(flow.get("where_given") or {} if flow.get("category") in content.WHERE_CATEGORIES else {}),
             },
         )
     save_check(request, check)
     return redirect("triage:question")
+
+
+# why: a photo the model is SURE about answers the matching "what does it look like" question, the way
+# their words do; an unsure photo only nudges the list. Burns and bites have no such question.
+PHOTO_ANSWERS = {
+    "abrasion": {"cut_q": "yes", "scrape_q": "yes"},
+    "cut": {"cut_q": "yes"},
+    "bruise": {"dark_skin_patch": "yes"},
+}
+PHOTO_WORDS = {"abrasion": "a graze (skin rubbed off)", "cut": "a cut", "bruise": "a bruise", "burn": "a burn", "insect_bite": "an insect bite"}
+
+
+def photo_top(flow: dict) -> str | None:
+    """What a sure photo showed ("abrasion"), or None when there was no photo or the model wasn't sure."""
+    scores = flow.get("photo_scores") or {}
+    if not flow.get("photo_sure") or not scores:
+        return None
+    return max(scores, key=scores.get)
+
+
+def photo_given(flow: dict) -> dict[str, str]:
+    """The answers a sure photo gives, e.g. {"cut_q": "yes", "scrape_q": "yes"} for a graze."""
+    return dict(PHOTO_ANSWERS.get(photo_top(flow) or "", {}))
 
 
 def ruled_out_for(flow: dict) -> list[str]:
@@ -286,7 +310,9 @@ def where(request):
             keep_part = wording.PARTS.get(flow.get("part") or "") == place.id
             save_flow(
                 request, where_given=dict(place.given), where_place=place.id, place_from_story=False,
-                part=flow.get("part") if keep_part else "", side=flow.get("side") if keep_part else "",
+                # why: tapping "Leg, knee, ankle or foot" still tells us it's a leg; say "your leg", not "the arm or leg"
+                part=flow.get("part") if keep_part else (place.id if place.id in wording.PARTS else ""),
+                side=flow.get("side") if keep_part else "",
             )
             if content.categories()[category].photo_helps:
                 return redirect("triage:photo")
@@ -343,6 +369,7 @@ def question(request):
             "hint": f"triage/hints/{next_up.id}.html" if next_up.id in hint_pictures() else "",
             # why: a warning sign their words seemed to mention is asked first; saying so shows we listened
             "from_words": next_up.id in (check.start_with.get("ask_first") or []),
+            "photo_saw": PHOTO_WORDS.get(photo_top(get_flow(request)) or ""),
             # why: keep the first-aid step in view, so they keep cooling or pressing while they answer
             "category": content.categories().get(get_flow(request).get("category")),
             **thinking(check),
@@ -378,6 +405,7 @@ def thinking(check: engine.Check) -> dict:
     like a game, and it shows people why they're being asked.
     """
     before = engine.undo(check) if engine.user_answers(check) else None
+    seen = bool(check.start_with.get("photo_sure"))
     level = engine.urgency_from_points(check.points)
     return {
         "meter": {
@@ -389,9 +417,10 @@ def thinking(check: engine.Check) -> dict:
             "doctor_at": meter_percent(engine.POINTS_FOR["doctor_today"]),
             "hospital_at": meter_percent(engine.POINTS_FOR["hospital_now"]),
         },
-        # why: before their first answer the list is a guess from nothing (e.g. "bump on the head" for a sore knee)
-        "could_be": could_be(check, before) if before and leading(check) else [],
-        "started": bool(before),
+        # why: before their first answer the list is a guess from nothing (e.g. "bump on the head" for a sore knee),
+        # unless a photo the model was sure about already told Patti what it looks like
+        "could_be": could_be(check, before) if (before or seen) and leading(check) else [],
+        "started": bool(before or seen),
         "ruled_out": ruled_out_since(check, before),
     }
 

@@ -994,3 +994,4 @@ body.serious .related span.hospital_now { background: var(--paper); color: var(-
   .akin-card .pict { width: 22px; height: 22px; }
   .akin-down-note { font-size: 12px; }
 }
+.photo-saw { margin-bottom: 12px; font-size: 16px; color: var(--muted); }

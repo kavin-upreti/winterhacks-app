@@ -815,10 +815,12 @@ class BodyPartTests(TestCase):
                 for you in (True, False):
                     self.assertIn(person(text, Speaker(you, part)), made)
 
-    def test_tapping_another_place_forgets_the_part(self):
+    def test_tapping_another_place_replaces_the_part(self):
+        # why: they typed "ankle" but tapped Arm: the ankle was wrong, and the tap still tells us it's an arm
         self.start_story('{"category": "fell", "place": "leg", "part": "ankle", "side": "left", "answers": {}}')
         self.client.post(reverse("triage:where"), {"place": "arm"})
-        self.assertEqual(self.client.session["flow"]["part"], "")
+        self.assertEqual(self.client.session["flow"]["part"], "arm")
+        self.assertEqual(self.client.session["flow"]["side"], "")
 
 
 class ResultCardTests(TestCase):
@@ -946,3 +948,20 @@ class WhatUnsureTests(TestCase):
         page = self.client.get(reverse("triage:what") + "?unsure=1")
         self.assertContains(page, 'href="tel:112"')
         self.assertContains(page, "call 112 now")
+
+
+class TappedPartAndPhotoTests(TestCase):
+    def test_tapping_leg_names_the_leg_in_questions(self):
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        self.client.post(reverse("triage:what"), {"category": "fell"})
+        self.client.post(reverse("triage:danger"), {c.id: "no" for c in content.danger_checks()})
+        self.client.post(reverse("triage:where"), {"place": "leg"})
+        self.assertEqual(self.client.session["flow"]["part"], "leg")
+
+    def test_a_sure_photo_answers_its_question_and_an_unsure_one_does_not(self):
+        from triage import views
+        sure = {"photo_scores": {"abrasion": 0.9, "bruise": 0.1}, "photo_sure": True}
+        self.assertEqual(views.photo_given(sure), {"cut_q": "yes", "scrape_q": "yes"})
+        self.assertEqual(views.photo_given({**sure, "photo_sure": False}), {})
+        self.assertEqual(views.photo_given({"photo_scores": {"burn": 0.9}, "photo_sure": True}), {})
+        self.assertEqual(views.photo_given({}), {})
