@@ -613,7 +613,7 @@ class UnderstandRulesTests(TestCase):
         found = understand.checked('{"category": "bitten", "bite": "dog_bite", "answers": {"deep_or_face": "yes", "bite_deep": "yes"}}')
         self.assertEqual((found.answers, found.ask_first), ({}, ["bite_deep"]))
 
-    def test_gate_questions_must_be_tapped(self):
+    def test_gate_answers_that_hide_signs_must_be_tapped(self):
         # why: "sun": "yes" would hide the big-burn and face-burn warning signs
         found = understand.checked('{"category": "burned", "answers": {"sun": "yes", "blisters": "yes", "burn_deep": "yes"}}')
         # sun=yes would hide the big-burn and face-burn signs, so it's still asked; blisters and burn_deep are

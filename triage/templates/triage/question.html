@@ -5,6 +5,7 @@
 {% include "triage/_steps_bar.html" with step=4 %}
 <div class="ask-board">
 <section class="ask-main">
+  {% if from_words %}<p class="eyebrow">You mentioned something like this. Please check it.</p>{% endif %}
   <h1>{{ question.text|person:you }}</h1>
   {% if hint %}<div class="hints">{% include hint %}</div>{% endif %}
   <form method="post" class="answers">{% csrf_token %}

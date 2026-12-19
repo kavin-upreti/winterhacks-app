@@ -161,6 +161,27 @@ def story_place_given(place_id: str | None) -> dict[str, str]:
     return {question: reply for question, reply in place.given if reply == engine.YES} if place else {}
 
 
+# answers read from their words that skip a question, in a few words, so they can see (and undo) them
+STORY_ANSWER_WORDS = {
+    ("sun", "no"): "not from the sun",
+    ("cut_q", "yes"): "the skin is broken",
+    ("scrape_q", "yes"): "skin rubbed off",
+    ("twisted", "yes"): "it twisted",
+    ("head_hit", "yes"): "hit the head too",
+    ("nose_q", "yes"): "a nosebleed",
+    ("eye_q", "yes"): "around the eye",
+    ("tooth_q", "yes"): "a hurt tooth",
+}
+
+
+def understood_answers(flow: dict) -> list[str]:
+    """'not from the sun', ...: the answers we took from their words instead of asking."""
+    if not flow.get("from_story"):
+        return []
+    answers = (flow.get("story_answers") or {}).items()
+    return [STORY_ANSWER_WORDS[pair] for pair in answers if pair in STORY_ANSWER_WORDS]
+
+
 def understood_line(flow: dict) -> str:
     """'Bitten or stung: Dog bite or scratch', so they can check what we read from their words ("" = they tapped)."""
     if not flow.get("from_story"):
@@ -226,6 +247,7 @@ def danger(request):
             # why: danger signs their words mentioned start ticked "yes"; they still see and confirm every answer
             "prefilled": flow.get("story_danger") or [],
             "understood": understood_line(flow),
+            "understood_answers": understood_answers(flow),
         },
     )
 
@@ -318,6 +340,8 @@ def question(request):
             "progress": engine.progress(check),
             "last_answered": (engine.user_answers(check) or [""])[-1],
             "hint": f"triage/hints/{next_up.id}.html" if next_up.id in hint_pictures() else "",
+            # why: a warning sign their words seemed to mention is asked first; saying so shows we listened
+            "from_words": next_up.id in (check.start_with.get("ask_first") or []),
             # why: keep the first-aid step in view, so they keep cooling or pressing while they answer
             "category": content.categories().get(get_flow(request).get("category")),
             **thinking(check),

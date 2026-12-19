@@ -5,7 +5,7 @@
 {% include "triage/_steps_bar.html" with step=3 %}
 <div class="split">
   <div>
-    {% if understood %}<p class="note small" style="margin-bottom:16px">From what you wrote, we understood: <strong>{{ understood }}</strong>. Not right? <a href="{% url 'triage:what' %}">Go back and tap instead</a></p>{% endif %}
+    {% if understood %}<p class="note small" style="margin-bottom:16px">From what you wrote, we understood: <strong>{{ understood }}</strong>{% for words in understood_answers %}, <strong>{{ words }}</strong>{% endfor %}. Not right? <a href="{% url 'triage:what' %}">Go back and tap instead</a></p>{% endif %}
     <h1>First, is it an emergency?</h1>
     <p class="lead" style="margin-top:12px">Not sure about one? Choose Not sure. We'll treat it as urgent, to be safe.</p>
     {% if error %}<p class="note warn" style="margin-top:20px">{{ error }}</p>{% endif %}

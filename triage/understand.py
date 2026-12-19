@@ -103,7 +103,7 @@ Text: "bandar ne kaat liya, thoda khoon nikla"
 Text: "he fell from the roof and isn't waking up"
 {{"category": "fell", "danger": ["awake"], "bite": null, "place": null, "answers": {{}}}}
 Text: "fell off my cycle, my knee is scraped and bleeding a bit"
-{{"category": "fell", "danger": [], "bite": null, "place": "leg", "part": "knee", "side": null, "answers": {{}}}}
+{{"category": "fell", "danger": [], "bite": null, "place": "leg", "part": "knee", "side": null, "answers": {{"cut_q": "yes", "scrape_q": "yes"}}}}
 Text: "my grandpa slipped in the bathroom and hit his head on the wall, he has a bump"
 {{"category": "fell", "danger": [], "bite": null, "place": "head", "part": null, "side": null, "answers": {{"head_hit": "yes"}}}}
 Text: "twisted my right wrist playing volleyball"
@@ -193,7 +193,7 @@ def pick_known_ids(reply: dict) -> Understood:
                 continue
             # why: a gate question (e.g. "is it from the sun?") decides which warning signs get asked; their words
             # may answer it only when that opens more serious signs than it hides ("a hot silencer" = not the sun)
-            if question_id in gate_questions() and not opens_more_than_it_hides(question_id, value):
+            if question_id in gate_questions() and not opens_more_than_it_hides(question_id, value, understood.category):
                 continue
             # why: the person confirms a warning sign themselves; the model only moves it to the front
             if question.seriousness:
@@ -204,17 +204,38 @@ def pick_known_ids(reply: dict) -> Understood:
     return understood
 
 
-def opens_more_than_it_hides(question_id: str, reply: str) -> bool:
-    """True if this answer opens a warning sign more serious than every one it hides.
+def opens_more_than_it_hides(question_id: str, reply: str, category: str) -> bool:
+    """True if this answer opens a warning sign (asked in this category) more serious than every one it hides.
 
     sun=no opens the big-burn and face-burn signs (6) and hides only the sunburn one (3): safe to take from
-    their words. sun=yes would hide the 6s, so it's still asked. cut_q=yes only opens, so it's taken too.
+    their words, and shown on the danger page so a misread can be undone. sun=yes would hide the 6s, so it's
+    still asked. cut_q=yes only opens, so it's taken too.
     """
-    opened, hidden = [0], [0]
-    for question in engine.load_content().questions.values():
-        if question.only_if and question.only_if[0] == question_id:
-            (opened if question.only_if[1] == reply else hidden).append(question.seriousness)
-    return max(opened) > max(hidden)
+    questions = engine.load_content().questions
+    opened = [questions[q].seriousness for q in children(question_id, reply) if fits_category(q, category)]
+    # why: a hidden question may itself be a gate for something worse, so count everything below it too
+    hidden = [questions[q].seriousness for q in hidden_below(question_id, reply)]
+    return max(opened, default=0) > max(hidden, default=0)
+
+
+def children(question_id: str, reply: str | None) -> list[str]:
+    """Questions asked only after this answer (reply None = after any answer)."""
+    return [
+        q.id for q in engine.load_content().questions.values()
+        if q.only_if and q.only_if[0] == question_id and (reply is None or q.only_if[1] == reply)
+    ]
+
+
+def hidden_below(question_id: str, reply: str) -> set[str]:
+    """Every question this answer stops from being asked, and every question that hangs off those."""
+    other = [q for q in children(question_id, None) if q not in children(question_id, reply)]
+    hidden: set[str] = set()
+    while other:
+        current = other.pop()
+        if current not in hidden:
+            hidden.add(current)
+            other.extend(children(current, None))
+    return hidden
 
 
 def gate_questions() -> set[str]:

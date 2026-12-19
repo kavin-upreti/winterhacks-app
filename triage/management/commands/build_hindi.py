@@ -69,6 +69,9 @@ class Command(BaseCommand):
             for you in (True, False):
                 yield f"<p>{person(about.what_it_is, you)}</p>"
         yield from self.part_texts()
+        from triage import views as triage_views
+        yield "".join(f"<strong>{words}</strong>" for words in triage_views.STORY_ANSWER_WORDS.values())
+        yield '<p class="eyebrow">You mentioned something like this. Please check it.</p>'
         yield render_to_string("triage/_about.html", {"about_card": True, "photo": "triage/photos/bruise.jpg",
                                                        "found": engine.result(engine.start(known_injury="bruise")), "photo_credit": views.PHOTO_CREDITS["wound"]})
 
