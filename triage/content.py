@@ -89,7 +89,8 @@ class Advice:
     do: tuple[str, ...]
     dont: tuple[str, ...]
     note: str
-    source: str
+    source: str  # the main source
+    also_from: str = ""  # a second source, for a step the main one doesn't cover ("" = none)
 
 
 @cache
@@ -110,9 +111,12 @@ def advice() -> dict[str, Advice]:
         collected.setdefault(group, {kind: [] for kind in STEP_KINDS})[kind].append(text)
     result = {}
     for group, kinds in collected.items():
-        if not kinds["do"] or len(kinds["note"]) > 1 or len(kinds["source"]) != 1:
-            raise ValueError(f"steps.csv: {group} needs at least one 'do' step, exactly one source and at most one note")
-        result[group] = Advice(tuple(kinds["do"]), tuple(kinds["dont"]), "".join(kinds["note"]), kinds["source"][0])
+        if not kinds["do"] or len(kinds["note"]) > 1 or len(kinds["source"]) not in (1, 2):
+            raise ValueError(f"steps.csv: {group} needs at least one 'do' step, one or two sources and at most one note")
+        sources = kinds["source"]
+        result[group] = Advice(
+            tuple(kinds["do"]), tuple(kinds["dont"]), "".join(kinds["note"]), sources[0], sources[1] if len(sources) > 1 else "",
+        )
     return result
 
 

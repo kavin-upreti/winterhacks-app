@@ -1,6 +1,6 @@
 id,label,do_now,photo_helps,given
 burned,Burned or scalded,Hold it under cool running water for 20 minutes. Start now.,yes,
-cut,"Cut, scraped or poked","Press on it firmly with a clean cloth until the bleeding stops, then rinse it under clean running water. If something is stuck in it, leave it in and press on both sides of it instead.",yes,cut_q=yes
+cut,"Cut, skin rubbed off, or poked","Press on it firmly with a clean cloth until the bleeding stops, then rinse it under clean running water. If something is stuck in it, leave it in and press on both sides of it instead.",yes,cut_q=yes
 fell,Fell,Stay still for a moment before trying to get up.,yes,
 hit,Got hit or bumped,"Hold something cold on it, wrapped in a cloth, for up to 20 minutes.",yes,
 bitten,Bitten or stung,"Wash it with soap and running water. If it might be a snake or scorpion, don't stop to wash: keep still and go to hospital.",yes,

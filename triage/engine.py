@@ -436,6 +436,16 @@ def reasons(check: Check) -> list[tuple[str, bool]]:
     return lines
 
 
+def unsure_signs(check: Check) -> list[Question]:
+    """Warning signs they tapped "not sure" on that only counted in part (see UNSURE_DIVISOR).
+
+    why: the result page lists these, so a doubt that didn't change the advice still gets seen and checked
+    """
+    questions = load_content().questions
+    unsure = [questions[question_id] for question_id, reply in check.answers.items() if reply == NOT_SURE]
+    return [question for question in unsure if points_for(question, NOT_SURE) < question.seriousness]
+
+
 def warning_signs_left(check: Check) -> bool:
     """True if a warning sign that applies to the current contenders hasn't been asked yet."""
     still_in = contenders(check)

@@ -12,7 +12,7 @@
 {% include "triage/_timer.html" %}
 <ol class="steps">{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
 {% if advice.note and not found.raised %}<p class="note gap-top">{{ advice.note|person:you }}</p>{% endif %}
-<p class="source">Based on <a href="{{ advice.source }}" rel="noopener">{{ advice.source|site_name }}</a> guidance</p>
+<p class="source">Based on <a href="{{ advice.source }}" rel="noopener">{{ advice.source|site_name }}</a>{% if advice.also_from %} and <a href="{{ advice.also_from }}" rel="noopener">{{ advice.also_from|site_name }}</a>{% endif %} guidance</p>
 </section>
 {% if show_dont is not False %}{% include "triage/_dont.html" %}{% endif %}
 {% else %}<p class="note warn">[PLACEHOLDER: steps not written yet]</p>{% endif %}

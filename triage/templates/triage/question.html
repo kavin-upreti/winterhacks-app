@@ -45,6 +45,9 @@
     {% endfor %}
   </ul>
   <p class="small" style="margin-top:16px"><a href="{% url 'triage:likely' %}">See the full list</a></p>
+  {% else %}
+  <h3>It could be</h3>
+  <p class="muted">Patti starts guessing after your first answer.</p>
   {% endif %}
 </aside>
 </div>

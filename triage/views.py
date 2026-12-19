@@ -94,7 +94,7 @@ def ruled_out_for(flow: dict) -> list[str]:
 
 
 def category_given(category_id: str | None) -> dict[str, str]:
-    """The answers a category implies, e.g. {"cut_q": "yes"} for "Cut, scraped or poked"."""
+    """The answers a category implies, e.g. {"cut_q": "yes"} for "Cut, skin rubbed off, or poked"."""
     category = content.categories().get(category_id)
     return dict(category.given) if category else {}
 
@@ -330,7 +330,8 @@ def thinking(check: engine.Check) -> dict:
             "doctor_at": meter_percent(engine.POINTS_FOR["doctor_today"]),
             "hospital_at": meter_percent(engine.POINTS_FOR["hospital_now"]),
         },
-        "could_be": could_be(check, before),
+        # why: before their first answer the list is a guess from nothing (e.g. "bump on the head" for a sore knee)
+        "could_be": could_be(check, before) if before else [],
         "ruled_out": ruled_out_since(check, before),
     }
 
@@ -399,6 +400,7 @@ def result(request):
             "timer": content.timers().get(found.best.advice_group),
             "cut_advice": cut_advice(check, found),
             "warning_signs": warning_signs(found.best),
+            "unsure_signs": engine.unsure_signs(check) if found.urgency == "home" else [],
             "stopped_early": stopped_early,
         },
     )

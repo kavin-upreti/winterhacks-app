@@ -455,6 +455,13 @@ class FallHitTests(SimpleTestCase):
             engine.answer(check, question.id, "not_sure" if question.id == "dirty" else "yes" if question.id == "cut_q" else "no")
         self.assertEqual(engine.result(check).urgency, "home")
 
+    def test_unsure_doctor_level_sign_is_shown_on_the_result(self):
+        check = engine.start(category="fell", given=dict(content.places()["leg"].given))
+        engine.answer(check, "cut_q", "yes")
+        engine.answer(check, "dirty", "not_sure")
+        engine.answer(check, "deep_or_face", "not_sure")  # hospital-level: counted in full, so not listed
+        self.assertEqual([q.id for q in engine.unsure_signs(check)], ["dirty"])
+
     def test_unsure_about_a_hospital_level_sign_still_counts_in_full(self):
         check = engine.start(category="cut", given={"cut_q": "yes"})
         engine.answer(check, "deep_or_face", "not_sure")

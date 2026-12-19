@@ -6,17 +6,17 @@ burn_place,"Is any part of the burn on the face, private parts or the bottom?",6
 blisters,Are there any blisters? (bubbles on the skin with water inside),1,,Blisters mean the burn has gone deeper than the top layer of skin.,,
 blister_burst,Has any blister burst?,1,blisters=yes,"A burst blister leaves open skin, which can pick up germs.","it gets redder, more swollen or more painful, or has pus or a bad smell",
 sun_bad,"Is the skin blistered or swollen, or do {they} have a headache or feel dizzy, sick, shivery or very unwell?",3,sun=yes,"Sunburn with blisters or swelling, or feeling unwell, needs a doctor. Too much sun can also cause heat exhaustion.","the skin blisters or swells, or {they} get a headache or feel dizzy, sick, shivery or very unwell",
-cut_q,Is there a cut or scrape on the skin?,0,,,,
+cut_q,"Is the skin broken anywhere, like a cut or skin rubbed off?",0,,,,
 infected,"Did it happen a day or more ago, and is it now getting redder, hotter or more painful, or leaking pus (yellow or green liquid)?",3,cut_q=yes,"A wound that gets redder, hotter or more painful, or has pus, may be infected and usually needs antibiotics.","it gets redder, more swollen, hotter or more painful, or has pus",cut
 infected_sick,"Do {they} also have a fever, or feel shivery, dizzy or faint?",6,infected=yes,An infected wound with a fever or feeling faint can mean the infection is spreading. That needs hospital care.,"{they} get a fever or feel shivery, dizzy or faint",
-big_cut,"Does the cut gape open, or is it longer than {their} thumb?",3,cut_q=yes,"A cut that gapes or is longer than a thumb usually heals better with stitches, glue or strips.",the edges keep coming apart,
+big_cut,"Do the edges of the cut stay apart, or is it longer than {their} thumb?",3,cut_q=yes,"A cut whose edges stay apart, or that is longer than a thumb, usually heals better with stitches, glue or strips.",the edges keep coming apart,
 deep_or_face,"Is it a deep cut on the face or palm, or so deep you can see yellow fat, muscle or bone?",6,cut_q=yes,"Very deep cuts, and bad cuts on the face or palm, need hospital care so they heal well.",,
 numb,"Is the part near the cut numb, or hard to move (like a finger that won't bend)?",6,cut_q=yes,Numbness or trouble moving can mean a nerve or tendon is hurt.,"the part near it goes numb, or gets hard to move",
-dirty,"After washing, is there still dirt, soil or dung in it?",3,cut_q=yes,"Dirt or soil that stays in a wound can cause infection or tetanus, so a doctor should clean it.",,
-scrape_q,"Is it a scrape from rough ground, rather than a cut?",0,cut_q=yes,,,cut|fell|hit
+dirty,"After rinsing it under running water for a few minutes, is there still dirt, grit, soil or dung stuck in it?",3,cut_q=yes,"Dirt or soil that stays in a wound can cause infection or tetanus, so a doctor should clean it.",,
+scrape_q,"Is the skin rubbed off, like after falling on a road, rather than cut?",0,cut_q=yes,,,cut|fell|hit
 poke,"Did something sharp poke deep in, like a nail or thorn?",0,,,,cut
 splinter_q,"Is there a small splinter, like a sliver of wood, stuck just under the skin?",0,,,,cut
-head_hit,Did {they} hit {their} head?,0,,,,fell|hit
+head_hit,Did {they} also hit {their} head?,0,,,,fell|hit
 big_knock,"Was it a big knock, like a fall from above waist height, down 5 or more stairs, or a road accident?",6,head_hit=yes,"A big knock to the head can cause harm inside that doesn't show yet, so it needs a hospital check.",,fell|hit
 head_signs,"Since the knock, do {they} have trouble seeing, hearing, speaking or remembering, fluid or blood coming from the ears or nose, or are {they} acting strangely?",6,head_hit=yes,"Trouble seeing, hearing, speaking or remembering, fluid from the ears or nose, or acting strangely can mean a serious head injury.","{they} have trouble seeing, hearing, speaking or remembering, or start acting strangely",fell|hit
 drunk_dizzy,"Had {they} been drinking alcohol, do {they} feel dizzy, or do {they} take blood-thinning medicine like warfarin?",3,head_hit=yes,"Alcohol, dizziness or blood-thinning medicine after a knock to the head means a doctor should check.",{they} feel dizzy,fell|hit
@@ -27,7 +27,7 @@ eye_bad,"Is there blood in the eye itself, trouble seeing, or does the eye not m
 tooth_q,"Is a tooth broken, loose or knocked out?",0,,,,fell|hit
 tooth_out_q,Has a whole tooth come out?,6,tooth_q=yes,A knocked-out tooth has the best chance of being saved in the first hour.,,fell|hit
 limb,"Is it an arm, leg, hand or foot that hurts most?",0,,,,fell|hit
-crack,"Did {they} hear a crack, or is it blue, grey, cold or numb?",6,limb=yes,"A crack, or an arm or leg that is cold, blue or numb, can mean a broken bone or poor blood flow.",,fell|hit
+crack,"Did {they} hear a crack when it happened, or is the arm or leg now blue, grey, cold or numb?",6,limb=yes,"A crack, or an arm or leg that is cold, blue or numb, can mean a broken bone or poor blood flow.",,fell|hit
 bad_limb,"Is it too painful to use or stand on, or is the swelling big and getting worse?",3,limb=yes,"Not being able to use it, or swelling that keeps growing, can mean a bad sprain or a broken bone. It needs an X-ray.","the pain or swelling gets worse, or it isn't getting better after a few days",fell|hit
 twisted,"Did it twist or bend the wrong way, or is the joint swollen?",0,,,,fell|hit
 dark_skin_patch,"Is there a blue, purple or dark patch on the skin?",0,,,,

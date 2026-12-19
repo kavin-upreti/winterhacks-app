@@ -8,15 +8,15 @@ burn_chemical,Acid or chemical burn,burned,burn,burn_chemical,hospital_now,hospi
 burn_electric,Electric burn,burned,burn,burn_electric,hospital_now,hospital_now
 sunburn,Sunburn,burned,burn,sunburn_care,home,doctor_today
 cut_small,Small cut,cut|fell|hit,cut,wound_clean_cover,home,home
-scrape,Scrape or graze,cut|fell|hit,abrasion,wound_clean_cover,home,home
-cut_deep,Cut that gapes or is longer than a thumb,cut|fell|hit,cut,wound_stitches,doctor_today,doctor_today
+scrape,Scraped skin (skin rubbed off),cut|fell|hit,abrasion,wound_clean_cover,home,home
+cut_deep,Cut that may need stitches,cut|fell|hit,cut,wound_stitches,doctor_today,doctor_today
 cut_face_palm,Deep cut on the face or palm,cut|fell|hit,cut,wound_hospital,hospital_now,hospital_now
 object_stuck,Something big stuck in the wound,cut|fell|hit,,wound_hospital,hospital_now,hospital_now
 puncture,"Deep poke from a nail, thorn or something sharp",cut,,puncture_care,doctor_today,doctor_today
-splinter,Splinter,cut,,splinter_care,home,home
-wound_infected,Wound that looks infected,cut,,wound_infected,doctor_today,doctor_today
+splinter,Splinter (a small piece of wood or glass stuck in the skin),cut,,splinter_care,home,home
+wound_infected,"Wound that looks infected (red, hot or with pus)",cut,,wound_infected,doctor_today,doctor_today
 infection_spreading,Infected wound with fever or feeling faint,cut,,infection_hospital,hospital_now,hospital_now
-bruise,Bruise,fell|hit,bruise,bruise_care,home,home
+bruise,Bruise (a blue or purple mark),fell|hit,bruise,bruise_care,home,home
 sprain,"Sprain (twisted ankle, wrist or knee)",fell|hit,,sprain_care,home,home
 maybe_broken,Might be a broken bone,fell|hit,,broken_care,doctor_today,doctor_today
 head_bump,Bump on the head,fell|hit,,head_bump_care,home,doctor_today

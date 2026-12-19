@@ -42,11 +42,13 @@ sunburn_care,note,Sunburn usually gets better within a week. Keep it covered fro
 sunburn_care,source,https://www.nhs.uk/conditions/sunburn/
 wound_clean_cover,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise the hurt part if you can."
 wound_clean_cover,do,"Rinse it well under clean running water, and wash the skin around it with soap and water."
-wound_clean_cover,do,Pat it dry and cover it with a plaster or clean dressing. Change it if it gets wet or dirty.
+wound_clean_cover,do,"Pat it dry. If you have one, put on a thin layer of antibacterial ointment, like Soframycin or Neosporin."
+wound_clean_cover,do,Cover it with a plaster or clean dressing. Change it if it gets wet or dirty.
 wound_clean_cover,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-wound_clean_cover,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
+wound_clean_cover,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough to clean it."
 wound_clean_cover,note,"Most cuts and scrapes start to heal in a few days. If {their} last tetanus shot was more than 5 years ago and the wound was dirty, ask a doctor about a booster."
 wound_clean_cover,source,https://www.nhs.uk/conditions/cuts-and-grazes/
+wound_clean_cover,source,https://medlineplus.gov/ency/article/000043.htm
 wound_stitches,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise the hurt part if you can."
 wound_stitches,do,"Rinse it under clean running water, then cover it with a clean dressing."
 wound_stitches,do,"See a doctor today, the sooner the better. It may need stitches, glue or strips to close it."
