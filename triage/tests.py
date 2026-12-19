@@ -616,8 +616,18 @@ class UnderstandRulesTests(TestCase):
     def test_gate_questions_must_be_tapped(self):
         # why: "sun": "yes" would hide the big-burn and face-burn warning signs
         found = understand.checked('{"category": "burned", "answers": {"sun": "yes", "blisters": "yes", "burn_deep": "yes"}}')
-        # sun and blisters both open other questions; burn_deep is a warning sign, so it's asked first, not counted
-        self.assertEqual((found.answers, found.ask_first), ({}, ["burn_deep"]))
+        # sun=yes would hide the big-burn and face-burn signs, so it's still asked; blisters and burn_deep are
+        # warning signs, so they're asked first, not counted
+        self.assertEqual((found.answers, found.ask_first), ({}, ["blisters", "burn_deep"]))
+
+    def test_a_gate_answer_that_only_opens_signs_is_taken(self):
+        # "the silencer touched my leg": not the sun, which opens the big-burn and face-burn questions
+        found = understand.checked('{"category": "burned", "answers": {"sun": "no"}}')
+        self.assertEqual(found.answers, {"sun": "no"})
+        found = understand.checked('{"category": "cut", "answers": {"cut_q": "yes"}}')
+        self.assertEqual(found.answers, {"cut_q": "yes"})
+        found = understand.checked('{"category": "cut", "answers": {"cut_q": "no"}}')
+        self.assertEqual(found.answers, {})  # "no" would hide the cut warning signs
 
     def test_odd_shapes_are_unreadable_not_a_crash(self):
         for reply in ('{"category": ["cut"]}', '{"category": "cut", "danger": 5}', '{"category": "cut", "danger": [{}]}'):

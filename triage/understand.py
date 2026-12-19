@@ -191,8 +191,9 @@ def pick_known_ids(reply: dict) -> Understood:
             # why: e.g. the cut question "deep cut on the face?" must not count for a dog bite (it adds hospital points)
             if not fits_category(question_id, understood.category):
                 continue
-            # why: a gate question (e.g. "is it from the sun?") decides which warning signs get asked, so it must be tapped
-            if question_id in gate_questions():
+            # why: a gate question (e.g. "is it from the sun?") decides which warning signs get asked; their words
+            # may answer it only when that opens more serious signs than it hides ("a hot silencer" = not the sun)
+            if question_id in gate_questions() and not opens_more_than_it_hides(question_id, value):
                 continue
             # why: the person confirms a warning sign themselves; the model only moves it to the front
             if question.seriousness:
@@ -201,6 +202,19 @@ def pick_known_ids(reply: dict) -> Understood:
                 continue
             understood.answers[question_id] = value
     return understood
+
+
+def opens_more_than_it_hides(question_id: str, reply: str) -> bool:
+    """True if this answer opens a warning sign more serious than every one it hides.
+
+    sun=no opens the big-burn and face-burn signs (6) and hides only the sunburn one (3): safe to take from
+    their words. sun=yes would hide the 6s, so it's still asked. cut_q=yes only opens, so it's taken too.
+    """
+    opened, hidden = [0], [0]
+    for question in engine.load_content().questions.values():
+        if question.only_if and question.only_if[0] == question_id:
+            (opened if question.only_if[1] == reply else hidden).append(question.seriousness)
+    return max(opened) > max(hidden)
 
 
 def gate_questions() -> set[str]:
