@@ -804,3 +804,32 @@ body.serious .related span.hospital_now { background: var(--paper); color: var(-
 .body-map .part:hover > :not(.mark), .body-map .part.on > :not(.mark) { fill: var(--blue-soft); stroke: var(--blue); }
 .body-map-name { min-height: 1.5em; font-weight: 700; color: var(--blue); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .body-map .part > * { transition: none; } }
+
+/* ---------- "looks like this" pictures under a question ---------- */
+.hints { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 4px; }
+.hint-pic { flex: 1 1 180px; max-width: 260px; margin: 0; background: var(--raised); border: var(--rule); border-radius: var(--r-panel); padding: 10px 10px 12px; }
+.hint-pic svg { display: block; width: 100%; height: auto; }
+.hint-pic p { margin: 8px 4px 0; font-size: 15px; line-height: 1.35; color: var(--muted); }
+.hint-pic .skin { fill: #EBCDB4; }
+.hint-pic .burn, .hint-pic .redness { fill: #E2A08C; opacity: .75; }
+.hint-pic .bubble { fill: #F6E7DC; stroke: #C98E78; stroke-width: 2; }
+.hint-pic .shine { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+.hint-pic .cut { fill: none; stroke: #9E3B33; stroke-width: 3; stroke-linecap: round; }
+.hint-pic .wound { fill: #9E3B33; stroke: #7A2B25; stroke-width: 2; }
+.hint-pic .thumb { fill: #E3BFA2; stroke: #A9805F; stroke-width: 2; }
+.hint-pic .thumb-nail { fill: #F2DDD0; stroke: #A9805F; stroke-width: 1.5; }
+.hint-pic .graze-patch { fill: #D98877; }
+.hint-pic .scratch { fill: none; stroke: #B5574A; stroke-width: 2; stroke-linecap: round; }
+.hint-pic .grit circle { fill: #4A3B30; }
+.hint-pic .bruise-out { fill: #9C88B4; opacity: .55; }
+.hint-pic .bruise { fill: #5E4B7D; opacity: .8; }
+.hint-pic .limb { fill: #EBCDB4; stroke: #A9805F; stroke-width: 2.5; stroke-linejoin: round; }
+.hint-pic .limb.swollen { fill: #E6B9A3; }
+.hint-pic .puff { fill: none; stroke: #A9805F; stroke-width: 2; stroke-linecap: round; }
+.hint-pic .burn-white { fill: #EDEAE4; stroke: #B9B3AA; stroke-width: 1.5; }
+.hint-pic .burn-dark { fill: #4B3A32; }
+.hint-pic .hole { fill: #6E2A24; }
+.hint-pic .bump { fill: #E9A894; stroke: #C67C68; stroke-width: 1.5; }
+.hint-pic .dot { fill: #8A3A30; }
+.hint-pic .sting { fill: none; stroke: #1B1B1B; stroke-width: 2.5; stroke-linecap: round; }
+.hint-pic .tooth path { fill: none; stroke: #9E3B33; stroke-width: 3.5; stroke-linecap: round; }

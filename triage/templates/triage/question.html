@@ -6,6 +6,7 @@
 <div class="ask-board">
 <section class="ask-main">
   <h1>{{ question.text|person:you }}</h1>
+  {% if hint %}<div class="hints">{% include hint %}</div>{% endif %}
   <form method="post" class="answers">{% csrf_token %}
     <input type="hidden" name="question" value="{{ question.id }}">
     <button class="btn" name="reply" value="yes">Yes</button>

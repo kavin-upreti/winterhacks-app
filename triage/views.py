@@ -7,6 +7,8 @@ Progress lives in the visitor's session (a temporary per-browser memory): no acc
 
 import logging
 from dataclasses import asdict
+from functools import cache
+from pathlib import Path
 from urllib.parse import quote
 
 from botocore.exceptions import BotoCoreError, ClientError
@@ -295,11 +297,21 @@ def question(request):
             "question": next_up,
             "progress": engine.progress(check),
             "last_answered": (engine.user_answers(check) or [""])[-1],
+            "hint": f"triage/hints/{next_up.id}.html" if next_up.id in hint_pictures() else "",
             # why: keep the first-aid step in view, so they keep cooling or pressing while they answer
             "category": content.categories().get(get_flow(request).get("category")),
             **thinking(check),
         },
     )
+
+
+HINTS_DIR = Path(__file__).resolve().parent / "templates" / "triage" / "hints"
+
+
+@cache
+def hint_pictures() -> frozenset[str]:
+    """Question ids that have a "looks like this" picture (templates/triage/hints/<id>.html)."""
+    return frozenset(path.stem for path in HINTS_DIR.glob("*.html"))
 
 
 # why: the meter runs a bit past the hospital mark, so that mark isn't squashed against the end
