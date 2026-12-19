@@ -224,3 +224,29 @@ def kit() -> list[KitItem]:
     if len({item.id for item in found}) != len(found):
         raise ValueError("kit.csv: ids must be unique")
     return found
+
+
+@dataclass(frozen=True)
+class About:
+    """The "what is this?" part of a result: a plain description and what they'll need from home."""
+
+    what_it_is: str
+    need: tuple[KitItem, ...]
+
+
+@cache
+def about() -> dict[str, About]:
+    """about.csv by advice group. why: each line only restates that group's own source in plainer words."""
+    groups = {injury.advice_group for injury in load_content().injuries.values()}
+    items = {item.id: item for item in kit()}
+    found = {}
+    for row in read_csv("about.csv"):
+        group = row["advice_group"]
+        if group not in groups or group in found:
+            raise ValueError(f"about.csv: unknown or repeated advice group {group!r}")
+        check_placeholders(row["what_it_is"], f"about.csv: {group}")
+        need_ids = [i for i in (row.get("need") or "").split("|") if i]
+        if unknown := [i for i in need_ids if i not in items]:
+            raise ValueError(f"about.csv: {group} needs unknown kit items {unknown}")
+        found[group] = About(row["what_it_is"].strip(), tuple(items[i] for i in need_ids))
+    return found

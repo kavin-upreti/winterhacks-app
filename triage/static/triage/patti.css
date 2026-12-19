@@ -835,3 +835,21 @@ body.serious .related span.hospital_now { background: var(--paper); color: var(-
 .hint-pic .dot { fill: #8A3A30; }
 .hint-pic .sting { fill: none; stroke: #1B1B1B; stroke-width: 2.5; stroke-linecap: round; }
 .hint-pic .tooth path { fill: none; stroke: #9E3B33; stroke-width: 3.5; stroke-linecap: round; }
+
+/* ---------- result: what it is, and what you'll need ---------- */
+.about-card { margin-top: 40px; display: grid; gap: 20px; padding: 24px; background: var(--raised); border: var(--rule); border-radius: var(--r-panel); box-shadow: var(--shadow); }
+@media (min-width: 640px) { .about-card.with-photo { grid-template-columns: 200px 1fr; align-items: start; } }
+.about-card h2 { font-size: clamp(24px, 3vw, 30px); margin-top: 4px; }
+.about-card h2 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.about-card .eyebrow { margin: 0; font-size: 14px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
+.about-what { margin: 12px 0 0; font-size: 18px; line-height: 1.55; }
+.about-time { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r-control); background: var(--blue-soft); font-size: 16px; line-height: 1.5; }
+.about-photo { margin: 0; }
+.about-photo img { display: block; width: 100%; height: auto; border-radius: var(--r-control); }
+.about-photo figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.need-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.need-list li { display: grid; gap: 2px; padding: 14px 16px; background: var(--raised); border: var(--rule); border-radius: var(--r-control); }
+.need-list li span { font-size: 14px; color: var(--muted); }
+.hint-pic img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.hint-credit { margin: 4px 4px 0 !important; font-size: 12px !important; }
+.hint-credit a { color: inherit; }

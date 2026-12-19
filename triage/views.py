@@ -325,6 +325,8 @@ def hint_pictures() -> frozenset[str]:
 # why: the meter runs a bit past the hospital mark, so that mark isn't squashed against the end
 METER_MAX = engine.POINTS_FOR["hospital_now"] + 1
 COULD_BE_SHOWN = 4
+# why: below this share nothing is really ahead yet, and four equal bars read as "no idea" (it isn't sure yet)
+LEADS_AT = 0.3
 
 
 def meter_percent(points: int) -> int:
@@ -351,9 +353,15 @@ def thinking(check: engine.Check) -> dict:
             "hospital_at": meter_percent(engine.POINTS_FOR["hospital_now"]),
         },
         # why: before their first answer the list is a guess from nothing (e.g. "bump on the head" for a sore knee)
-        "could_be": could_be(check, before) if before else [],
+        "could_be": could_be(check, before) if before and leading(check) else [],
+        "started": bool(before),
         "ruled_out": ruled_out_since(check, before),
     }
+
+
+def leading(check: engine.Check) -> bool:
+    """True once one injury holds enough of the score to be worth showing as a guess."""
+    return max(engine.shares(check).values()) >= LEADS_AT
 
 
 def bar_widths(check: engine.Check) -> dict[str, int]:
@@ -419,11 +427,28 @@ def result(request):
             "advice_group": found.best.advice_group,
             "timer": content.timers().get(found.best.advice_group),
             "cut_advice": cut_advice(check, found),
+            "about": content.about().get(found.best.advice_group),
+            "photo": injury_photo(found.best.id, get_flow(request).get("category")),
             "warning_signs": warning_signs(found.best),
             "unsure_signs": engine.unsure_signs(check) if found.urgency == "home" else [],
             "stopped_early": stopped_early,
         },
     )
+
+
+# why: real photos (CC BY 4.0 datasets, see hint credits) only for injuries a calm photo can show well
+INJURY_PHOTOS = {
+    "scrape": "triage/photos/scrape.jpg", "cut_small": "triage/photos/cut_small.jpg", "cut_deep": "triage/photos/cut_gaping.jpg",
+    "bruise": "triage/photos/bruise.jpg", "burn_small": "triage/photos/burn_red.jpg", "burn_blister": "triage/photos/blister.jpg",
+    "insect_bite": "triage/photos/insect_bite.jpg",
+}
+
+def injury_photo(injury_id: str, category: str | None) -> str:
+    """The photo for the result page ("" = none)."""
+    # why: a small cut and a scrape share their advice, so the engine never asks which; after a fall it's usually a scrape
+    if injury_id == "cut_small" and category in content.WHERE_CATEGORIES:
+        injury_id = "scrape"
+    return INJURY_PHOTOS.get(injury_id, "")
 
 
 WOUND_GROUPS = ("wound_clean_cover", "wound_stitches", "wound_hospital", "puncture_care", "splinter_care")

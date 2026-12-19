@@ -74,6 +74,7 @@ Rules:
 - Be strict. Only use an id when the text says it directly. Don't guess, and leave things out when unsure.
 - "A little blood" is NOT the bleeding danger check; that one is only for blood pouring or spurting.
 - A big blister is not the same as a big burn; the burn size question is about the whole burn.
+- Coming off a bike, cycle, scooter or motorbike, or slipping or tripping, is "fell", even if they don't say "fell".
 - Words like "kaat liya" (bit), "jal gaya" (got burned), "gir gaya" (fell) and "kutta" (dog) are Hindi.
 
 Examples:

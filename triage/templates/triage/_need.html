@@ -1,0 +1,5 @@
+{% if about.need and not found.raised %}<section class="section">
+<h2>What you'll need</h2>
+<ul class="need-list">{% for item in about.need %}<li><strong>{{ item.item }}</strong>{% if item.brands %}<span>For example {{ item.brands }}</span>{% endif %}</li>{% endfor %}</ul>
+<p class="small gap-top"><a href="{% url 'triage:prepare' %}">See everything worth keeping at home</a></p>
+</section>{% endif %}
