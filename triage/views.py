@@ -66,6 +66,7 @@ def begin_questions(request, known_injury: str | None = None):
     if known_injury:
         check = engine.start(
             child=flow.get("child", False), known_injury=known_injury, given=flow.get("story_answers") or {},
+            ask_first=flow.get("story_ask_first") or [],
         )
     else:
         check = engine.start(
@@ -74,6 +75,7 @@ def begin_questions(request, known_injury: str | None = None):
             photo_scores=flow.get("photo_scores"),
             photo_sure=flow.get("photo_sure", False),
             ruled_out=ruled_out_for(flow),
+            ask_first=flow.get("story_ask_first") or [],
             # why: where_given only counts for the categories that ask "Where does it hurt?"
             # why: later wins: the category, then the place (a tap, or only the "yes" part when read from their words)
             given={
@@ -139,6 +141,7 @@ def what(request):
                 # counts: its "no"s (e.g. "not the nose") would close gates and hide warning signs nobody denied
                 where_given=story_place_given(found.place), where_place=found.place, place_from_story=bool(found.place),
                 story_danger=found.danger, story_bite=found.bite, story_answers=found.answers,
+                story_ask_first=found.ask_first,
                 from_story=bool(found.category),
             )
             return redirect("triage:danger")
@@ -326,7 +329,7 @@ def hint_pictures() -> frozenset[str]:
 METER_MAX = engine.POINTS_FOR["hospital_now"] + 1
 COULD_BE_SHOWN = 4
 # why: below this share nothing is really ahead yet, and four equal bars read as "no idea" (it isn't sure yet)
-LEADS_AT = 0.3
+LEADS_AT = 0.2
 
 
 def meter_percent(points: int) -> int:
@@ -418,6 +421,8 @@ def result(request):
         return redirect("triage:who")
     found = engine.result(check)
     stopped_early = engine.next_question(check) is not None
+    about = content.about().get(found.best.advice_group)
+    photo = injury_photo(found.best.id, get_flow(request).get("category"))
     return render(
         request,
         "triage/result.html",
@@ -427,8 +432,11 @@ def result(request):
             "advice_group": found.best.advice_group,
             "timer": content.timers().get(found.best.advice_group),
             "cut_advice": cut_advice(check, found),
-            "about": content.about().get(found.best.advice_group),
-            "photo": injury_photo(found.best.id, get_flow(request).get("category")),
+            "about": about,
+            "photo": photo,
+            # why: the note moves into the about card only when that card is shown, so it's never lost
+            "about_card": bool(about or photo),
+            "photo_credit": photo_credit(photo),
             "warning_signs": warning_signs(found.best),
             "unsure_signs": engine.unsure_signs(check) if found.urgency == "home" else [],
             "stopped_early": stopped_early,
@@ -437,6 +445,11 @@ def result(request):
 
 
 # why: real photos (CC BY 4.0 datasets, see hint credits) only for injuries a calm photo can show well
+# why: CC BY 4.0 needs a credit wherever a photo appears
+PHOTO_CREDITS = {
+    "wound": ("wound dataset", "https://universe.roboflow.com/w-afwxp/wound-ebsdw"),
+    "external": ("external injury dataset", "https://universe.roboflow.com/s-workspace-gj4hz/external-injury-final"),
+}
 INJURY_PHOTOS = {
     "scrape": "triage/photos/scrape.jpg", "cut_small": "triage/photos/cut_small.jpg", "cut_deep": "triage/photos/cut_gaping.jpg",
     "bruise": "triage/photos/bruise.jpg", "burn_small": "triage/photos/burn_red.jpg", "burn_blister": "triage/photos/blister.jpg",
@@ -449,6 +462,13 @@ def injury_photo(injury_id: str, category: str | None) -> str:
     if injury_id == "cut_small" and category in content.WHERE_CATEGORIES:
         injury_id = "scrape"
     return INJURY_PHOTOS.get(injury_id, "")
+
+
+def photo_credit(photo: str) -> tuple[str, str] | None:
+    """(dataset name, link) for a photo path, or None when there's no photo."""
+    if not photo:
+        return None
+    return PHOTO_CREDITS["external" if photo.endswith("insect_bite.jpg") else "wound"]
 
 
 WOUND_GROUPS = ("wound_clean_cover", "wound_stitches", "wound_hospital", "puncture_care", "splinter_care")

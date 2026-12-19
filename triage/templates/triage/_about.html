@@ -1,9 +1,10 @@
-{% load static person %}{% if about or photo %}<section class="about-card{% if photo %} with-photo{% endif %}">
-  {% if photo %}<figure class="about-photo"><img src="{% static photo %}" alt="" width="480" height="480"><figcaption>{{ "What it often looks like"|person:you }}</figcaption></figure>{% endif %}
+{% load static person %}{% if about_card %}<section class="about-card{% if photo and not found.raised %} with-photo{% endif %}">
+  {# why: when the advice is raised (a worse injury is possible), the reassuring description and photo would contradict it #}
+  {% if photo and not found.raised %}<figure class="about-photo"><img src="{% static photo %}" alt="Photo of a typical {{ found.best.name }}" width="480" height="480"><figcaption>What it often looks like. Photo: <a href="{{ photo_credit.1 }}" rel="noopener">{{ photo_credit.0 }}</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></figcaption></figure>{% endif %}
   <div>
     <p class="eyebrow">Most likely</p>
     <h2><a href="{% url 'triage:injury_page' found.best.id %}">{{ found.best.name }}</a></h2>
-    {% if about %}<p class="about-what">{{ about.what_it_is|person:you }}</p>{% endif %}
-    {% if advice.note and not found.raised %}<p class="about-time"><strong>How long it takes:</strong> {{ advice.note|person:you }}</p>{% endif %}
+    {% if about and not found.raised %}<p class="about-what">{{ about.what_it_is|person:you }}</p>{% endif %}
+    {% if advice.note and not found.raised %}<p class="about-time"><strong>Good to know:</strong> {{ advice.note|person:you }}</p>{% endif %}
   </div>
 </section>{% endif %}

@@ -278,6 +278,7 @@ def start(
     known_injury: str | None = None,
     ruled_out: list[str] | None = None,
     given: dict[str, str] | None = None,
+    ask_first: list[str] | None = None,
 ) -> Check:
     """Starting scores from what we already know."""
     injuries = load_content().injuries
@@ -287,7 +288,9 @@ def start(
         scores = {i: 1.0 if i == known_injury else KNOWN_OTHERS for i in injuries}
         # why: questions limited to a category (ask_in) need to know it, e.g. "bitten" for a dog bite
         category = category or injuries[known_injury].categories[0]
-        start_with = {"child": child, "known_injury": known_injury, "category": category, "given": given}
+        start_with = {
+            "child": child, "known_injury": known_injury, "category": category, "given": given, "ask_first": ask_first,
+        }
         check = Check(child=child, scores=scores, start_with=start_with)
         for question_id, reply in (given or {}).items():
             answer(check, question_id, reply)
@@ -308,7 +311,7 @@ def start(
         scores[injury.id] = score
     start_with = {
         "category": category, "child": child, "photo_scores": photo_scores, "photo_sure": photo_sure,
-        "ruled_out": ruled_out, "given": given,
+        "ruled_out": ruled_out, "given": given, "ask_first": ask_first,
     }
     check = Check(child=child, scores=rescaled(scores), start_with=start_with)
     # why: answers the category already implies (e.g. "Cut" means "yes, there's a cut") aren't asked again
@@ -326,6 +329,11 @@ def next_question(check: Check) -> Question | None:
     # why: once warning signs say "hospital now", more questions can't change what they should do
     if urgency_from_points(check.points) == "hospital_now":
         return None
+
+    # 0. warning signs their own words seemed to mention, so they confirm them before anything else
+    for question_id in check.start_with.get("ask_first") or []:
+        if question_id not in check.answers and question_id in load_content().questions:
+            return load_content().questions[question_id]
 
     # 1. warning signs first (safety beats asking fewer questions)
     for question in questions:

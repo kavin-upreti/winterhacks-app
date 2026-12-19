@@ -605,17 +605,19 @@ class UnderstandRulesTests(TestCase):
             ' "answers": {"big_cut": "no", "deep_or_face": "yes", "scrape_q": "no", "nope": "yes", "dirty": "maybe"}}'
         )
         self.assertEqual(found.danger, ["bleeding"])  # unknown ids are dropped
-        # a warning sign is only taken as "yes"; plain questions may be "no"
-        self.assertEqual(found.answers, {"deep_or_face": "yes", "scrape_q": "no"})
+        # a warning sign is never counted from their words, only asked first; plain questions may be "no"
+        self.assertEqual(found.answers, {"scrape_q": "no"})
+        self.assertEqual(found.ask_first, ["deep_or_face"])
 
     def test_drops_answers_from_another_category(self):
         found = understand.checked('{"category": "bitten", "bite": "dog_bite", "answers": {"deep_or_face": "yes", "bite_deep": "yes"}}')
-        self.assertEqual(found.answers, {"bite_deep": "yes"})
+        self.assertEqual((found.answers, found.ask_first), ({}, ["bite_deep"]))
 
     def test_gate_questions_must_be_tapped(self):
         # why: "sun": "yes" would hide the big-burn and face-burn warning signs
         found = understand.checked('{"category": "burned", "answers": {"sun": "yes", "blisters": "yes", "burn_deep": "yes"}}')
-        self.assertEqual(found.answers, {"burn_deep": "yes"})  # sun and blisters both open other questions
+        # sun and blisters both open other questions; burn_deep is a warning sign, so it's asked first, not counted
+        self.assertEqual((found.answers, found.ask_first), ({}, ["burn_deep"]))
 
     def test_odd_shapes_are_unreadable_not_a_crash(self):
         for reply in ('{"category": ["cut"]}', '{"category": "cut", "danger": 5}', '{"category": "cut", "danger": [{}]}'):
@@ -657,6 +659,17 @@ class UnderstandRulesTests(TestCase):
         self.client.post(reverse("triage:danger"), no_danger)
         self.client.post(reverse("triage:where"), {"place": "leg"})
         self.assertRedirects(self.client.post(reverse("triage:danger"), no_danger), reverse("triage:where"))
+
+    def test_a_warning_sign_from_their_words_is_asked_first_not_counted(self):
+        reply = '{"category": "fell", "danger": [], "place": "arm", "answers": {"deep_or_face": "yes"}}'
+        with patch("triage.understand.ask_model", return_value=reply):
+            self.client.post(reverse("triage:who"), {"who": "me"})
+            self.client.post(reverse("triage:what"), {"story": "hurt my elbow cycling, hurts a lot"})
+        page = self.client.get(reverse("triage:danger"))
+        self.client.post(reverse("triage:danger"), dict.fromkeys([c.id for c in page.context["checks"]], "no"))
+        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        self.assertEqual(self.client.session["check"]["points"], 0)
+        self.assertEqual(self.client.get(reverse("triage:question")).context["question"].id, "deep_or_face")
 
     def test_rejects_long_text_without_calling_aws(self):
         with patch("triage.understand.ask_model") as ask:
@@ -720,6 +733,34 @@ class PrepareTests(TestCase):
         self.assertContains(page, "1800 116 117")
         self.assertEqual(len(page.context["kit"]) + len(page.context["medicines"]), len(content.kit()))
         self.assertTrue(all(item.source.startswith("https://") for item in content.kit()))
+
+
+class ResultCardTests(TestCase):
+    """The "what it is" card on the result page."""
+
+    def result_for(self, injury: str, given: dict | None = None, points: int = 0) -> str:
+        from dataclasses import asdict
+        self.client.post(reverse("triage:who"), {"who": "me"})
+        check = engine.start(known_injury=injury, given=given)
+        check.points = points
+        from django.conf import settings
+        session = self.client.session
+        session["check"] = asdict(check)
+        session.save()
+        # why: signed-cookie sessions live in the cookie itself, so the saved session has to be put back in it
+        self.client.cookies[settings.SESSION_COOKIE_NAME] = session.session_key
+        return self.client.get(reverse("triage:result")).content.decode()
+
+    def test_a_note_without_an_about_card_still_shows(self):
+        # why: wound_infected has no about.csv row; its "go to a hospital if..." note must not vanish
+        page = self.result_for("wound_infected")
+        self.assertIn("Go to a hospital straight away if you get a high fever", page)
+
+    def test_raised_advice_hides_the_reassuring_description(self):
+        page = self.result_for("insect_bite", points=6)
+        self.assertIn("Go to a hospital now", page)
+        self.assertNotIn("Most are harmless", page)
+        self.assertNotIn("about-photo", page)
 
 
 class HindiTests(TestCase):

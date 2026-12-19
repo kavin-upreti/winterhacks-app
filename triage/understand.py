@@ -1,8 +1,10 @@
 """Read what happened in the user's own words with Amazon Bedrock (Nova 2 Lite), and turn it into OUR answers.
 
 The model never writes advice. It only picks from our own lists (categories, danger checks, bites, questions),
-and we check every id it returns. Safety rule: it can only make the advice MORE careful, never less:
-  * danger checks and warning signs are only taken as "yes" (not mentioned is not the same as "no")
+and we check every id it returns. Safety rules:
+  * danger checks it finds start ticked on the danger screen, where the person confirms every answer
+  * a warning sign it finds is never counted on its own: that question is asked FIRST, so the person confirms it
+    (a made-up "deep cut on the palm" must not send someone to hospital, and a real "nose bleeding a lot" is asked)
   * plain questions (seriousness 0) may be "yes" or "no", because they only help tell injuries apart
 The text is sent once and never saved.
 """
@@ -33,6 +35,7 @@ class Understood:
     bite: str | None = None  # the bite or sting injury id, when the text names what bit them
     answers: dict[str, str] = field(default_factory=dict)  # question id -> "yes" / "no"
     place: str | None = None  # the "Where does it hurt?" choice, when the text says where (e.g. "knee" -> leg)
+    ask_first: list[str] = field(default_factory=list)  # warning signs the text seems to mention: asked first
 
 
 @cache
@@ -165,8 +168,10 @@ def pick_known_ids(reply: dict) -> Understood:
             # why: a gate question (e.g. "is it from the sun?") decides which warning signs get asked, so it must be tapped
             if question_id in gate_questions():
                 continue
-            # why: a warning sign the text doesn't confirm must still be asked, so only "yes" counts
-            if question.seriousness and value != engine.YES:
+            # why: the person confirms a warning sign themselves; the model only moves it to the front
+            if question.seriousness:
+                if value == engine.YES:
+                    understood.ask_first.append(question_id)
                 continue
             understood.answers[question_id] = value
     return understood

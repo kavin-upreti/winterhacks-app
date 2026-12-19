@@ -1,13 +1,13 @@
 advice_group,what_it_is,need
 wound_clean_cover,"The top layer of skin is cut or rubbed off. It may bleed a little and sting. Small cuts and scrapes heal well on their own if they're kept clean and covered.",plasters|dressings|paracetamol
-wound_stitches,"A cut that's long or gaping heals better, and leaves less of a scar, when a doctor closes it with stitches, glue or strips. Until then, keep pressing and keep it covered.",dressings|tape|gloves
+wound_stitches,"A cut that's long or gaping heals better, and leaves less of a scar, when a doctor closes it with stitches, glue or strips. Until then, press on it until the bleeding stops and keep it covered.",dressings|tape|gloves
 bruise_care,"A knock broke tiny blood vessels under the skin, and the blood shows through. It starts red or purple, then turns blue, green and yellow as it heals.",ice_pack|paracetamol
 sprain_care,"The tough bands that hold a joint together got stretched or torn when it twisted or bent the wrong way. It swells, can bruise, and hurts to move or put weight on.",ice_pack|bandage|paracetamol|ibuprofen|diclofenac_gel
-broken_care,"The bone may be cracked or broken. Only an X-ray can tell for sure. Keeping it still stops it getting worse on the way to the doctor.",bandage|ice_pack|paracetamol
-burn_cool_cover,"Only the top layer of skin is burned: it's red, sore and dry, with no blisters. Cool water in the first few minutes makes the biggest difference.",cling_film|paracetamol
+broken_care,"The bone may be cracked or broken. Only an X-ray can tell for sure. Keeping it still stops it getting worse on the way to the doctor.",bandage|ice_pack
+burn_cool_cover,"Only the top layer of skin is burned: it's red, sore and dry, with no blisters. Cooling it under running water straight away, for the full 20 minutes, makes the biggest difference.",cling_film|paracetamol
 burn_blister_care,"The burn went a bit deeper, so the skin made blisters to protect itself. The blisters keep germs out, so leave them closed.",cling_film|dressings|paracetamol
 sunburn_care,"Too much sun burned the top layer of skin. It's red, hot and sore, and may peel after a few days.",paracetamol|ibuprofen
-splinter_care,"A small piece of wood, glass or metal is stuck just under the skin. Small ones can usually come out at home.",tweezers|plasters
+splinter_care,"A small piece of wood or a thorn is stuck just under the skin. Small ones can usually come out at home. Glass needs a doctor.",tweezers|plasters
 insect_bite_care,"A small red lump that itches or stings, from a mosquito, ant, flea or similar. Most are harmless and settle on their own.",antihistamine|ice_pack
 sting_care,"Bee and wasp stings hurt, go red and swell. A bee often leaves its stinger behind in the skin.",ice_pack|antihistamine|paracetamol
 head_bump_care,"A knock to the head that left a lump, bruise or headache, but none of the warning signs. Most are not serious.",ice_pack|paracetamol

@@ -47,10 +47,26 @@ class Command(BaseCommand):
         yield who_client.get(reverse("triage:what") + "?unsure=1").content.decode()
         for injury in engine.load_content().injuries:
             yield plain.get(reverse("triage:injury_page", args=[injury])).content.decode()
+        yield from self.parts()
         for who in ("me", "someone", "child"):
             for category in content.categories():
                 for run in range(ANSWER_RUNS):
                     yield from self.check_path(who, category, rng, danger_yes=run == 0)
+
+    def parts(self):
+        """Texts random check paths may never reach: every hint picture and every "what it is" line."""
+        from django.template.loader import render_to_string
+
+        from triage import views
+        from triage.wording import person
+
+        for hint in sorted(views.hint_pictures()):
+            yield render_to_string(f"triage/hints/{hint}.html")
+        for about in content.about().values():
+            for you in (True, False):
+                yield f"<p>{person(about.what_it_is, you)}</p>"
+        yield render_to_string("triage/_about.html", {"about_card": True, "photo": "triage/photos/bruise.jpg",
+                                                       "found": engine.result(engine.start(known_injury="bruise")), "photo_credit": views.PHOTO_CREDITS["wound"]})
 
     def check_path(self, who: str, category: str, rng: random.Random, danger_yes: bool):
         """One check from start to the advice, answering at random. Yields each page's HTML."""
