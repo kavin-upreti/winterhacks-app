@@ -43,7 +43,7 @@ class Command(BaseCommand):
         """The HTML of every page and of many check paths."""
         rng = random.Random(7)  # why: the same paths every run, so runs are repeatable
         plain = Client()
-        for name in ("home", "who", "injury_list", "myths", "prepare", "guess"):
+        for name in ("home", "who", "injury_list", "myths", "prepare", "guess", "how"):
             yield plain.get(reverse(f"triage:{name}")).content.decode()
         who_client = Client()
         who_client.post(reverse("triage:who"), {"who": "me"})
@@ -72,8 +72,8 @@ class Command(BaseCommand):
         from triage import views as triage_views
         yield "".join(f"<strong>{words}</strong>" for words in triage_views.STORY_ANSWER_WORDS.values())
         yield '<p class="eyebrow">You mentioned something like this. Please check it.</p>'
-        yield render_to_string("triage/_about.html", {"about_card": True, "photo": "triage/photos/bruise.jpg",
-                                                       "found": engine.result(engine.start(known_injury="bruise")), "photo_credit": views.PHOTO_CREDITS["wound"]})
+        yield render_to_string("triage/_about.html", {"about_card": True, "photo": content.photos()["bruise"][0],
+                                                       "found": engine.result(engine.start(known_injury="bruise"))})
 
     def part_texts(self):
         """Every sentence with a body part filled in ("your ankle"), since Hindi is looked up by whole sentence."""

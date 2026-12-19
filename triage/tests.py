@@ -799,7 +799,11 @@ class BodyPartTests(TestCase):
         self.start_story('{"category": "fell", "place": "leg", "part": "ankle", "side": "left", "answers": {}}')
         page = self.client.get(reverse("triage:injury_page", args=["sprain"])).content.decode()
         self.assertIn("Rest it,", page)
-        self.assertNotIn("ankle", page.split("<main")[1] if "<main" in page else page)
+        main = page.split("<main")[1] if "<main" in page else page
+        # why: the guide's own sourced text may say "ankles"; what must never appear is the person's own part
+        self.assertNotIn("your ankle", main)
+        self.assertNotIn("left ankle", main)
+        self.assertNotIn("their ankle", main)
 
     def test_every_part_sentence_has_hand_written_hindi(self):
         from triage import hindi, hindi_parts
@@ -836,7 +840,7 @@ class ResultCardTests(TestCase):
     def test_a_note_without_an_about_card_still_shows(self):
         # why: wound_infected has no about.csv row; its "go to a hospital if..." note must not vanish
         page = self.result_for("wound_infected")
-        self.assertIn("Go to a hospital straight away if you get a high fever", page)
+        self.assertIn("Go to a hospital straight away if you get a very high temperature", page)
 
     def test_raised_advice_hides_the_reassuring_description(self):
         page = self.result_for("insect_bite", points=6)
@@ -884,23 +888,56 @@ class HindiTests(TestCase):
 
 
 class GuessGameTests(TestCase):
-    def test_every_puzzle_is_fair_and_in_gate_order(self):
+    def test_every_question_splits_the_cards_and_never_says_both(self):
         from triage import games
         data = engine.load_content()
-        for seed in range(20):
-            for puzzle in games.puzzles(seed):
-                ids = [clue.question_id for clue in puzzle.clues]
-                for option in puzzle.options:
-                    if option.id != puzzle.answer.id:
-                        rival = data.injuries[option.id]
-                        self.assertTrue(any(games.rules_out(data, rival, c.question_id, c) for c in puzzle.clues), (puzzle.answer.id, rival.id))
-                for index, clue in enumerate(puzzle.clues):
-                    gate = data.questions[clue.question_id].only_if
-                    self.assertTrue(gate is None or gate[0] in ids[:index], clue.question_id)
+        for ask in games.category_asks(data) + games.question_asks(data):
+            self.assertTrue(ask.yes and ask.no, ask.id)
+            self.assertFalse(set(ask.yes) & set(ask.no), ask.id)
 
-    def test_guess_page_lists_puzzles(self):
+    def test_a_follow_up_question_only_answers_for_injuries_it_would_be_asked_about(self):
+        from triage import games
+        data = engine.load_content()
+        for ask in games.question_asks(data):
+            question = data.questions[ask.id]
+            for injury_id in (*ask.yes, *ask.no):
+                self.assertTrue(games.gate_open(data, injury_id, question), (ask.id, injury_id))
+
+    def test_guess_page_has_cards_questions_and_secrets(self):
         page = self.client.get(reverse("triage:guess"))
-        self.assertContains(page, "data-puzzle")
+        self.assertContains(page, "data-card=")
+        self.assertContains(page, "data-ask=")
+        secrets = page.context["secrets"].split()
+        cards = {entry["injury"].id for entry in page.context["cards"]}
+        self.assertGreaterEqual(len(secrets), 20)
+        self.assertTrue(set(secrets) <= cards)
+
+
+class SourcesAndPhotosTests(TestCase):
+    def test_every_source_listed_is_really_used(self):
+        # why: the data page lists every source; one that backs no line would be a false citation
+        used = {line.source.key for advice in content.advice().values() for line in (*advice.do, *advice.dont)}
+        used |= {advice.note.source.key for advice in content.advice().values() if advice.note}
+        used |= {line.source.key for sections in content.guide().values() for lines in sections.values() for line in lines}
+        used |= {about.what_it_is.source.key for about in content.about().values()}
+        self.assertEqual(set(content.sources()) - used, set())
+
+    def test_every_photo_file_exists_and_is_credited(self):
+        from django.contrib.staticfiles import finders
+        for injury_id, photos in content.photos().items():
+            for photo in photos:
+                self.assertIsNotNone(finders.find(photo.file), photo.file)
+                self.assertTrue(photo.credit and photo.licence and photo.page.startswith("https://"), photo.file)
+
+    def test_data_page_shows_the_honest_score(self):
+        page = self.client.get(reverse("triage:how"))
+        self.assertContains(page, "graded honestly")
+        self.assertContains(page, "93%")  # the leaky first score, told as a mistake we caught
+
+    def test_guide_page_lists_every_injury(self):
+        page = self.client.get(reverse("triage:injury_list"))
+        for injury_id in engine.load_content().injuries:
+            self.assertContains(page, f'id="{injury_id}"')
 
 
 class WhatUnsureTests(TestCase):

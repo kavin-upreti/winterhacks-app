@@ -1,0 +1,1 @@
+{% if sources %}<p class="source">Sources: {% for s in sources %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.publisher }}, {{ s.title|lower|capfirst }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}

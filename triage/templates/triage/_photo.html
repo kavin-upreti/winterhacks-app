@@ -1,0 +1,7 @@
+{% load static %}<figure class="photo{% if photo.graphic %} graphic{% endif %}"{% if photo.graphic %} data-graphic{% endif %}>
+  <div class="photo-frame">
+    <img src="{% static photo.file %}" alt="{{ photo.caption }}" loading="lazy">
+    {% if photo.graphic %}<button type="button" class="reveal" data-reveal-photo hidden>This photo shows a real wound. Tap to see it.</button>{% endif %}
+  </div>
+  <figcaption>{{ photo.caption }} <span class="credit">Photo: <a href="{{ photo.page }}" target="_blank" rel="noopener">{{ photo.credit }}</a>, <a href="{{ photo.licence_url }}" target="_blank" rel="noopener">{{ photo.licence }}</a></span></figcaption>
+</figure>

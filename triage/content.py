@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
 
 from triage.engine import load_content, read_csv
 from triage.wording import check_placeholders
@@ -79,45 +80,129 @@ def danger_checks_for(category: str) -> list[DangerCheck]:
     return [check for check in danger_checks() if "*" in check.categories or category in check.categories]
 
 
-STEP_KINDS = ("do", "dont", "note", "source")
+@dataclass(frozen=True)
+class Source:
+    """One official page our medical lines come from (sources.csv)."""
+
+    key: str
+    short: str  # the label shown next to a line, e.g. "NHS" or "St John"
+    publisher: str
+    title: str
+    url: str
+
+
+@cache
+def sources() -> dict[str, Source]:
+    found = {}
+    for row in read_csv("sources.csv"):
+        if not row["url"].startswith("https://") or row["key"] in found:
+            raise ValueError(f"sources.csv: {row['key']!r} needs an https link and a unique key")
+        found[row["key"]] = Source(row["key"], row["short"], row["publisher"], row["title"], row["url"])
+    return found
+
+
+def source_for(key: str, where: str) -> Source:
+    """The source behind a line. why: fail loudly, so no medical line can ship without one."""
+    found = sources().get(key)
+    if found is None:
+        raise ValueError(f"{where}: unknown or missing source {key!r} (add it to sources.csv)")
+    return found
+
+
+class Step(str):
+    """One line of advice that remembers where it comes from (step.source).
+
+    why: a str subclass, so every place that already treats a step as plain text (templates, speech, tests) keeps working
+    """
+
+    source: Source
+
+    def __new__(cls, text: str, source: Source) -> "Step":
+        step = super().__new__(cls, text)
+        step.source = source
+        return step
+
+
+def unique_sources(steps) -> tuple[Source, ...]:
+    """The sources behind these lines, each once, in the order they first appear."""
+    return tuple(dict.fromkeys(step.source for step in steps if isinstance(step, Step)))
+
+
+STEP_KINDS = ("do", "dont", "note")
 
 
 @dataclass(frozen=True)
 class Advice:
     """What to do for one advice group (e.g. every small burn), shown on the result and injury pages."""
 
-    do: tuple[str, ...]
-    dont: tuple[str, ...]
-    note: str
-    source: str  # the main source
-    also_from: str = ""  # a second source, for a step the main one doesn't cover ("" = none)
+    do: tuple[Step, ...]
+    dont: tuple[Step, ...]
+    note: Step | str  # "" when the group has no note
+    sources: tuple[Source, ...]  # every source behind the lines above
+
+    @property
+    def source(self) -> str:
+        """The main source's link (the first step's)."""
+        return self.sources[0].url
 
 
 @cache
 def advice() -> dict[str, Advice]:
     """steps.csv, grouped by advice group. Groups with no rows yet simply have no entry."""
     groups = {injury.advice_group for injury in load_content().injuries.values()}
-    collected: dict[str, dict[str, list[str]]] = {}
+    collected: dict[str, dict[str, list[Step]]] = {}
     for number, row in enumerate(read_csv("steps.csv"), start=2):
         group, kind, text = row["advice_group"], row["kind"], row["text"].strip()
+        where = f"steps.csv line {number}"
         # why: fail loudly, so a typo never silently drops a first-aid step
         if group not in groups:
-            raise ValueError(f"steps.csv line {number}: unknown advice group {group!r}")
+            raise ValueError(f"{where}: unknown advice group {group!r}")
         if kind not in STEP_KINDS:
-            raise ValueError(f"steps.csv line {number}: kind must be one of {STEP_KINDS}, not {kind!r}")
+            raise ValueError(f"{where}: kind must be one of {STEP_KINDS}, not {kind!r}")
         if not text:
-            raise ValueError(f"steps.csv line {number}: empty text")
-        check_placeholders(text, f"steps.csv line {number}")
-        collected.setdefault(group, {kind: [] for kind in STEP_KINDS})[kind].append(text)
+            raise ValueError(f"{where}: empty text")
+        check_placeholders(text, where)
+        step = Step(text, source_for(row["source"], where))
+        collected.setdefault(group, {kind: [] for kind in STEP_KINDS})[kind].append(step)
     result = {}
     for group, kinds in collected.items():
-        if not kinds["do"] or len(kinds["note"]) > 1 or len(kinds["source"]) not in (1, 2):
-            raise ValueError(f"steps.csv: {group} needs at least one 'do' step, one or two sources and at most one note")
-        sources = kinds["source"]
-        result[group] = Advice(
-            tuple(kinds["do"]), tuple(kinds["dont"]), "".join(kinds["note"]), sources[0], sources[1] if len(sources) > 1 else "",
-        )
+        if not kinds["do"] or len(kinds["note"]) > 1:
+            raise ValueError(f"steps.csv: {group} needs at least one 'do' step and at most one note")
+        every = kinds["do"] + kinds["dont"] + kinds["note"]
+        result[group] = Advice(tuple(kinds["do"]), tuple(kinds["dont"]), kinds["note"][0] if kinds["note"] else "", unique_sources(every))
     return result
+
+
+# why: the order and headings of the deeper sections on each injury's guide page
+GUIDE_SECTIONS = {
+    "looks": "How to tell",
+    "heal": "Healing and aftercare",
+    "care": "Who needs extra care",
+    "prevent": "How to prevent it",
+    "know": "Good to know",
+}
+
+
+@cache
+def guide() -> dict[str, dict[str, tuple[Step, ...]]]:
+    """guide.csv: the deeper sections per injury, {injury id: {section: lines}}. A row can list several injuries."""
+    injuries = load_content().injuries
+    collected: dict[str, dict[str, list[Step]]] = {}
+    for number, row in enumerate(read_csv("guide.csv"), start=2):
+        where = f"guide.csv line {number}"
+        ids = [i for i in row["injuries"].split("|") if i]
+        if not ids or (unknown := [i for i in ids if i not in injuries]):
+            raise ValueError(f"{where}: unknown or missing injuries {row['injuries']!r}")
+        if row["section"] not in GUIDE_SECTIONS or not row["text"].strip():
+            raise ValueError(f"{where}: section must be one of {tuple(GUIDE_SECTIONS)}, with text")
+        check_placeholders(row["text"], where)
+        step = Step(row["text"].strip(), source_for(row["source"], where))
+        for injury_id in ids:
+            collected.setdefault(injury_id, {}).setdefault(row["section"], []).append(step)
+    return {
+        injury_id: {section: tuple(sections[section]) for section in GUIDE_SECTIONS if section in sections}
+        for injury_id, sections in collected.items()
+    }
 
 
 WHERE_CATEGORIES = ("fell", "hit")  # categories that ask "Where does it hurt?" before the questions
@@ -230,7 +315,7 @@ def kit() -> list[KitItem]:
 class About:
     """The "what is this?" part of a result: a plain description and what they'll need from home."""
 
-    what_it_is: str
+    what_it_is: Step
     need: tuple[KitItem, ...]
 
 
@@ -248,5 +333,41 @@ def about() -> dict[str, About]:
         need_ids = [i for i in (row.get("need") or "").split("|") if i]
         if unknown := [i for i in need_ids if i not in items]:
             raise ValueError(f"about.csv: {group} needs unknown kit items {unknown}")
-        found[group] = About(row["what_it_is"].strip(), tuple(items[i] for i in need_ids))
+        what_it_is = Step(row["what_it_is"].strip(), source_for(row["source"], f"about.csv: {group}"))
+        found[group] = About(what_it_is, tuple(items[i] for i in need_ids))
     return found
+
+
+@dataclass(frozen=True)
+class Photo:
+    """A real photo for an injury's guide page, with its credit and licence (photos.csv)."""
+
+    file: str  # under static/, e.g. "triage/photos/bruise.jpg"
+    caption: str
+    credit: str  # who made it
+    licence: str  # e.g. "CC BY-SA 4.0"
+    licence_url: str
+    page: str  # where it came from
+    graphic: bool  # why: blurred until tapped, so nobody sees a wound they didn't choose to see
+
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+@cache
+def photos() -> dict[str, tuple[Photo, ...]]:
+    """photos.csv by injury id, in the order listed (the first is the main one)."""
+    injuries = load_content().injuries
+    found: dict[str, list[Photo]] = {}
+    for number, row in enumerate(read_csv("photos.csv"), start=2):
+        if row["injury"] not in injuries or not row["page"].startswith("https://") or not row["licence"]:
+            raise ValueError(f"photos.csv line {number}: needs a known injury, a licence and an https source page")
+        if not row["licence_url"].startswith("https://") or row["graphic"] not in ("yes", "no"):
+            # why: a typo like "Yes" would silently show a wound unblurred
+            raise ValueError(f"photos.csv line {number}: licence_url must be https and graphic must be yes or no")
+        if not (STATIC_DIR / row["file"]).is_file():
+            raise ValueError(f"photos.csv line {number}: {row['file']} is not in triage/static/")
+        found.setdefault(row["injury"], []).append(Photo(
+            row["file"], row["caption"], row["credit"], row["licence"], row["licence_url"], row["page"], row["graphic"] == "yes",
+        ))
+    return {injury: tuple(items) for injury, items in found.items()}

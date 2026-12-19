@@ -2,17 +2,42 @@
 {% load person %}
 {% block title %}First-aid guide · Patti{% endblock %}
 {% block content %}
-<h1>First-aid guide</h1>
-<p class="lead gap-top">Every injury Patti knows: what to do, what not to do, and when to see a doctor. The level next to each one is for an adult; children sometimes need more care.</p>
-<nav class="jump" aria-label="Kinds of injury">{% for category, injuries in groups %}<a href="#{{ category.id }}">{{ category.label }}</a>{% endfor %}</nav>
+<header class="guide-head">
+  <h1>First-aid guide</h1>
+  <p class="lead gap-top">All {{ injury_count }} injuries Patti knows, on one page: what they look like, what to do, how they heal, and who needs extra care. Every line links to the official page it comes from.</p>
+  <label class="guide-search" hidden data-guide-search-wrap><span class="visually-hidden">Find an injury</span><input type="search" placeholder="Find an injury, like “burn” or “dog”" data-guide-search autocomplete="off"></label>
+  <nav class="jump" aria-label="Kinds of injury">{% for category, entries in groups %}<a href="#{{ category.id }}">{{ category.label }}</a>{% endfor %}</nav>
+</header>
+<p class="note" data-guide-none hidden>Nothing matches that. Try a simpler word, like “cut”.</p>
 
-{% for category, injuries in groups %}
-<section class="group" id="{{ category.id }}">
+{% for category, entries in groups %}
+<section class="group" id="{{ category.id }}" data-guide-group>
   <div class="group-head">
     <h2>{{ category.label }}</h2>
-    <div class="do-now"><h3 class="visually-hidden">Do this first</h3><p>{{ category.do_now|person:False }}</p></div>
+    <p class="do-now"><strong>Do this first:</strong> {{ category.do_now|person:False }}</p>
   </div>
-  <ul class="rows">{% for injury in injuries %}<li><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}<span class="{{ injury.urgency }}">{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></a></li>{% endfor %}</ul>
+  {% for entry in entries %}{% with injury=entry.injury advice=entry.advice %}
+  <article class="guide-entry" id="{{ injury.id }}" data-guide-entry data-words="{{ injury.name|lower }} {{ category.label|lower }}">
+    <header class="entry-head">
+      <h3><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a></h3>
+      <span class="level {{ injury.urgency }}">{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span>
+      {% if injury.child_urgency != injury.urgency %}<span class="small muted">For a child: {% with level=injury.child_urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span>{% endif %}
+    </header>
+    <div class="entry-body">
+      <div class="entry-look">
+        {% for photo in entry.photos %}{% include "triage/_photo.html" %}{% endfor %}
+        {% if entry.about %}<p class="about-what">{{ entry.about.what_it_is|person:False }} {% include "triage/_cite.html" with s=entry.about.what_it_is.source %}</p>{% endif %}
+      </div>
+      <div class="entry-text">
+        {% if advice %}<section class="more-section"><h3>What to do</h3><ol class="steps">{% for step in advice.do %}<li>{{ step|person:False }} {% include "triage/_cite.html" with s=step.source %}</li>{% endfor %}</ol></section>
+        {% if advice.dont %}<section class="more-section dont"><h3>Don't</h3><ul class="plain">{% for step in advice.dont %}<li>{{ step|person:False }} {% include "triage/_cite.html" with s=step.source %}</li>{% endfor %}</ul></section>{% endif %}
+        {% if advice.note %}<p class="note">{{ advice.note|person:False }} {% include "triage/_cite.html" with s=advice.note.source %}</p>{% endif %}{% endif %}
+        {% with you=False %}{% include "triage/_injury_more.html" with sections=entry.sections %}{% endwith %}
+        {% include "triage/_sources.html" with sources=entry.sources %}
+      </div>
+    </div>
+  </article>
+  {% endwith %}{% endfor %}
 </section>
 {% endfor %}
 {% endblock %}

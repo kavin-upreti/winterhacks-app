@@ -10,6 +10,6 @@ sprain_care,20,Keep the wrapped ice pack on,20 minutes done. Take the ice pack o
 broken_care,20,Keep the wrapped ice pack on,20 minutes done. Take the ice pack off now.
 black_eye_care,20,Keep the wrapped ice around the eye,20 minutes done. Take the ice off now.
 body_knock_care,20,Keep the wrapped cold pack on,20 minutes done. Take the cold pack off now.
-face_knock_care,20,Keep the wrapped cold pack on,20 minutes done. Take the cold pack off now.
+face_knock_care,15,Keep the wrapped cold pack on,15 minutes done. Take the cold pack off now.
 insect_bite_care,20,Keep the wrapped ice pack or cold cloth on,20 minutes done. Take it off now.
 sting_care,20,Keep the wrapped ice pack or cold cloth on,20 minutes done. Take it off now.

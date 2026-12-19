@@ -5,6 +5,7 @@ Progress lives in the visitor's session (a temporary per-browser memory): no acc
   session["check"] = the akinator's state (engine.Check as a plain dict)
 """
 
+import json
 import logging
 from dataclasses import asdict
 from functools import cache
@@ -476,7 +477,6 @@ def result(request):
             # why: the extra cut box may be a cut somewhere else, so it never names the part
             "you_plain": wording.Speaker(flow.get("who") == "me"),
             "listen_with_part": bool(part),
-            "photo_credit": photo_credit(photo),
             "warning_signs": warning_signs(found.best),
             "unsure_signs": engine.unsure_signs(check) if found.urgency == "home" else [],
             "stopped_early": stopped_early,
@@ -484,31 +484,13 @@ def result(request):
     )
 
 
-# why: real photos (CC BY 4.0 datasets, see hint credits) only for injuries a calm photo can show well
-# why: CC BY 4.0 needs a credit wherever a photo appears
-PHOTO_CREDITS = {
-    "wound": ("wound dataset", "https://universe.roboflow.com/w-afwxp/wound-ebsdw"),
-    "external": ("external injury dataset", "https://universe.roboflow.com/s-workspace-gj4hz/external-injury-final"),
-}
-INJURY_PHOTOS = {
-    "scrape": "triage/photos/scrape.jpg", "cut_small": "triage/photos/cut_small.jpg", "cut_deep": "triage/photos/cut_gaping.jpg",
-    "bruise": "triage/photos/bruise.jpg", "burn_small": "triage/photos/burn_red.jpg", "burn_blister": "triage/photos/blister.jpg",
-    "insect_bite": "triage/photos/insect_bite.jpg",
-}
-
-def injury_photo(injury_id: str, category: str | None) -> str:
-    """The photo for the result page ("" = none)."""
+def injury_photo(injury_id: str, category: str | None) -> content.Photo | None:
+    """The main photo for the result page (None = no photo). Credits and licences live in photos.csv."""
     # why: a small cut and a scrape share their advice, so the engine never asks which; after a fall it's usually a scrape
     if injury_id == "cut_small" and category in content.WHERE_CATEGORIES:
         injury_id = "scrape"
-    return INJURY_PHOTOS.get(injury_id, "")
-
-
-def photo_credit(photo: str) -> tuple[str, str] | None:
-    """(dataset name, link) for a photo path, or None when there's no photo."""
-    if not photo:
-        return None
-    return PHOTO_CREDITS["external" if photo.endswith("insect_bite.jpg") else "wound"]
+    found = content.photos().get(injury_id, ())
+    return found[0] if found else None
 
 
 WOUND_GROUPS = ("wound_clean_cover", "wound_stitches", "wound_hospital", "puncture_care", "splinter_care")
@@ -636,12 +618,45 @@ def myths(request):
 
 
 def guess(request):
-    """Guess the injury: Patti's questions in reverse (see games.py)."""
-    return render(request, "triage/guess.html", {"puzzles": games.puzzles(), "max_clues": games.MAX_CLUES})
+    """Guess the injury: the player asks Patti's questions and turns cards down (see games.py)."""
+    data = engine.load_content()
+    injuries = [injury for injury in data.injuries.values() if injury.categories]
+    asks = games.category_asks(data) + games.question_asks(data)
+    return render(request, "triage/guess.html", {
+        "cards": [injury_entry(injury) for injury in injuries],
+        "asks": asks,
+        "secrets": " ".join(games.playable(asks, injuries)),
+        "board_size": games.BOARD_SIZE,
+    })
 
 
 def injury_list(request):
-    return render(request, "triage/injury_list.html", {"groups": guide_groups()})
+    """The full first-aid guide: every injury on one page, with its photos, steps and sources."""
+    groups = [(category, [injury_entry(i) for i in injuries]) for category, injuries in guide_groups()]
+    return render(request, "triage/injury_list.html", {"groups": groups, "injury_count": sum(len(e) for _, e in groups)})
+
+
+def guide_sections(injury: engine.Injury) -> list[tuple[str, tuple[content.Step, ...]]]:
+    """(heading, lines) for each deeper guide section this injury has, in a fixed order."""
+    return [(content.GUIDE_SECTIONS[key], lines) for key, lines in content.guide().get(injury.id, {}).items()]
+
+
+def injury_entry(injury: engine.Injury) -> dict:
+    """Everything the guide shows about one injury: advice, photos, the deeper sections and every source."""
+    advice = content.advice().get(injury.advice_group)
+    about = content.about().get(injury.advice_group)
+    sections = guide_sections(injury)
+    lines = [line for _, section in sections for line in section] + ([about.what_it_is] if about else [])
+    return {
+        "injury": injury,
+        "advice": advice,
+        "about": about,
+        "photos": content.photos().get(injury.id, ()),
+        "sections": sections,
+        "warning_signs": warning_signs(injury),
+        # why: one list of every page behind this injury, so a reader can check any line
+        "sources": tuple(dict.fromkeys((advice.sources if advice else ()) + content.unique_sources(lines))),
+    }
 
 
 def injury_page(request, injury_id: str):
@@ -652,9 +667,7 @@ def injury_page(request, injury_id: str):
         request,
         "triage/injury_page.html",
         {
-            "injury": injury,
-            "warning_signs": warning_signs(injury),
-            "advice": content.advice().get(injury.advice_group),
+            **injury_entry(injury),
             "advice_group": injury.advice_group,
             "timer": content.timers().get(injury.advice_group),
             "category": content.categories().get(injury.categories[0]) if injury.categories else None,
@@ -717,3 +730,66 @@ def read_aloud(request, advice_group: str):
     patch_cache_control(response, private=True, max_age=3600)
     patch_vary_headers(response, ["Cookie"])
     return response
+
+
+MODEL_REPORT = Path(__file__).resolve().parent / "data" / "model_report.json"
+CLASS_NAMES = {
+    "abrasion": "Graze", "bruise": "Bruise", "burn": "Burn", "cut": "Cut", "insect_bite": "Insect bite", "not_injury": "Not an injury",
+}
+
+
+def model_report() -> dict | None:
+    """The photo classifier's grades (made by `python -m classifier.report`), or None if the file is missing or broken."""
+    try:
+        report = json.loads(MODEL_REPORT.read_text())
+    except (OSError, ValueError):
+        log.warning("model_report.json missing or unreadable; the data page hides the classifier part")
+        return None
+    # why: a half-written or hand-edited report must hide the section, not crash the page
+    try:
+        classes = report["classes"]
+        splits = report["splits"]
+        biggest = max(report["distinct_per_class"].values())
+        report["names"] = [CLASS_NAMES.get(c, c) for c in classes]
+        report["bars"] = [
+            (CLASS_NAMES.get(c, c), n, round(100 * n / biggest)) for c, n in sorted(report["distinct_per_class"].items(), key=lambda kv: -kv[1])
+        ]
+        report["accuracy"] = round(100 * sum(s["accuracy"] for s in splits) / len(splits))
+        report["accuracy_low"] = round(100 * min(s["accuracy"] for s in splits))
+        report["accuracy_high"] = round(100 * max(s["accuracy"] for s in splits))
+        report["sure_share"] = round(100 * sum(s["sure_share"] for s in splits) / len(splits))
+        report["sure_accuracy"] = round(100 * sum(s["sure_accuracy"] for s in splits) / len(splits))
+        rows = []
+        for name, row in zip(report["names"], report["confusion"], strict=True):
+            total = sum(row) or 1
+            # why: shade by the share of that row, so a big class doesn't look worse just for having more photos
+            rows.append((name, [(n, round(100 * n / total), other) for n, other in zip(row, report["names"], strict=True)]))
+        report["rows"] = rows
+    except (KeyError, ValueError, ZeroDivisionError, TypeError):
+        log.warning("model_report.json has bad contents; the data page hides the classifier part")
+        return None
+    return report
+
+
+def how_patti_knows(request):
+    """The data behind Patti: where every line comes from, and how well the photo check really does."""
+    data = engine.load_content()
+    steps = [line for a in content.advice().values() for line in (*a.do, *a.dont, *([a.note] if a.note else []))]
+    guide_lines = list(dict.fromkeys(line for sections in content.guide().values() for lines in sections.values() for line in lines))
+    used: dict[str, int] = {}
+    about_lines = [about.what_it_is for about in content.about().values()]
+    for line in steps + guide_lines + about_lines:
+        used[line.source.key] = used.get(line.source.key, 0) + 1
+    by_publisher: dict[str, list[tuple[content.Source, int]]] = {}
+    for source in content.sources().values():
+        by_publisher.setdefault(source.publisher, []).append((source, used.get(source.key, 0)))
+    return render(request, "triage/how.html", {
+        "injury_count": len(data.injuries),
+        "question_count": len(data.questions),
+        "step_count": len(steps),
+        "guide_count": len(guide_lines),
+        "source_count": len(content.sources()),
+        "photo_count": sum(len(p) for p in content.photos().values()),
+        "publishers": sorted(by_publisher.items(), key=lambda kv: -sum(n for _, n in kv[1])),
+        "report": model_report(),
+    })

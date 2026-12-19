@@ -1,4 +1,4 @@
-{% load person source %}{% if advice %}<section class="section">
+{% load person %}{% if advice %}<section class="section">
 <h2>{% if found.raised %}{{ "Do this until {they} get help"|person:you }}{% else %}What to do{% endif %}</h2>
 {% if advice_group %}<div>
   {# why: hidden until patti.js runs; without JavaScript the plain audio player below shows instead #}
@@ -10,9 +10,9 @@
   <p class="listen-error" data-listen-error hidden>Reading aloud isn't working right now. The steps are all written here.</p>
 </div>{% endif %}
 {% include "triage/_timer.html" %}
-<ol class="steps">{% for step in advice.do %}<li>{{ step|person:you }}</li>{% endfor %}</ol>
-{% if advice.note and not found.raised and not hide_note %}<p class="note gap-top">{{ advice.note|person:you }}</p>{% endif %}
-<p class="source">Based on <a href="{{ advice.source }}" rel="noopener">{{ advice.source|site_name }}</a>{% if advice.also_from %} and <a href="{{ advice.also_from }}" rel="noopener">{{ advice.also_from|site_name }}</a>{% endif %} guidance</p>
+<ol class="steps">{% for step in advice.do %}<li>{{ step|person:you }} {% include "triage/_cite.html" with s=step.source %}</li>{% endfor %}</ol>
+{% if advice.note and not found.raised and not hide_note %}<p class="note gap-top">{{ advice.note|person:you }} {% include "triage/_cite.html" with s=advice.note.source %}</p>{% endif %}
+{% if show_sources is not False %}{% include "triage/_sources.html" with sources=advice.sources %}{% endif %}
 </section>
 {% if show_dont is not False %}{% include "triage/_dont.html" %}{% endif %}
 {% else %}<p class="note warn">[PLACEHOLDER: steps not written yet]</p>{% endif %}

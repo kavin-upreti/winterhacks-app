@@ -1,0 +1,5 @@
+{% load person %}{# The deeper guide sections for one injury: how to tell, healing, who needs extra care, prevention. #}
+{% for heading, lines in sections %}<section class="more-section">
+  <h3>{{ heading }}</h3>
+  <ul class="plain">{% for line in lines %}<li>{{ line|person:you }} {% include "triage/_cite.html" with s=line.source %}</li>{% endfor %}</ul>
+</section>{% endfor %}

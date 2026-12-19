@@ -7,7 +7,8 @@
 <meta name="description" content="Hurt? Answer a few questions and Patti tells you how serious it looks and what to do right now. First-aid help, not a diagnosis.">
 <meta name="theme-color" content="{% block theme %}#F3F6FA{% endblock %}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='9' width='30' height='14' rx='7' fill='%23E5A33C'/%3E%3Crect x='11' y='9' width='10' height='14' fill='%23FCFDFF'/%3E%3C/svg%3E">
-<link rel="preload" href="{% static 'triage/atkinson-hyperlegible-next-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'triage/mukta-latin-400.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'triage/anek-latin-latin-400-700.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% fresh 'triage/patti.css' %}">
 {# why: set before the first paint, so the phone menu never flashes open and then snaps shut #}
 <script>document.documentElement.classList.add("has-menu")</script>
@@ -50,11 +51,12 @@
         <li><a href="{% url 'triage:myths' %}">Myth or fact?</a></li>
         <li><a href="{% url 'triage:guess' %}">Guess the injury</a></li>
         <li><a href="{% url 'triage:prepare' %}">Be prepared</a></li>
+        <li><a href="{% url 'triage:how' %}">How Patti knows</a></li>
       </ul>
     </div>
     <div>
       <h2>Where the advice comes from</h2>
-      <p>NHS, WHO, India's Ministry of Health (MoHFW and NCDC), St John Ambulance and Mayo Clinic. Every page names its source.</p>
+      <p>NHS, St John Ambulance, WHO, MedlinePlus and India's NCDC. Every line links to the page it comes from. <a href="{% url 'triage:how' %}">See all sources</a></p>
     </div>
   </div>
 </footer>

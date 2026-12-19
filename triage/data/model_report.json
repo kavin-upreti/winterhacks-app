@@ -1,0 +1,91 @@
+{
+ "samples": 4394,
+ "distinct_photos": 1834,
+ "classes": [
+  "abrasion",
+  "bruise",
+  "burn",
+  "cut",
+  "insect_bite",
+  "not_injury"
+ ],
+ "distinct_per_class": {
+  "abrasion": 297,
+  "bruise": 493,
+  "burn": 425,
+  "cut": 198,
+  "insect_bite": 231,
+  "not_injury": 190
+ },
+ "test_share": 0.2,
+ "splits": [
+  {
+   "test_photos": 906,
+   "accuracy": 0.8609271523178808,
+   "sure_share": 0.8002207505518764,
+   "sure_accuracy": 0.9255172413793104
+  },
+  {
+   "test_photos": 902,
+   "accuracy": 0.9024390243902439,
+   "sure_share": 0.8569844789356984,
+   "sure_accuracy": 0.9482535575679172
+  },
+  {
+   "test_photos": 872,
+   "accuracy": 0.8818807339449541,
+   "sure_share": 0.8107798165137615,
+   "sure_accuracy": 0.9603960396039604
+  }
+ ],
+ "confusion": [
+  [
+   306,
+   21,
+   37,
+   13,
+   23,
+   0
+  ],
+  [
+   15,
+   590,
+   29,
+   2,
+   5,
+   2
+  ],
+  [
+   23,
+   36,
+   517,
+   10,
+   22,
+   4
+  ],
+  [
+   10,
+   4,
+   28,
+   367,
+   0,
+   1
+  ],
+  [
+   5,
+   6,
+   12,
+   4,
+   392,
+   2
+  ],
+  [
+   1,
+   1,
+   1,
+   0,
+   0,
+   191
+  ]
+ ]
+}

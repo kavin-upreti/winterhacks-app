@@ -1,0 +1,176 @@
+injuries,section,text,source
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,looks,"A burn comes from dry heat, like a flame or a hot iron. A scald comes from hot liquid or steam.",nhs_burns
+burn_small,looks,"A surface burn only hurts the top layer of skin. It looks red and feels sore and tender, with no blisters.",sja_severe_burn
+burn_blister,looks,"A slightly deeper burn makes the skin red and raw, and blisters may form.",sja_severe_burn
+burn_deep,looks,"A full-thickness burn goes through every layer of skin, and can damage the nerves, muscles and blood vessels underneath.",sja_severe_burn
+burn_big|burn_deep|burn_sensitive,looks,"Go to hospital for any burn that's very large or deep, or is on the face, private parts or bottom.",nhs_burns
+burn_big|burn_deep,looks,"A big burn can cause shock. Watch for pale, cold, clammy skin, sweating, and fast, shallow breathing.",sja_shock
+burn_small|burn_blister,heal,"As it heals, if the skin gets dry and itchy, a pharmacist can suggest a moisturising ointment.",nhs_burns
+burn_small|burn_blister,heal,"Watch for infection: a blister that's hot and filled with green or yellow pus needs a doctor.",nhs_blisters
+burn_blister,heal,A blister caused by a burn should be checked by a pharmacist or doctor.,nhs_blisters
+burn_big|burn_deep|burn_sensitive,heal,"In hospital, a burn may be cleaned and dressed, and some need fluids through a drip, antibiotics, or surgery to repair the skin.",nhs_burns
+burn_big|burn_deep|burn_sensitive,heal,"Severe burns can mean long hospital stays, more than one operation and rehabilitation, and can leave scars.",who_burns
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,care,"Children are most at risk of scalds, from hot drinks, cooking liquids and pans.",who_burns
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,care,"While cooling a burn, don't let a baby or an older person get too cold. Cool the burn, not the whole body.",sja_severe_burn
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,care,"Older people can be at more risk if they move slowly or can't feel heat well.",who_burns
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,prevent,"Most burns happen at home. The main dangers are hot drinks, cooking liquids, unguarded stoves, open fires and very hot tap water.",who_burns
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,prevent,"Working smoke alarms, safer water temperatures and keeping young children away from cooking all help prevent burns.",who_burns
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,know,"About two thirds of the world's deaths from fire and heat happen in Africa and South-East Asia, which includes India.",who_burns
+burn_small|burn_blister|burn_big|burn_deep|burn_sensitive,know,"Cooling a burn works best when it's started early: within 3 hours of the burn, for 20 minutes.",nhs_burns
+burn_chemical,looks,"Chemical burns can come from bleach, toilet, oven and drain cleaners, battery acid, washing detergents and ammonia.",nhs_chemical
+burn_chemical,looks,"Look for strong stinging pain and signs of the chemical nearby. Blisters, peeling, colour changes or swelling can come later.",sja_chemical
+burn_chemical,heal,"Chemical burns always need checking in hospital. Treatment may include painkillers, antibiotics, fluids and, for bad burns, surgery.",nhs_chemical
+burn_chemical,care,"Protect yourself first: wear gloves, and an apron and eye protection if you have them.",sja_chemical
+burn_chemical,prevent,"Many products have a label saying they can burn. Check it before using them.",nhs_chemical
+burn_chemical,know,Don't waste time looking for something to cancel the chemical out. Water first.,sja_chemical
+burn_electric,looks,"An electric shock can leave a small burn on the skin but serious damage inside, especially to the heart, muscles or brain.",mlp_electric
+burn_electric,looks,"Other signs: muscle spasms, numbness or tingling, trouble breathing, an uneven heartbeat, confusion or a fit.",mlp_electric
+burn_electric,care,Young children can be hurt by biting electric cords or poking metal things into sockets.,mlp_electric
+burn_electric,prevent,"Use child safety plugs in sockets, and keep cords out of children's reach.",mlp_electric
+burn_electric,prevent,"Don't use electrical things while wet, or touch them while touching taps or water pipes.",mlp_electric
+burn_electric,prevent,"Most shocks at home come from faulty switches, damaged appliances or frayed wires.",sja_electric
+burn_electric,know,"Stay at least 6 metres away from anyone touching a high-voltage power line until the power is off.",mlp_electric
+sunburn,looks,"Sunburnt skin feels hot, sore and painful, and may flake or peel a few days later. Bad sunburn can blister.",nhs_sunburn
+sunburn,looks,"On white skin it looks red or pink. On brown or black skin the colour may hardly change, so go by how it feels.",nhs_sunburn
+sunburn,heal,"If there are blisters, see a pharmacist or doctor.",sja_sunburn
+sunburn,heal,"Bad sunburn can lead to heat exhaustion or heatstroke. See a doctor if {they} feel hot, cold or shivery, very tired, dizzy or sick, or have a headache or cramps.",nhs_sunburn
+sunburn,care,A baby or young child with sunburn should see a doctor.,nhs_sunburn
+sunburn,prevent,"Cover up with clothes, stay in the shade, and use a high-factor sunscreen.",sja_sunburn
+sunburn,know,Getting sunburnt raises the risk of skin cancer.,nhs_sunburn
+cut_small|cut_deep|cut_face_palm,looks,A cut is when the skin is broken all the way through.,sja_cuts
+scrape,looks,"A graze (scrape) is when only the top layers of skin are rubbed off, often on a knee, elbow or hand.",sja_cuts
+cut_deep|cut_face_palm,looks,"A deep cut can reach tendons, muscles, nerves, blood vessels or bone.",mlp_cuts
+cut_deep,looks,"See a doctor for a cut longer than about 5 cm, or one that's swollen, red and getting more painful.",nhs_cuts
+cut_face_palm,looks,"Go to hospital for a bad cut on the face or palm, bleeding that won't stop or spurts bright red, or numbness or trouble moving near the cut.",nhs_cuts
+cut_small|scrape,heal,"Most cuts and grazes start to heal in a few days. Take the dressing off once the wound has closed.",nhs_cuts
+cut_deep|cut_face_palm,heal,"A doctor cleans the cut and closes it with stitches, staples, strips or special glue. An infected cut may be left open at first.",nhs_cuts
+cut_small|scrape|cut_deep|cut_face_palm,heal,"Watch for infection: a cut that gets swollen, red and more painful, or has pus coming out, needs a doctor.",nhs_cuts
+cut_small|scrape|cut_deep|cut_face_palm|object_stuck,care,"Bites, punctures, crushed skin, dirty wounds and wounds on the feet are the most likely to get infected.",mlp_cuts
+cut_small|scrape|cut_deep|cut_face_palm|puncture,care,"A tetanus booster is usually needed every 10 years. See a doctor if it's been longer, or {they}'re not sure.",mlp_cuts
+cut_small|scrape|cut_deep|cut_face_palm,prevent,"Keep knives, scissors and other sharp things out of young children's reach, and teach older children to use them safely.",mlp_cuts
+cut_deep|cut_face_palm|object_stuck,know,"Check a bandage isn't too tight: press the skin beyond it for 5 seconds until it goes pale. The colour should come back within 2 seconds.",nhs_cuts
+object_stuck,looks,"Something stuck in a wound, like a shard of glass, may be plugging the bleeding. Pulling it out can make it bleed much more.",sja_bleeding
+object_stuck,heal,"At hospital, the wound is cleaned and closed. {They} may also need a tetanus injection or antibiotics.",nhs_cuts
+object_stuck,care,"If {they} lose a lot of blood, watch for shock: help {them} lie down, raise {their} legs, loosen tight clothes and keep {them} warm.",sja_bleeding
+puncture,looks,"A puncture is a wound from something pointed, like a nail, knife or sharp tooth. It can look small on top but go deep.",mlp_cuts
+puncture,heal,"Watch for infection over the next days: warmth, redness, throbbing pain, swelling, a red streak spreading from it, pus, or fever.",mlp_cuts
+puncture|splinter,care,"Tetanus germs live in soil and manure. A deep or dirty wound, or one with something still stuck in it, raises the risk.",nhs_tetanus
+puncture,know,"Tetanus signs usually start 4 to 21 days later: a stiff jaw, painful muscle spasms, and trouble swallowing or breathing. That's an emergency.",nhs_tetanus
+splinter,looks,"Splinters can be wood, glass or metal, and can carry germs into the skin.",sja_splinter
+splinter,heal,A splinter that's deep in the skin is hard to get out and is best left for a doctor.,sja_splinter
+wound_infected|infection_spreading,looks,"An infected wound gets painful, hot and swollen. It may look red, though that's harder to see on brown or black skin, and may blister.",nhs_cellulitis
+wound_infected|infection_spreading,looks,"{They} may also feel unwell, with flu-like symptoms and swollen, painful glands.",nhs_cellulitis
+wound_infected,heal,"With antibiotics, it may look worse for the first 48 hours, then start to improve. Most people recover fully in 7 to 10 days.",nhs_cellulitis
+wound_infected,heal,See the doctor again if it isn't better 2 to 3 days after starting antibiotics.,nhs_cellulitis
+infection_spreading,heal,"Untreated, the infection can spread to the blood, muscles and bones.",nhs_cellulitis
+infection_spreading,care,"In a baby or child, signs of sepsis include very fast breathing, a fit, blue, grey or blotchy skin, being very sleepy or hard to wake, and not peeing for 12 hours.",nhs_sepsis
+infection_spreading,care,"Sepsis can be harder to notice in babies and young children, and in people with dementia or a learning disability.",nhs_sepsis
+wound_infected|infection_spreading,prevent,"Clean every cut, use antiseptic cream, and wear gloves and proper shoes when working outside.",nhs_cellulitis
+bruise,looks,"A bruise is blood leaking under the skin after a knock. It may not show straight away, but the skin feels tender.",sja_bruise
+bruise,looks,"It starts pinkish-red, turns blue, then greenish-yellow, and fades back to normal as it heals.",mlp_bruise
+bruise,heal,Bruises can last from days to months. A bruise on the bone is the most painful kind.,mlp_bruise
+bruise,heal,"Get help straight away for extreme pressure or pain in a large bruised area. It can be a rare, dangerous build-up of pressure called compartment syndrome.",mlp_bruise
+bruise,care,"Older people, and anyone taking blood-thinning medicine, bruise more easily.",sja_bruise
+bruise,care,See a doctor about bruises that appear without any injury.,mlp_bruise
+bruise,prevent,"Take care on ladders and don't stand on counter tops. Wear pads and guards for sports.",mlp_bruise
+sprain,looks,"A sprain is a twisted or torn ligament, the tissue that holds a joint together. It's most common in wrists, ankles, thumbs and knees.",nhs_sprains
+sprain,looks,"It hurts, swells or bruises, and it's hard to put weight on it or use it normally.",nhs_sprains
+sprain,looks,"A crack heard at the time, a strange shape or angle, numbness or tingling, or blue, grey or cold skin can mean a broken bone instead.",nhs_sprains
+sprain,heal,"Most sprains feel better after 2 weeks, but bad ones can take months to get back to normal.",nhs_sprains
+sprain,heal,"If it's taking longer than usual, physiotherapy can help.",nhs_sprains
+sprain,care,"See a doctor if it's very painful, the swelling is getting worse, {they} can't walk more than a few steps, or it isn't getting better.",nhs_sprains
+sprain,prevent,Warm up before exercise. Tired muscles and skipping the warm-up are common causes of sprains.,nhs_sprains
+maybe_broken,looks,"A break or crack in a bone is called a fracture. Look for pain, swelling, bruising, or a limb that looks bent, twisted or shorter.",sja_fractures
+maybe_broken,looks,It can be hard to tell a broken wrist from a bad sprain. An X-ray tells for sure.,nhs_broken_arm
+maybe_broken,looks,"If the bone has come through the skin, cover the wound with a clean cloth and call 108.",sja_fractures
+maybe_broken,heal,"In hospital it may go in a splint first, then a plaster cast once the swelling goes down. Bad breaks may need surgery.",nhs_broken_arm
+maybe_broken,heal,"Keep a cast dry, and don't poke anything under it to scratch. Keep the hand raised above the elbow when you can.",nhs_broken_arm
+maybe_broken,heal,"Get help if the pain gets worse, the cast feels too tight, or the fingers go numb, swollen, blue or white.",nhs_broken_arm
+maybe_broken,care,Anyone over 50 who breaks an arm or wrist can ask a doctor about help to keep their bones healthy.,nhs_broken_arm
+maybe_broken,care,"If {they} go pale and faint, don't raise the legs if a leg, hip or the pelvis might be broken.",sja_fractures
+head_bump,looks,"Most head injuries aren't serious, but concussion, a short-term injury to the brain, can last a few weeks.",nhs_head
+head_bump|head_serious,looks,"Call 108 if after a knock to the head {they}: were knocked out, can't stay awake, have a fit, have clear fluid or blood coming from the ears or nose, feel new weakness or numbness, or have trouble walking, speaking or understanding.",nhs_head
+head_bump|head_serious,looks,"Also call 108 after a fall from higher than 1 metre or 5 stairs, a high-speed accident, or a black eye without hitting the eye.",nhs_head
+head_serious,looks,"Pupils of different sizes, getting more and more drowsy, or being sick again and again are signs of a serious head injury.",sja_head
+head_bump,heal,"{They} shouldn't go back to work or school until {they} feel better.",nhs_head
+head_bump,heal,"See a doctor if symptoms last more than 2 weeks, or if {they}'re not sure it's safe to drive or go back to sport.",nhs_head
+head_bump|head_serious,care,"A baby under 1 with a bruise, swelling or a big cut on the head needs a hospital.",nhs_head
+head_bump,care,"Get a doctor's advice if {they} are over 65, take blood-thinning medicine, or had been drinking.",sja_head
+head_bump,care,"After a sports injury, {they} shouldn't go back to the sport until a doctor has checked {them}.",sja_head
+black_eye,looks,"A black eye is bruising and swelling around the eye, usually from a punch or a fall.",nhs_black_eye
+black_eye,looks,"Go to hospital if there's blood in the eye, the pupil is an odd shape, vision changes, the eye can't move, or both eyes are bruised after a knock to the head.",nhs_black_eye
+black_eye,care,"See a doctor soon if {they} take blood-thinning medicine, like warfarin, or have a bleeding problem, like haemophilia.",nhs_black_eye
+black_eye,care,"Get help if there's a headache that won't go away, blurry vision, or the area gets warm or leaks pus.",nhs_black_eye
+nosebleed,looks,"A nosebleed happens when small blood vessels inside the nose burst. A knock, picking or blowing the nose, or dry air can all cause one.",nhs_nosebleed
+nosebleed,heal,"If it won't stop, a doctor may seal the spot it's bleeding from, or pack the nose with gauze.",nhs_nosebleed
+nosebleed,care,A child under 2 with a nosebleed should see a doctor.,nhs_nosebleed
+nosebleed,care,"Children, adults over 45, pregnant women and people with high blood pressure get nosebleeds more often.",nhs_nosebleed
+nosebleed,care,"See a doctor if {they} take blood-thinning medicine, like warfarin, or keep getting nosebleeds.",nhs_nosebleed
+nosebleed,know,"Ice on the top of the nose may help a little, but the evidence isn't strong. Pinching is what works.",nhs_nosebleed
+face_knock,looks,"A broken nose can hurt, swell and bruise, crunch when touched, feel blocked, or look less straight than before.",nhs_broken_nose
+face_knock,heal,It usually starts getting better within 3 days and heals in about 3 weeks.,nhs_broken_nose
+face_knock,heal,"If the nose has changed shape, a doctor can often straighten it, as long as it's done within about 3 weeks, before the bones set.",nhs_broken_nose
+face_knock,care,"Go to hospital for clear, watery fluid from the nose, a bad headache with blurred or double vision, or a purple swelling inside the nose.",nhs_broken_nose
+face_knock,prevent,"No hard exercise for 2 weeks, and no sports where the face could be hit for at least 6 weeks.",nhs_broken_nose
+tooth_out,looks,A knocked-out adult tooth is a dental emergency.,inform_tooth
+tooth_broken,looks,"A chipped, broken or cracked tooth is usually not serious, and a dentist can treat it.",nhs_tooth
+tooth_out,heal,"If the tooth went back in, the dentist checks it with an X-ray and fixes it to the teeth beside it for about 2 weeks.",inform_tooth
+tooth_out,heal,"If the tooth is lost, the gap can be filled with a denture, a bridge or an implant, or left if {they} don't mind it.",inform_tooth
+tooth_broken,heal,A badly broken tooth with the nerve showing may need root canal treatment.,inform_tooth
+tooth_out|tooth_broken,care,"If a child knocks out a baby tooth, don't put it back. Take them to a dentist straight away.",inform_tooth
+tooth_out|tooth_broken|face_knock,prevent,Wear a mouthguard for sports where the mouth could be hit. One made by a dentist protects best.,inform_tooth
+body_knock,looks,"Bruised or broken ribs hurt most when breathing in or coughing, and may be swollen or tender. {They} may have felt or heard a crack.",nhs_ribs
+body_knock,looks,"Ribs usually can't be splinted, so they're left to heal on their own, often without an X-ray.",nhs_ribs
+body_knock,heal,"Try to sleep more upright for the first few nights, and don't smoke.",nhs_ribs
+body_knock,heal,"Get help if the pain isn't better after a few weeks, or {they} cough up yellow or green mucus or get a fever. It could be a chest infection.",nhs_ribs
+body_knock,care,"After a serious accident, like a road accident, go to hospital straight away.",nhs_ribs
+dog_bite|cat_bite|monkey_bite|other_animal_bite|rat_bite|human_bite,looks,"Sharp teeth make deep puncture wounds, which let germs into the skin. Any bite that breaks the skin needs cleaning.",sja_bites
+dog_bite,looks,"Dog bites are common and happen most to children, who are more likely to be bitten on the face, head or neck.",mlp_bites
+cat_bite,looks,"Cat bites get infected more often. Cat teeth are long and sharp, so they make deep punctures.",mlp_bites
+monkey_bite|other_animal_bite,looks,"Rabies can infect any mammal: dogs, cats, monkeys, cattle and wild animals.",who_rabies
+dog_bite|cat_bite|monkey_bite|other_animal_bite,looks,"Rabies spreads through an animal's saliva, usually by bites and scratches, or by licks on broken skin, eyes or mouth.",who_rabies
+dog_bite|cat_bite|monkey_bite|other_animal_bite,heal,"Rabies treatment is a course of vaccine doses. Some people also need immunoglobulin, given into or around the wound.",nhs_rabies
+dog_bite|cat_bite|monkey_bite|other_animal_bite,heal,"Rabies signs usually take 3 to 12 weeks to appear, but can take from a few days to years. Don't wait for them.",nhs_rabies
+dog_bite|cat_bite|monkey_bite|other_animal_bite|rat_bite|human_bite,heal,"See a doctor if the bite gets hot or swollen, smells bad, leaks fluid, or {they} get a fever.",nhs_bites
+dog_bite|cat_bite|monkey_bite|other_animal_bite,care,"Children aged 5 to 14 are bitten often, and 4 in 10 rabies deaths are children under 15.",who_rabies
+dog_bite|cat_bite|monkey_bite|other_animal_bite|rat_bite|human_bite,care,"Bites on the face, head, neck, hands or feet need a doctor straight away.",mlp_bites
+dog_bite|cat_bite|monkey_bite|other_animal_bite|rat_bite|human_bite,care,"Bites get infected more easily in people with diabetes, poor circulation or a weak immune system.",mlp_bites
+dog_bite|cat_bite|monkey_bite|other_animal_bite,prevent,"Teach children not to go near strange animals or tease animals, and stay away from any animal acting strangely.",mlp_bites
+dog_bite|cat_bite|monkey_bite|other_animal_bite,prevent,Vaccinating dogs is the best way to stop rabies reaching people.,who_rabies
+dog_bite|cat_bite|monkey_bite|other_animal_bite,know,"Dogs cause up to 99% of human rabies. Once signs appear it is almost always fatal, but treatment straight after the bite works very well.",who_rabies
+rat_bite,know,"Rat and mouse bites aren't known to spread rabies, but any bite that breaks the skin can get infected.",who_rabies
+human_bite,know,"A human bite carries a small risk of hepatitis or HIV, so see a doctor straight away.",sja_bites
+snake_bite,looks,"Look for fang marks, bleeding or swelling where the bite is. A krait bite may leave almost no mark.",ncdc_snake
+snake_bite,looks,"Kraits bite at night, often people sleeping on the floor.",ncdc_snake
+snake_bite,looks,"India's main venomous snakes are the cobra, the krait, Russell's viper and the saw-scaled viper.",ncdc_snake
+snake_bite,heal,"At hospital, anti-snake venom (ASV) is given through a drip. Waiting for symptoms before going is dangerous.",ncdc_snake
+snake_bite,heal,{They} will usually stay in hospital for at least 24 hours.,nhs_snake
+snake_bite,care,"Children are hit harder and faster by venom, because their bodies are smaller.",who_snake
+snake_bite,care,Farm workers and children are bitten most.,who_snake
+snake_bite,know,"In one study in West Bengal, only about 1 in 5 people bitten by snakes went to a hospital. Many went to traditional healers first.",ncdc_snake
+insect_bite|bee_sting,looks,"Bites and stings cause pain and itching, and a small swollen lump. It may look red, though that's harder to see on brown or black skin.",nhs_insect
+bee_sting,looks,"A sting causes sharp pain, swelling, and redness that can spread. Bees often leave the stinger behind in the skin.",sja_insect
+insect_bite|bee_sting,heal,"See a pharmacist if it gets hot, painful, swollen or leaks pus. They can give antibiotics if it's infected.",nhs_insect
+insect_bite|bee_sting,care,"Call 108 for swollen lips, mouth, throat or tongue, fast or difficult breathing, trouble swallowing, blue or pale skin, or fainting. These are signs of a serious allergic reaction.",nhs_insect
+insect_bite|bee_sting,care,"Get help quickly after a sting in the mouth, throat or near the eyes, many stings at once, or if {they} had a bad reaction to a sting before.",nhs_insect
+insect_bite,know,"Some insects spread illness, like malaria from mosquitoes in some parts of the world.",nhs_insect
+insect_bite,know,A tick bite followed by flu-like symptoms or a round rash shaped like a bullseye needs a doctor.,nhs_insect
+scorpion_sting,looks,"A mild sting may only tingle or burn. A bad one can cause sweating, drooling, vomiting, a fast or uneven heartbeat, muscle twitching or trouble breathing.",mlp_scorpion
+scorpion_sting,looks,The Indian red scorpion is the most dangerous scorpion in India.,pmc_scorpion
+scorpion_sting,heal,"Hospitals treat dangerous stings with a medicine called prazosin and scorpion antivenom. Since prazosin came into use, deaths have fallen from about 30% to 1%.",pmc_scorpion
+scorpion_sting,care,"Children are hit hardest. Most stings in children happen while playing or sleeping, and treatment after 6 hours carries a high risk.",pmc_scorpion
+scorpion_sting,care,Bad reactions are much more common in children aged 6 and under.,mlp_scorpion
+scorpion_sting,prevent,"Scorpions hide under rocks, logs and floors and in cracks during the day. Don't put hands or feet into those places.",mlp_scorpion
+scorpion_sting,know,Over 1.2 million people are stung by scorpions each year around the world.,pmc_scorpion
+chilblains,looks,"Small itchy patches that come up a few hours after being in the cold, mostly on fingers and toes, sometimes on the face and legs.",nhs_chilblains
+chilblains,looks,"They happen when blood vessels that shrank in the cold don't open up evenly as the skin warms.",nhs_chilblains
+chilblains,heal,"See a doctor if they haven't gone in 2 to 3 weeks, if pus comes out, or if {they} get a fever.",nhs_chilblains
+chilblains,care,"People with diabetes should see a doctor, because foot problems can be more serious for them.",nhs_chilblains
+chilblains,prevent,"Avoid going out in the cold and damp. When you do, wear warm, waterproof clothes, gloves and thick socks.",nhs_chilblains
+frostbite_early,looks,"Frostbite can happen at 0°C or below, most often to fingers, toes, the nose and ears.",nhs_frostbite
+frostbite_early,looks,"At first the skin is cold and firm, numb or stinging, and red or pale.",nhs_frostbite
+frostbite_early,looks,"As it gets worse: hard, frozen white, blue or blotchy skin, swelling, numbness, blisters, and skin turning black as it dies.",nhs_frostbite
+frostbite_early,heal,"Hospital treatment warms the part, removes dead skin, and treats swelling and infection. Bad frostbite may need surgery.",nhs_frostbite
+frostbite_early,heal,"Some people have pain and stiffness afterwards, and frostbite is more likely to come back in the same place.",nhs_frostbite
+frostbite_early,care,"If {they} are shivering a lot or struggling to stay awake, it may be hypothermia. Keep {them} warm and keep talking so {they} stay awake.",nhs_frostbite
+frostbite_early,prevent,"Wear loose layers with a waterproof outer layer, a hat and scarf, gloves or mittens, and thick socks and boots. Eat and drink regularly in the cold.",nhs_frostbite

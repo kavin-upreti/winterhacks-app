@@ -1,0 +1,51 @@
+key,short,publisher,title,url
+nhs_burns,NHS,NHS,Burns and scalds,https://www.nhs.uk/conditions/burns-and-scalds/
+nhs_chemical,NHS,NHS,Acid and chemical burns,https://www.nhs.uk/conditions/acid-and-chemical-burns/
+nhs_sunburn,NHS,NHS,Sunburn,https://www.nhs.uk/conditions/sunburn/
+nhs_blisters,NHS,NHS,Blisters,https://www.nhs.uk/conditions/blisters/
+nhs_cuts,NHS,NHS,Cuts and grazes,https://www.nhs.uk/conditions/cuts-and-grazes/
+nhs_tetanus,NHS,NHS,Tetanus,https://www.nhs.uk/conditions/tetanus/
+nhs_cellulitis,NHS,NHS,Cellulitis,https://www.nhs.uk/conditions/cellulitis/
+nhs_sepsis,NHS,NHS,Sepsis,https://www.nhs.uk/conditions/sepsis/
+nhs_sprains,NHS,NHS,Sprains and strains,https://www.nhs.uk/conditions/sprains-and-strains/
+nhs_broken_arm,NHS,NHS,Broken arm or wrist,https://www.nhs.uk/conditions/broken-arm-or-wrist/
+nhs_head,NHS,NHS,Head injury and concussion,https://www.nhs.uk/conditions/head-injury-and-concussion/
+nhs_black_eye,NHS,NHS,Black eye,https://www.nhs.uk/conditions/black-eye/
+nhs_nosebleed,NHS,NHS,Nosebleed,https://www.nhs.uk/conditions/nosebleed/
+nhs_broken_nose,NHS,NHS,Broken nose,https://www.nhs.uk/conditions/broken-nose/
+nhs_tooth,NHS,NHS,"Chipped, broken or cracked tooth",https://www.nhs.uk/conditions/broken-or-knocked-out-tooth/
+nhs_ribs,NHS,NHS,Broken or bruised ribs,https://www.nhs.uk/conditions/broken-or-bruised-ribs/
+nhs_bites,NHS,NHS,Animal and human bites,https://www.nhs.uk/conditions/animal-and-human-bites/
+nhs_rabies,NHS,NHS,Rabies,https://www.nhs.uk/conditions/rabies/
+nhs_snake,NHS,NHS,Snake bites,https://www.nhs.uk/conditions/snake-bites/
+nhs_insect,NHS,NHS,Insect bites and stings,https://www.nhs.uk/conditions/insect-bites-and-stings/
+nhs_chilblains,NHS,NHS,Chilblains,https://www.nhs.uk/conditions/chilblains/
+nhs_frostbite,NHS,NHS,Frostbite,https://www.nhs.uk/conditions/frostbite/
+inform_wound,NHS inform,NHS inform,Cuts and grazes,https://www.nhsinform.scot/illnesses-and-conditions/injuries/skin-injuries/cuts-and-grazes/
+inform_tooth,NHS inform,NHS inform,Broken or knocked-out tooth,https://www.nhsinform.scot/illnesses-and-conditions/injuries/dental-injuries/broken-or-knocked-out-tooth/
+sja_burns,St John,St John Ambulance,Burns and scalds,https://www.sja.org.uk/first-aid-advice/burns-and-scalds/
+sja_severe_burn,St John,St John Ambulance,Severe burn,https://www.sja.org.uk/first-aid-advice/severe-burn/
+sja_chemical,St John,St John Ambulance,Chemical burns,https://www.sja.org.uk/first-aid-advice/chemical-burn/
+sja_electric,St John,St John Ambulance,Electric shock,https://www.sja.org.uk/first-aid-advice/electrocution/
+sja_sunburn,St John,St John Ambulance,Sunburn,https://www.sja.org.uk/first-aid-advice/sunburn/
+sja_cuts,St John,St John Ambulance,Cuts and grazes,https://www.sja.org.uk/first-aid-advice/cuts-and-grazes/
+sja_bleeding,St John,St John Ambulance,Severe bleeding,https://www.sja.org.uk/first-aid-advice/severe-bleeding/
+sja_splinter,St John,St John Ambulance,Splinters,https://www.sja.org.uk/first-aid-advice/splinter/
+sja_bruise,St John,St John Ambulance,Bruises,https://www.sja.org.uk/first-aid-advice/bruise/
+sja_fractures,St John,St John Ambulance,Broken bones and fractures,https://www.sja.org.uk/first-aid-advice/fractures-and-broken-bones/
+sja_head,St John,St John Ambulance,Head injury,https://www.sja.org.uk/first-aid-advice/head-injury/
+sja_recovery,St John,St John Ambulance,The recovery position,https://www.sja.org.uk/first-aid-advice/recovery-position/
+sja_nosebleed,St John,St John Ambulance,Nosebleed,https://www.sja.org.uk/first-aid-advice/nosebleed/
+sja_bites,St John,St John Ambulance,Human and animal bites,https://www.sja.org.uk/first-aid-advice/human-and-animal-bites/
+sja_insect,St John,St John Ambulance,Insect stings,https://www.sja.org.uk/first-aid-advice/insect-bites-and-stings/
+mlp_cuts,MedlinePlus,MedlinePlus (US National Library of Medicine),Cuts and puncture wounds,https://medlineplus.gov/ency/article/000043.htm
+mlp_bruise,MedlinePlus,MedlinePlus (US National Library of Medicine),Bruise,https://medlineplus.gov/ency/article/007213.htm
+mlp_electric,MedlinePlus,MedlinePlus (US National Library of Medicine),Electrical injury,https://medlineplus.gov/ency/article/000053.htm
+mlp_bites,MedlinePlus,MedlinePlus (US National Library of Medicine),Animal bites - self-care,https://medlineplus.gov/ency/patientinstructions/000734.htm
+mlp_scorpion,MedlinePlus,MedlinePlus (US National Library of Medicine),Scorpions,https://medlineplus.gov/ency/article/002850.htm
+who_burns,WHO,World Health Organization,Burns fact sheet,https://www.who.int/news-room/fact-sheets/detail/burns
+who_rabies,WHO,World Health Organization,Rabies fact sheet,https://www.who.int/news-room/fact-sheets/detail/rabies
+who_snake,WHO,World Health Organization,Snakebite envenoming fact sheet,https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming
+ncdc_snake,NCDC India,"National Centre for Disease Control, India",Standard treatment guidelines: management of snake bite,https://ncdc.mohfw.gov.in/uploads/pdf/Standard-Treatment-Guidelines-for-Management-of-Snake-Bite.pdf
+pmc_scorpion,JFMPC,Journal of Family Medicine and Primary Care (India),Scorpion envenomation in India: an update,https://pmc.ncbi.nlm.nih.gov/articles/PMC9731072/
+sja_shock,St John,St John Ambulance,Shock,https://www.sja.org.uk/first-aid-advice/shock/

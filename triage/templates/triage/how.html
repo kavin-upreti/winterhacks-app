@@ -1,0 +1,80 @@
+{% extends "triage/base.html" %}
+{% block title %}How Patti knows · Patti{% endblock %}
+{% block content %}
+<header class="guide-head">
+  <h1>How Patti knows</h1>
+  <p class="lead gap-top">First aid is only useful if it's right. Here is where every line of Patti's advice comes from, and how well her photo check really does, including where it gets things wrong.</p>
+</header>
+
+<section class="section">
+  <h2>What's inside</h2>
+  <dl class="figures">
+    <div><dt>Injuries covered</dt><dd>{{ injury_count }}</dd></div>
+    <div><dt>First-aid steps</dt><dd>{{ step_count }}</dd></div>
+    <div><dt>Guide facts</dt><dd>{{ guide_count }}</dd></div>
+    <div><dt>Official pages cited</dt><dd>{{ source_count }}</dd></div>
+    <div><dt>Questions in the check</dt><dd>{{ question_count }}</dd></div>
+    <div><dt>Real photos</dt><dd>{{ photo_count }}</dd></div>
+  </dl>
+  <p class="gap-top">Every first-aid step and guide fact carries a small link to the exact official page it restates. Nothing is written from memory: each page was read first, and a line that no page supports was left out.</p>
+</section>
+
+<section class="section">
+  <h2>Where the advice comes from</h2>
+  <p class="muted">The number next to each page is how many of Patti's lines rely on it.</p>
+  <div class="publishers">
+  {% for publisher, items in publishers %}<section class="publisher">
+    <h3>{{ publisher }}</h3>
+    <ul class="plain">{% for source, n in items %}<li><a href="{{ source.url }}" target="_blank" rel="noopener">{{ source.title }}</a> <span class="count" title="{{ n }} line{{ n|pluralize }} use this page">{{ n }}</span></li>{% endfor %}</ul>
+  </section>{% endfor %}
+  </div>
+</section>
+
+{% if report %}
+<section class="section">
+  <h2>The photo check, graded honestly</h2>
+  <p>You can show Patti a photo of the injury. A small model looks at it and suggests what it might be: a burn, cut, graze, bruise or insect bite. It never decides how serious it is. That always comes from the questions.</p>
+  <dl class="figures">
+    <div><dt>Right on photos it never saw</dt><dd>{{ report.accuracy }}%</dd><p class="small muted">{{ report.accuracy_low }}% to {{ report.accuracy_high }}% across {{ report.splits|length }} different test splits</p></div>
+    <div><dt>Photos it's sure about</dt><dd>{{ report.sure_share }}%</dd><p class="small muted">For the rest, Patti just asks questions instead of guessing</p></div>
+    <div><dt>Right when it's sure</dt><dd>{{ report.sure_accuracy }}%</dd><p class="small muted">"Sure" means two different models agree, with a high score</p></div>
+  </dl>
+
+  <h3 class="gap-top">What it learned from</h3>
+  <p>{{ report.samples }} training pictures from four public datasets, but only <strong>{{ report.distinct_photos }} different photos</strong>: the datasets contain copies of the same photo, flipped, rotated or recoloured. Here are the different photos for each kind:</p>
+  <div class="bars" role="img" aria-label="Different training photos per kind of injury">
+    {% for name, n, width in report.bars %}<div class="bar-row" title="{{ name }}: {{ n }} different photos"><span class="bar-name">{{ name }}</span><span class="bar-track"><i style="width:{{ width }}%"></i></span><span class="bar-value">{{ n }}</span></div>{% endfor %}
+  </div>
+
+  <h3 class="gap-top">A mistake we caught</h3>
+  <p>The first test said 93% right. That number was too good: copies of the same photo had landed in both the training and the test pictures, so the model was being tested on photos it had already seen. We matched every copy by its fingerprint and its original file name, and kept all copies of a photo together on one side. The honest score dropped to about {{ report.accuracy }}%, and that's the number shown here.</p>
+
+  <h3 class="gap-top">What it mixes up</h3>
+  <p>Each row is what a photo really showed; each column is what the model said. The darker the cell, the bigger the share of that row. Burns are the hardest: they get mistaken for grazes and bruises.</p>
+  <div class="table-scroll">
+  <table class="confusion">
+    <caption class="visually-hidden">Real kind of injury (rows) against the model's answer (columns), over three test splits</caption>
+    <thead><tr><th scope="col">Really was</th>{% for name in report.names %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for name, cells in report.rows %}<tr><th scope="row">{{ name }}</th>{% for n, share, said in cells %}<td style="--share:{{ share }}" class="{% if share >= 50 %}strong{% endif %}" title="{{ name }} photos called {{ said|lower }}: {{ n }} ({{ share }}%)">{{ n }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  </div>
+
+  <h3 class="gap-top">What it can't do</h3>
+  <ul class="plain">
+    <li>It was trained on photos from public datasets, not on real phone photos taken in a panic, so it will do worse on those.</li>
+    <li>We didn't measure the skin tones in the training photos, so it may do worse on some skin tones than these numbers show. This is why it only ever suggests, and the questions decide.</li>
+    <li>It only knows 5 kinds of injury. For everything else (bites, sprains, head injuries), Patti relies on the questions alone.</li>
+  </ul>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2>Where AWS fits</h2>
+  <ul class="plain">
+    <li><strong>Amazon Bedrock (Nova 2 Lite)</strong> reads "what happened" in the person's own words, English or Hinglish, and picks out the injury, the body part and any danger signs. Their words are never stored.</li>
+    <li><strong>Amazon Polly</strong> reads the steps aloud, in English or Hindi, for hands that are busy or eyes that can't read.</li>
+    <li><strong>Amazon Bedrock (Nova Pro)</strong> translated every page into Hindi ahead of time. Sentences that name a body part use hand-written Hindi instead.</li>
+    <li><strong>Amazon EC2</strong> runs the site and the photo model, with an IAM role that may only call Polly and that one Bedrock model.</li>
+  </ul>
+</section>
+{% endblock %}

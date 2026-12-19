@@ -1,49 +1,52 @@
 {% extends "triage/base.html" %}
+{% load person %}
 {% block title %}Guess the injury · Patti{% endblock %}
 {% block content %}
 <h1>Guess the injury</h1>
-<p class="lead gap-top">Patti usually asks the questions. This time she shows you how someone answered them, and you work out what happened. Ask for fewer clues to score more.</p>
+<p class="lead gap-top">Patti is thinking of one of these injuries. Ask her questions, the same ones she asks in a real check, and turn down the cards it can't be. Then tap the one you think it is.</p>
 <noscript><p class="note warn gap-top">This game needs JavaScript. You can still read every injury in the <a href="{% url 'triage:injury_list' %}">first-aid guide</a>.</p></noscript>
 
-<div class="guess-game section" data-guess-game data-rounds="5" data-max="{{ max_clues }}" hidden>
-  <p class="myth-score" data-guess-score aria-live="polite"></p>
-  <div class="guess-stage">
-  <div>
-  {% for puzzle in puzzles %}
-  <article class="guess-card" data-puzzle data-answer="{{ puzzle.answer.id }}" hidden>
-    <div class="guess-head">{% include "triage/_pict.html" with name=puzzle.answer.categories.0 %}<h2 tabindex="-1">What happened to them?</h2></div>
-    <ol class="clues">
-      {% for clue in puzzle.clues %}<li{% if not forloop.first %} hidden{% endif %}><span>{{ clue.question }}</span> <b class="clue-{{ clue.answer }}">{% if clue.answer == "yes" %}Yes{% else %}No{% endif %}</b></li>
-      {% endfor %}
-    </ol>
-    {% if puzzle.clues|length > 1 %}<button type="button" class="btn btn-quiet btn-small" data-more>Show another clue</button>{% endif %}
-    <ul class="guess-options">
-      {% for option in puzzle.options %}<li><button type="button" class="btn btn-quiet" data-pick="{{ option.id }}">{{ option.name }}</button></li>
-      {% endfor %}
-    </ul>
-    <div class="guess-answer" data-reveal hidden>
-      <p class="myth-verdict" data-verdict></p>
-      <p><a href="{% url 'triage:injury_page' puzzle.answer.id %}">{{ puzzle.answer.name }}</a> <span class="muted">· {% with level=puzzle.answer.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></p>
-      <button type="button" class="btn btn-main btn-small" data-next>Next</button>
+<div class="akin section" data-akin data-secrets="{{ secrets }}" data-board="{{ board_size }}" hidden>
+  <p class="akin-count" aria-live="polite" tabindex="-1"><span data-akin-asked>0</span> <span data-akin-asked-word>questions asked</span> · <span data-akin-left>{{ board_size }}</span> <span data-akin-left-word>cards still up</span></p>
+
+  <div class="akin-play">
+    <section aria-labelledby="board-title">
+      <h2 id="board-title" class="visually-hidden">The cards</h2>
+      <ul class="akin-board">
+        {% for entry in cards %}{% with injury=entry.injury %}
+        <li data-card="{{ injury.id }}" hidden><button type="button" class="akin-card" data-pick="{{ injury.id }}" aria-label="Guess: {{ injury.name }}">
+          {% include "triage/_pict.html" with name=injury.categories.0 %}<span>{{ injury.name }}</span><em class="akin-down-note" aria-hidden="true">Not this one</em>
+        </button></li>
+        {% endwith %}{% endfor %}
+      </ul>
+    </section>
+
+    <aside class="akin-side">
+      <h2>Ask Patti</h2>
+      <p class="small muted">Each answer turns down the cards that would answer it the other way.</p>
+      <ol class="akin-log" data-akin-log></ol>
+      <ul class="akin-asks" data-akin-asks>
+        {% for ask in asks %}<li data-ask-wrap><button type="button" class="akin-ask" data-ask="{{ ask.id }}" data-yes="{{ ask.yes|join:' ' }}" data-no="{{ ask.no|join:' ' }}">{{ ask.text }}</button></li>
+        {% endfor %}
+      </ul>
+      <p class="small muted" data-akin-noasks hidden tabindex="-1">No question splits the cards that are left. Time to guess.</p>
+    </aside>
+  </div>
+
+  {% for entry in cards %}{% with injury=entry.injury %}
+  <section class="akin-reveal" data-reveal="{{ injury.id }}" hidden tabindex="-1">
+    <p class="akin-verdict" data-verdict></p>
+    <div class="entry-body">
+      <div class="entry-look">{% for photo in entry.photos|slice:":1" %}{% include "triage/_photo.html" %}{% endfor %}</div>
+      <div class="entry-text">
+        <h2><a href="{% url 'triage:injury_page' injury.id %}">{{ injury.name }}</a> <span class="level {{ injury.urgency }}">{% with level=injury.urgency %}{% include "triage/_urgency_word.html" %}{% endwith %}</span></h2>
+        {% if entry.about %}<p>{{ entry.about.what_it_is|person:False }} {% include "triage/_cite.html" with s=entry.about.what_it_is.source %}</p>{% endif %}
+        <section class="more-section"><h3>The answers that gave it away</h3><ul class="plain" data-clues></ul></section>
+        {% if entry.advice %}<section class="more-section"><h3>What to do first</h3><p>{{ entry.advice.do.0|person:False }} {% include "triage/_cite.html" with s=entry.advice.do.0.source %}</p></section>{% endif %}
+        <div class="actions"><button type="button" class="btn btn-main" data-akin-again>Play again</button><a class="btn btn-quiet" href="{% url 'triage:injury_page' injury.id %}">Read all about it</a></div>
+      </div>
     </div>
-  </article>
-  {% empty %}
-  <p class="note" data-guess-none>No puzzles right now. Try the <a href="{% url 'triage:myths' %}">myth game</a> instead.</p>
-  {% endfor %}
-  <div class="myth-end" data-guess-end hidden>
-    <h2 data-guess-final tabindex="-1"></h2>
-    <p class="gap-top" data-guess-note></p>
-    <div class="actions gap-top"><button type="button" class="btn btn-main" data-guess-again>Play again</button><a class="btn btn-quiet" href="{% url 'triage:myths' %}">Try Myth or fact?</a></div>
-  </div>
-  </div>
-  <aside class="side-box">
-    <h2>How it works</h2>
-    <ul class="plain">
-      <li>Guess with one clue for {{ max_clues }} points. Each extra clue costs a point.</li>
-      <li>Every clue is a real question Patti asks in a check, and the answer someone with that injury would give.</li>
-      <li>The picture shows what happened: a burn, a cut, a fall, a bite.</li>
-    </ul>
-  </aside>
-  </div>
+  </section>
+  {% endwith %}{% endfor %}
 </div>
 {% endblock %}

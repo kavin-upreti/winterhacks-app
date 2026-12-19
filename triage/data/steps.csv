@@ -1,201 +1,214 @@
-advice_group,kind,text
-burn_cool_cover,do,"Hold the burn under cool running water for 20 minutes. No tap? Pour cool water over it, or use a wet cloth."
-burn_cool_cover,do,"Take off rings, bangles, watches or tight clothes near the burn, but not anything stuck to it."
-burn_cool_cover,do,"Once it's cool, lay cling film or a clean plastic bag loosely over it. Don't wrap it tight."
-burn_cool_cover,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-burn_cool_cover,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it. These can make a burn worse."
-burn_cool_cover,dont,Don't use a plaster or sticky bandage on it.
-burn_cool_cover,note,Small burns usually heal in about 2 weeks.
-burn_cool_cover,source,https://www.nhs.uk/conditions/burns-and-scalds/
-burn_blister_care,do,"Hold the burn under cool running water for 20 minutes. No tap? Pour cool water over it, or use a wet cloth."
-burn_blister_care,do,"Take off rings, bangles, watches or tight clothes near the burn, but not anything stuck to it."
-burn_blister_care,do,"Once it's cool, lay cling film or a clean plastic bag loosely over it. Don't wrap it tight."
-burn_blister_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-burn_blister_care,dont,Don't burst the blisters. They protect the skin underneath while it heals.
-burn_blister_care,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it. These can make a burn worse."
-burn_blister_care,note,Small burns usually heal in about 2 weeks.
-burn_blister_care,source,https://www.nhs.uk/conditions/burns-and-scalds/
-burn_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive. If the face is burnt, {they} should sit up, not lie down."
-burn_hospital,do,"Keep cooling the burn under cool running water for 20 minutes, even while you wait."
-burn_hospital,do,"Take off rings, bangles, watches or tight clothes near the burn, but not anything stuck to it."
-burn_hospital,do,"Lay cling film or a clean plastic bag loosely over the burn, but never on the face. Keep the rest of the body warm with a blanket."
-burn_hospital,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it. These can make a burn worse."
-burn_hospital,dont,Don't burst any blisters.
-burn_hospital,source,https://www.nhs.uk/conditions/burns-and-scalds/
-burn_chemical,do,"Go to a hospital now, or call 108."
-burn_chemical,do,"Wear gloves if you can. Brush off any dry powder, and take off clothes with the chemical on them."
-burn_chemical,do,"Keep cool running water on it for about an hour, even on the way to hospital, and keep the rest of the body warm. If it's in the eye, rinse the eye with water the same way."
-burn_chemical,dont,"Don't put cream, or another chemical to cancel it out, on the burn."
-burn_chemical,source,https://www.nhs.uk/conditions/acid-and-chemical-burns/
-burn_electric,do,"Switch off the power first. If it can't be switched off, nobody should touch {them}."
-burn_electric,do,"Go to a hospital now, even if the burn looks small. Electricity can hurt the inside of the body."
-burn_electric,do,"Once it's safe, cool the burn under running water for 20 minutes, then lay cling film loosely over it."
-burn_electric,dont,"Don't put ice, toothpaste, butter, ghee, oil or cream on it. These can make a burn worse."
-burn_electric,source,https://www.nhs.uk/conditions/burns-and-scalds/
-sunburn_care,do,Get out of the sun.
-sunburn_care,do,"Cool the skin with a cool shower, a bath or a damp cloth. Don't let a baby or small child get too cold."
-sunburn_care,do,"Put on an aftersun cream or spray, like aloe vera."
-sunburn_care,do,"Drink plenty of water. Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-sunburn_care,dont,Don't put ice or petroleum jelly on it.
-sunburn_care,dont,"Don't pop blisters, peel the skin or wear tight clothes over it."
-sunburn_care,note,Sunburn usually gets better within a week. Keep it covered from the sun until it heals.
-sunburn_care,source,https://www.nhs.uk/conditions/sunburn/
-wound_clean_cover,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise {part|the hurt part} if you can."
-wound_clean_cover,do,"Rinse it well under clean running water, and wash the skin around it with soap and water."
-wound_clean_cover,do,"Pat it dry. If you have one, put on a thin layer of antibacterial ointment, like Soframycin or Neosporin."
-wound_clean_cover,do,Cover it with a plaster or clean dressing. Change it if it gets wet or dirty.
-wound_clean_cover,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-wound_clean_cover,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough to clean it."
-wound_clean_cover,note,"Most cuts and scrapes start to heal in a few days. If {their} last tetanus shot was more than 5 years ago and the wound was dirty, ask a doctor about a booster."
-wound_clean_cover,source,https://www.nhs.uk/conditions/cuts-and-grazes/
-wound_clean_cover,source,https://medlineplus.gov/ency/article/000043.htm
-wound_stitches,do,"If it's bleeding, press on it with a clean cloth until it stops. Raise {part|the hurt part} if you can."
-wound_stitches,do,"Rinse it under clean running water, then cover it with a clean dressing."
-wound_stitches,do,"See a doctor today, the sooner the better. It may need stitches, glue or strips to close it."
-wound_stitches,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
-wound_stitches,source,https://www.nhs.uk/conditions/cuts-and-grazes/
-wound_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
-wound_hospital,do,"Press on it firmly with a clean cloth. If something is stuck in it, leave it in and press on both sides of it instead."
-wound_hospital,do,"If blood soaks through, add more cloth on top. Raise {part|the hurt part} if you can."
-wound_hospital,dont,Don't pull out anything stuck in the wound. It can make the bleeding much worse.
-wound_hospital,source,https://www.nhs.uk/conditions/cuts-and-grazes/
-puncture_care,do,"Rinse it well under clean running water, and wash around it with soap and water."
-puncture_care,do,Cover it with a clean plaster or dressing.
-puncture_care,do,"See a doctor today. A deep poke, especially from metal or something dirty, may need a tetanus shot or antibiotics."
-puncture_care,dont,"Don't put hydrogen peroxide, iodine, powders or home pastes in it. Clean water is enough."
-puncture_care,source,https://www.mayoclinic.org/first-aid/first-aid-puncture-wounds/basics/art-20056665
-splinter_care,do,Wash the area with soap and water.
-splinter_care,do,"Grip the splinter with clean tweezers close to the skin, and pull it out at the same angle it went in."
-splinter_care,do,"Gently squeeze to let a little blood wash out any dirt. Then clean it, dry it and cover it."
-splinter_care,dont,"Don't dig for a splinter that's deep, near the eye, or breaks apart, and don't try to take out glass yourself. See a doctor instead."
-splinter_care,source,https://www.sja.org.uk/first-aid-advice/splinter/
-wound_infected,do,See a doctor today. An infected wound usually needs antibiotics.
-wound_infected,do,Keep it clean and covered until then.
-wound_infected,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-wound_infected,note,"Go to a hospital straight away if {they} get a high fever, or feel shivery, dizzy, faint or confused."
-wound_infected,source,https://www.nhs.uk/conditions/cellulitis/
-infection_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
-infection_hospital,do,"An infected wound with a fever or feeling faint can mean the infection is spreading, and it needs treatment fast."
-infection_hospital,do,Keep the wound covered with a clean dressing on the way.
-infection_hospital,source,https://www.nhs.uk/conditions/cellulitis/
-bruise_care,do,"Hold an ice pack or frozen peas, wrapped in a cloth, on it for up to 20 minutes. Do this a few times a day for the first day or two."
-bruise_care,do,Raise the bruised part if you can.
-bruise_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
-bruise_care,dont,Don't take aspirin for a bruise. It can make bruising worse.
-bruise_care,dont,Don't put ice straight on the skin.
-bruise_care,note,"Most bruises fade within 2 weeks. See a doctor if it hasn't gone in 3 weeks, or if a hard lump forms."
-bruise_care,source,https://www.mayoclinic.org/first-aid/first-aid-bruise/basics/art-20056663
-sprain_care,do,"Rest {part|it}, and try not to put weight on it."
-sprain_care,do,"Hold an ice pack or frozen peas, wrapped in a cloth, on it for up to 20 minutes, every 2 to 3 hours."
-sprain_care,do,"Keep it raised on a pillow as much as you can, and support it with a bandage during the day."
-sprain_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-sprain_care,dont,"For the first 2 days, avoid heat (hot baths, heat packs), massage and alcohol."
-sprain_care,note,"Most sprains feel better in about 2 weeks. Once the pain eases, gently move it so it doesn't get stiff."
-sprain_care,source,https://www.nhs.uk/conditions/sprains-and-strains/
-broken_care,do,See a doctor today for an X-ray. {They} shouldn't drive.
-broken_care,do,Keep it still. Support an arm in a sling made from a towel or cloth. Pad around a leg and don't stand on it.
-broken_care,do,"Take off rings, bangles and watches near it before it swells."
-broken_care,do,"For an arm, wrist or hand, hold an ice pack or frozen peas, wrapped in a cloth, on it for up to 20 minutes."
-broken_care,dont,"Don't eat or drink until a doctor has seen it, in case it needs an operation."
-broken_care,dont,Don't try to straighten it or test it by using it.
-broken_care,source,https://www.nhs.uk/conditions/broken-arm-or-wrist/
-head_bump_care,do,"Hold something cold, wrapped in a cloth, on the bump for short periods."
-head_bump_care,do,"An adult should stay with {them} for the first 24 hours. Go to a hospital straight away if {they} throw up, get very sleepy or confused, have a fit, have trouble seeing, hearing or speaking, or get a headache that won't go away. A baby under 1 with a head bump should always be checked at a hospital."
-head_bump_care,do,Paracetamol can help a headache. Follow the dose on the packet.
-head_bump_care,do,Rest. It's fine to sleep if {they}'re tired.
-head_bump_care,dont,"No alcohol, driving or rough sports until {they} feel fully better."
-head_bump_care,note,Most people feel better within 2 weeks.
-head_bump_care,source,https://www.nhs.uk/conditions/head-injury-and-concussion/
-head_serious_care,do,"Go to a hospital now, or call 108. {They} shouldn't drive."
-head_serious_care,do,"{They} should keep still, with someone staying close."
-head_serious_care,do,"If {they} pass out but are breathing, {they} should be laid on {their} side so {they} don't choke."
-head_serious_care,dont,No sleeping pills or alcohol.
-head_serious_care,source,https://www.nhs.uk/conditions/head-injury-and-concussion/
-black_eye_care,do,"Gently hold ice or frozen peas, wrapped in a cloth, around the eye for 10 to 20 minutes at a time. Do this several times a day for the first 2 days."
-black_eye_care,do,"After 2 days, a warm (not hot) cloth on the area helps."
-black_eye_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
-black_eye_care,dont,"Don't take aspirin, and don't press or rub around the eye."
-black_eye_care,note,A black eye usually gets better in 2 to 3 weeks.
-black_eye_care,source,https://www.nhs.uk/conditions/black-eye/
-nosebleed_care,do,"Sit down and lean forward, with the mouth open."
-nosebleed_care,do,"Pinch the soft part of the nose, just above the nostrils, for 10 to 15 minutes without letting go. Breathe through the mouth."
-nosebleed_care,do,"If it hasn't stopped after 15 minutes, go to a hospital."
-nosebleed_care,do,"After a knock to the face, see a doctor today to check the nose isn't broken."
-nosebleed_care,dont,Don't tip the head back or lie down flat.
-nosebleed_care,dont,"For 24 hours after, don't blow or pick the nose, or have hot drinks or alcohol."
-nosebleed_care,source,https://www.nhs.uk/conditions/nosebleed/
-tooth_out_care,do,Go to a dentist or hospital now. The first hour gives the best chance of saving the tooth.
-tooth_out_care,do,"Hold the tooth by the white top, not the root."
-tooth_out_care,do,"An adult tooth: if it's dirty, rinse it quickly in milk. Gently push it back into place and bite on a clean cloth to hold it. If it won't go back, keep it in milk, or in a little of {their} own spit in a cup, on the way."
-tooth_out_care,dont,Don't put a baby tooth back in. It can harm the adult tooth growing underneath.
-tooth_out_care,dont,Don't scrub the tooth or keep it in water.
-tooth_out_care,source,https://www.nhsinform.scot/illnesses-and-conditions/injuries/dental-injuries/broken-or-knocked-out-tooth/
-tooth_broken_care,do,See a dentist today. A general doctor can't fix teeth.
-tooth_broken_care,do,"Keep any broken piece in milk, or in a little of {their} own spit in a cup, and take it with you."
-tooth_broken_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-tooth_broken_care,note,A dentist can often glue the broken piece back.
-tooth_broken_care,source,https://www.nhs.uk/conditions/broken-or-knocked-out-tooth/
-body_knock_care,do,See a doctor today to get it checked. A hard knock can hurt the inside of the body without showing much outside.
-body_knock_care,do,"Rest, and hold something cold, wrapped in a cloth, on it for up to 20 minutes at a time."
-body_knock_care,do,"Go to a hospital now if the pain gets very bad, or {they} cough up blood, have blood in {their} pee, or feel faint."
-body_knock_care,source,https://111.nhs.uk/triage/check-its-not-an-emergency
-face_knock_care,do,"Hold something cold, wrapped in a cloth, on it for up to 20 minutes. Do this a few times a day for the first day or two."
-face_knock_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.
-face_knock_care,dont,Don't blow {their} nose for a few days if the nose was hit.
-face_knock_care,note,"See a doctor if the nose looks bent or out of shape, {they} can't breathe through it, or the swelling hasn't gone down after 3 days."
-face_knock_care,source,https://www.nhs.uk/conditions/broken-nose/
-rabies_risk,do,"Wash the bite or scratch with soap and lots of running water for 15 minutes, straight away. This is the most important thing you can do."
-rabies_risk,do,"If it's bleeding a lot, press on it with a clean cloth. Then cover it with a clean dressing."
-rabies_risk,do,"See a doctor today for the rabies vaccine, even for a small scratch and even if the animal looked healthy. Government hospitals and anti-rabies clinics give it. Once rabies starts it can't be cured, but the vaccine stops it."
-rabies_risk,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-rabies_risk,dont,Don't wait to see whether the animal gets sick before going to the doctor.
-rabies_risk,dont,"Don't put chilli, turmeric, oil, lime or anything else on the wound. Only soap and water."
-rabies_risk,note,"A lick on unbroken skin is safe. A lick on broken skin, or in the mouth or eyes, needs the vaccine too."
-rabies_risk,source,https://www.who.int/news-room/fact-sheets/detail/rabies
-rat_bite_care,do,"Wash it with soap and warm running water. Gently squeeze it so it bleeds a little, unless it's already bleeding. Then pat it dry and cover it with a clean dressing."
-rat_bite_care,do,See a doctor today. {They} may need antibiotics or a tetanus injection.
-rat_bite_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-rat_bite_care,note,"Rats, mice and squirrels aren't known to spread rabies, so the rabies vaccine usually isn't needed."
-rat_bite_care,source,https://www.nhs.uk/conditions/animal-and-human-bites/
-human_bite_care,do,"Wash it with soap and warm running water. Gently squeeze it so it bleeds a little, unless it's already bleeding. Then pat it dry and cover it with a clean dressing."
-human_bite_care,do,"See a doctor today. Human bites get infected easily, so {they} may need antibiotics. The doctor may also offer a blood test for hepatitis and HIV."
-human_bite_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-human_bite_care,source,https://www.nhs.uk/conditions/animal-and-human-bites/
-snake_bite,do,"Go straight to a hospital now, or call 108. Go to a hospital, not to a healer."
-snake_bite,do,"{They} should stay calm and still, and be carried if possible. Keep the bitten arm or leg still."
-snake_bite,do,"Take off rings, bangles and anklets near the bite before it swells."
-snake_bite,dont,"Don't tie anything tight, cut the bite, suck it or put ice on it."
-snake_bite,source,https://ncdc.mohfw.gov.in/uploads/pdf/Standard-Treatment-Guidelines-for-Management-of-Snake-Bite.pdf
-insect_bite_care,do,Wash it with soap and water.
-insect_bite_care,do,"If it's swollen, hold an ice pack wrapped in a cloth, or a cold wet cloth, on it for up to 20 minutes. Raise that part of the body if you can."
-insect_bite_care,do,"For itching, a chemist can give antihistamine tablets or hydrocortisone cream."
-insect_bite_care,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-insect_bite_care,dont,Don't scratch it. Scratching can let germs in.
-insect_bite_care,note,Most bites get better in a few hours or days. A baby under 1 with a bite or sting should see a doctor.
-insect_bite_care,source,https://www.nhs.uk/conditions/insect-bites-and-stings/
-sting_care,do,"If the stinger is still in the skin, scrape it out sideways with a fingernail or the edge of a card."
-sting_care,do,Wash it with soap and water.
-sting_care,do,"If it's swollen, hold an ice pack wrapped in a cloth, or a cold wet cloth, on it for up to 20 minutes. Raise that part of the body if you can."
-sting_care,do,"For itching, a chemist can give antihistamine tablets or hydrocortisone cream. Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-sting_care,dont,Don't pull the stinger out with tweezers or fingers. Squeezing it pushes more poison in.
-sting_care,dont,Don't scratch it. Scratching can let germs in.
-sting_care,note,Most stings get better in a few hours or days. A baby under 1 with a bite or sting should see a doctor.
-sting_care,source,https://www.nhs.uk/conditions/insect-bites-and-stings/
-scorpion_sting,do,"Go to a hospital now, or call 108, even if the sting looks small. A scorpion sting can turn dangerous within hours, and children are hit hardest."
-scorpion_sting,do,"{They} should stay calm and still. Wash the sting with soap and water, and hold a cold wet cloth on it for the pain."
-scorpion_sting,dont,"Don't cut the sting, tie anything tight or go to a healer first. Getting to hospital late is the biggest danger."
-scorpion_sting,source,https://pmc.ncbi.nlm.nih.gov/articles/PMC9731072/
-chilblains_care,do,"Dry the skin and let it warm up slowly, at room temperature."
-chilblains_care,do,"Keep warm and dry: gloves, thick socks and warm shoes when going out."
-chilblains_care,do,A chemist can suggest a lotion to calm the itching.
-chilblains_care,dont,"Don't hold {their} hands or feet near a heater or fire, or under hot water."
-chilblains_care,dont,Don't scratch or pick at the skin.
-chilblains_care,note,Chilblains usually go away on their own in 2 to 3 weeks.
-chilblains_care,source,https://www.nhs.uk/conditions/chilblains/
-frostbite_early_care,do,"Get indoors or somewhere sheltered. Take off rings, gloves and wet socks or shoes. A warm drink helps."
-frostbite_early_care,do,"Warm the cold part slowly: tuck cold hands into the armpits, or put the part in warm (not hot) water. Then dry it gently and raise it."
-frostbite_early_care,do,"See a doctor today, even if it starts to feel better. Paracetamol can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16."
-frostbite_early_care,do,"Go to hospital now if it's still numb after warming up, goes hard, blisters, or turns white, grey, blue or black."
-frostbite_early_care,dont,"Don't rub it, and don't warm it at a fire or heater, with a hot water bottle or in a hot bath."
-frostbite_early_care,dont,Don't drink alcohol.
-frostbite_early_care,source,https://www.nhs.uk/conditions/frostbite/
+advice_group,kind,text,source
+burn_cool_cover,do,"Hold the burn under cool running water for 20 minutes, as soon as you can. No tap? Use cool bottled water or a wet towel.",nhs_burns
+burn_cool_cover,do,"Take off rings, bangles, watches or clothes near the burn before it swells, but not anything stuck to it.",nhs_burns
+burn_cool_cover,do,"Once it's cool, lay cling film loosely over it, lengthways. Don't wrap it round. On a hand or foot, a clean plastic bag works.",sja_burns
+burn_cool_cover,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.,nhs_burns
+burn_cool_cover,dont,"Don't put ice, oil, butter, ghee, toothpaste or home pastes on it.",who_burns
+burn_cool_cover,dont,Don't cover it with a plaster or sticky dressing.,nhs_burns
+burn_cool_cover,note,Small burns can take around 2 weeks to heal.,nhs_burns
+burn_blister_care,do,"Hold the burn under cool running water for 20 minutes, as soon as you can. No tap? Use cool bottled water or a wet towel.",nhs_burns
+burn_blister_care,do,"Take off rings, bangles, watches or clothes near the burn before it swells, but not anything stuck to it.",nhs_burns
+burn_blister_care,do,"Once it's cool, lay cling film loosely over it, lengthways. Don't wrap it round. On a hand or foot, a clean plastic bag works.",sja_burns
+burn_blister_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.,nhs_burns
+burn_blister_care,dont,Don't burst the blisters. Bursting them can let germs in.,sja_burns
+burn_blister_care,dont,"Don't put ice, oil, butter, ghee, toothpaste or home pastes on it.",who_burns
+burn_blister_care,dont,Don't cover it with a plaster or sticky dressing.,nhs_burns
+burn_blister_care,note,Small burns can take around 2 weeks to heal.,nhs_burns
+burn_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive there.",nhs_burns
+burn_hospital,do,"Keep cooling the burn under cool running water for at least 20 minutes, even while you wait for help.",sja_severe_burn
+burn_hospital,do,"Cool only the burn, not the whole body. Keep the rest of {them} warm with a blanket, most of all a baby or an older person.",who_burns
+burn_hospital,do,"Take off jewellery, watches, belts, shoes or burnt clothes near the burn before it swells, but not anything stuck to it.",sja_severe_burn
+burn_hospital,do,"Once it's cool, lay cling film loosely over it, lengthways. On a hand or foot, a clean plastic bag works.",sja_severe_burn
+burn_hospital,dont,"Don't put ice, oil, butter, ghee, toothpaste or home pastes on it.",who_burns
+burn_hospital,dont,Don't touch the burn or burst any blisters.,sja_severe_burn
+burn_chemical,do,"Call 108 or go to a hospital now.",nhs_chemical
+burn_chemical,do,"Wear gloves if you can. Brush any dry powder off the skin, and carefully take off clothes with the chemical on them.",nhs_chemical
+burn_chemical,do,"Run cool or lukewarm water over it for about 1 hour, even on the way to hospital.",nhs_chemical
+burn_chemical,do,"Pour the water away from yourself, and don't let it pool around {them}. Open windows if there are fumes.",sja_chemical
+burn_chemical,do,Tell the doctor what the chemical was. Bring the bottle if it's safe to.,sja_chemical
+burn_chemical,dont,"Don't put cream, or another chemical to cancel it out, on the burn.",nhs_chemical
+burn_electric,do,"Switch off the power at the main switch or fuse box first. Just switching off the appliance may not stop the current.",mlp_electric
+burn_electric,do,"If you can't switch it off, stand on something dry, like a plastic mat or wooden box, and push {them} away with a wooden broom handle.",sja_electric
+burn_electric,do,"Call 108 or go to a hospital now, even if the burn looks small. Electricity can hurt the heart and muscles inside the body.",mlp_electric
+burn_electric,do,"Once it's safe, cool the burn under cool running water for 20 minutes.",nhs_burns
+burn_electric,dont,Don't touch {them} with your hands while {they}'re still touching the power.,sja_electric
+burn_electric,dont,Don't use anything wet or metal to move {them}.,mlp_electric
+burn_electric,dont,"Don't put ice, butter, ointment or a sticky plaster on the burn.",mlp_electric
+sunburn_care,do,"Get out of the sun, and cover the skin with light clothes.",sja_sunburn
+sunburn_care,do,"Cool the skin with a cool shower, a bath or a damp towel. Don't let a baby or young child get too cold.",nhs_sunburn
+sunburn_care,do,"Put on aftersun cream or spray, or a moisturiser with no perfume.",nhs_sunburn
+sunburn_care,do,"Drink plenty of water, and no alcohol.",nhs_sunburn
+sunburn_care,do,Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet.,nhs_sunburn
+sunburn_care,dont,"Don't put ice, ice packs or petroleum jelly on it.",nhs_sunburn
+sunburn_care,dont,"Don't pop blisters, scratch or peel the skin, or wear tight clothes over it.",nhs_sunburn
+sunburn_care,note,Sunburn usually gets better within 7 days. Keep the skin covered from the sun until it has fully healed.,nhs_sunburn
+wound_clean_cover,do,"If it's bleeding, press on it with a clean folded cloth for 10 minutes. Raise {part|the hurt part} if you can.",inform_wound
+wound_clean_cover,do,"Rinse it under tap or bottled water. Then wash the skin around it with soap and water, wiping away from the wound.",nhs_cuts
+wound_clean_cover,do,"Pat it dry. A thin layer of antibacterial ointment, like Soframycin or Neosporin, can help stop an infection.",mlp_cuts
+wound_clean_cover,do,"Cover it with a plaster or clean dressing. Change it when it gets wet or dirty, and take it off after a few days, once the wound has closed.",nhs_cuts
+wound_clean_cover,do,"Paracetamol or ibuprofen can help with the pain. Follow the dose on the packet, and never give aspirin to anyone under 16.",nhs_cuts
+wound_clean_cover,dont,Don't think it's clean just because you can't see dirt. Always wash it.,mlp_cuts
+wound_clean_cover,dont,Don't rub it dry. Pat it gently instead.,sja_cuts
+wound_clean_cover,dont,Don't pick at dirt stuck deep in it. A doctor should take that out.,mlp_cuts
+wound_clean_cover,note,Most cuts and grazes start to heal in a few days.,nhs_cuts
+wound_stitches,do,"Press on it with a clean folded cloth for 10 minutes. Raise {part|the hurt part} if you can.",inform_wound
+wound_stitches,do,"If blood soaks through, leave the first cloth on, put another on top, and keep pressing for another 10 minutes.",inform_wound
+wound_stitches,do,"See a doctor today. A cut that's deep, or longer than about 5 cm, may need stitches, strips or special glue.",nhs_cuts
+wound_stitches,do,"Ask the doctor about a tetanus injection if the wound was dirty, or {they}'re not sure {their} tetanus shots are up to date.",nhs_tetanus
+wound_stitches,dont,"Don't try to clean a big wound once the bleeding has stopped. Leave that to the doctor.",mlp_cuts
+wound_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive.",nhs_cuts
+wound_hospital,do,"Press firmly on it with a clean cloth. If something is stuck in it, leave it in and press on both sides of it instead.",nhs_cuts
+wound_hospital,do,"If blood soaks through, put another cloth on top and keep pressing.",nhs_cuts
+wound_hospital,do,"If it's on an arm or hand, raise it. If it's on a leg, {they} should lie down with the leg raised above the heart.",nhs_cuts
+wound_hospital,do,"If {they} look pale or faint, help {them} lie down with {their} legs raised, and keep {them} warm with a blanket.",sja_bleeding
+wound_hospital,dont,Don't pull out anything stuck in the wound. It may be plugging the bleeding.,sja_bleeding
+puncture_care,do,"Rinse it under running water for 5 minutes, then wash it with soap.",mlp_cuts
+puncture_care,do,"Look for anything left inside, but don't poke around. If something is in there, or a piece of what caused it is missing, see a doctor.",mlp_cuts
+puncture_care,do,Put on antibacterial ointment and a clean dressing that won't stick.,mlp_cuts
+puncture_care,do,"See a doctor today if it was a nail or something rusty, or if {they} haven't had a tetanus shot in the last 10 years.",mlp_cuts
+puncture_care,dont,Don't push or pick bits out of it yourself.,mlp_cuts
+puncture_care,note,"Punctures, and wounds on the feet, get infected more often than other cuts. Watch for warmth, redness, swelling or pus.",mlp_cuts
+splinter_care,do,Wash around the splinter with warm water and soap.,sja_splinter
+splinter_care,do,"Grip it with tweezers as close to the skin as you can, and pull it out in a straight line, at the same angle it went in.",sja_splinter
+splinter_care,do,Gently squeeze the spot so it bleeds a little. This helps wash out dirt.,sja_splinter
+splinter_care,do,"Clean and dry it, then cover it with a plaster.",sja_splinter
+splinter_care,dont,"If the splinter is deep, leave it in and see a doctor.",sja_splinter
+splinter_care,dont,Don't take glass out of the skin yourself.,nhs_cuts
+splinter_care,note,"See a doctor if it gets red, swollen, more painful or leaks pus. These are signs of infection.",sja_splinter
+wound_infected,do,"See a doctor today. An infected wound usually needs antibiotics, and starting them early stops it getting worse.",nhs_cellulitis
+wound_infected,do,"Keep the dressing clean, and change it as often as it needs.",nhs_cuts
+wound_infected,do,"Raise the sore part on a pillow or chair when sitting or lying down, to bring the swelling down.",nhs_cellulitis
+wound_infected,do,"Drink plenty of fluids. Paracetamol or ibuprofen can help with the pain.",nhs_cellulitis
+wound_infected,do,"If the doctor gives antibiotics, take every dose until they're finished, even once it feels better.",nhs_cellulitis
+wound_infected,note,"Go to a hospital straight away if {they} get a very high temperature, feel hot, cold or shivery, or have a fast heartbeat or fast breathing.",nhs_cellulitis
+infection_hospital,do,"Go to a hospital now, or call 108. {They} shouldn't drive.",nhs_cellulitis
+infection_hospital,do,"An infected wound with a fever, shivering or a fast heartbeat can mean the infection is spreading into the blood. It needs treatment fast.",nhs_cellulitis
+infection_hospital,do,Keep the wound covered with a clean dressing on the way.,nhs_cuts
+infection_hospital,note,"Signs of sepsis in adults include confusion or slurred speech, shivering that won't stop, and blue, grey, pale or blotchy skin or lips.",nhs_sepsis
+bruise_care,do,"Hold an ice pack or frozen peas, wrapped in a tea towel, on it for no more than 20 minutes.",sja_bruise
+bruise_care,do,Raise and support the bruised part in a comfortable position.,sja_bruise
+bruise_care,do,Rest it. Don't keep running or playing on a bruise that hurts.,mlp_bruise
+bruise_care,do,Paracetamol or ibuprofen can help with the pain.,sja_bruise
+bruise_care,dont,Don't take aspirin. It can make bruising worse. Children under 16 should never take aspirin.,sja_bruise
+bruise_care,dont,Don't put ice straight on the skin.,mlp_bruise
+bruise_care,dont,Don't try to drain a bruise with a needle.,mlp_bruise
+bruise_care,note,Most bruises settle after a couple of weeks. See a doctor if it hasn't gone after 3 weeks.,sja_bruise
+sprain_care,do,"Rest {part|it}, and try not to put weight on it.",nhs_sprains
+sprain_care,do,"Hold an ice pack or frozen peas, wrapped in a tea towel, on it for up to 20 minutes, every 2 to 3 hours.",nhs_sprains
+sprain_care,do,"Wrap a bandage around it for support during the day, and keep it raised on a pillow as much as you can.",nhs_sprains
+sprain_care,do,"Paracetamol can ease the pain, and ibuprofen gel can bring the swelling down.",nhs_sprains
+sprain_care,dont,"For the first 2 days, avoid heat (hot baths, heat packs), alcohol and massage.",nhs_sprains
+sprain_care,dont,"Don't run or do hard exercise for up to 8 weeks. It can hurt the joint again.",nhs_sprains
+sprain_care,note,"After 2 weeks, most sprains feel better. Once moving it doesn't hurt too much, keep moving it gently so it doesn't get stiff.",nhs_sprains
+broken_care,do,See a doctor today. It will probably need an X-ray. {They} shouldn't drive.,nhs_broken_arm
+broken_care,do,"Keep it still. Support it by holding the joints above and below it, and pad around it with cushions or rolled-up clothes.",sja_fractures
+broken_care,do,Support an arm in a sling made from a towel.,nhs_broken_arm
+broken_care,do,"Take off rings, bangles and watches near it before it swells.",nhs_broken_arm
+broken_care,do,"Hold an ice pack wrapped in a tea towel on it for up to 20 minutes, every 2 to 3 hours.",nhs_broken_arm
+broken_care,dont,"Don't eat or drink anything, in case an operation is needed.",nhs_broken_arm
+broken_care,dont,"Don't try to use it, straighten it or test it.",nhs_broken_arm
+broken_care,note,A broken arm or wrist usually takes 6 to 12 weeks to heal.,nhs_broken_arm
+head_bump_care,do,"Hold an ice pack or frozen peas, wrapped in a tea towel, on the bump for short periods in the first few days.",nhs_head
+head_bump_care,do,An adult should stay with {them} for at least the first 24 hours.,nhs_head
+head_bump_care,do,"Go to a hospital straight away if {they} are sick, get very sleepy, have a fit, have trouble seeing, hearing or speaking, or start acting differently.",nhs_head
+head_bump_care,do,"Rest. It's fine to sleep if {they}'re tired.",nhs_head
+head_bump_care,do,"Paracetamol can help a headache. For a child, use children's paracetamol.",nhs_head
+head_bump_care,dont,"No alcohol, sleeping pills or driving until {they} feel fully better.",nhs_head
+head_bump_care,dont,No contact sports for at least 3 weeks. Children should avoid rough play for a few days.,nhs_head
+head_bump_care,note,Symptoms like a headache or dizziness can last up to 2 weeks. See a doctor if they last longer.,nhs_head
+head_serious_care,do,"Call 108 or go to a hospital now. {They} shouldn't drive.",nhs_head
+head_serious_care,do,"Try not to move {them}, in case the neck or back is hurt. Only move {them} if {they}'re in danger.",sja_head
+head_serious_care,do,Stay close and keep checking that {they} are awake and can answer you.,sja_head
+head_serious_care,do,"If {they} stop responding but are still breathing, roll {them} onto {their} side so vomit can drain and {they} can breathe.",sja_recovery
+head_serious_care,dont,No alcohol or sleeping pills.,nhs_head
+black_eye_care,do,"Gently hold an ice pack or frozen peas, wrapped in a cloth, around the eye for 10 to 20 minutes at a time. Do this often in the first 1 to 2 days.",nhs_black_eye
+black_eye_care,do,"After 2 days, a warm (not hot) cloth on the area helps.",nhs_black_eye
+black_eye_care,do,Paracetamol or ibuprofen can help with the pain.,nhs_black_eye
+black_eye_care,dont,"Don't take aspirin, unless a doctor gave it to {them}. It can make the bruising worse.",nhs_black_eye
+black_eye_care,dont,Don't press or rub around the eye.,nhs_black_eye
+black_eye_care,dont,Don't put ice straight on the skin.,nhs_black_eye
+black_eye_care,note,A black eye usually gets better within 2 to 3 weeks. See a doctor if it hasn't gone after 3 weeks.,nhs_black_eye
+nosebleed_care,do,"Sit down and lean forward, with the mouth open.",nhs_nosebleed
+nosebleed_care,do,"Pinch the soft part of the nose, just above the nostrils, for 10 to 15 minutes without letting go. Breathe through the mouth.",nhs_nosebleed
+nosebleed_care,do,"Go to a hospital if it lasts longer than 15 minutes, there's a lot of blood, or {they} feel weak or dizzy.",nhs_nosebleed
+nosebleed_care,do,"If the knock was to the head, go to a hospital.",nhs_nosebleed
+nosebleed_care,dont,Don't lean the head back. Blood can run down the throat.,sja_nosebleed
+nosebleed_care,dont,"For 24 hours after, don't blow or pick the nose, have hot drinks or alcohol, lift heavy things or lie down flat.",nhs_nosebleed
+tooth_out_care,do,"Go to a dentist now. The sooner the tooth goes back in, the more likely it is to stay.",inform_tooth
+tooth_out_care,do,"Hold the tooth by the white top, not the root.",inform_tooth
+tooth_out_care,do,"An adult tooth: if it's dirty, lick it clean or rinse it quickly in water. Push it back into place and bite on a clean handkerchief to hold it.",inform_tooth
+tooth_out_care,do,"If it won't go back in, keep it in milk on the way to the dentist.",inform_tooth
+tooth_out_care,dont,Never put a baby tooth back in. It can damage the adult tooth growing underneath.,inform_tooth
+tooth_broken_care,do,See a dentist. A general doctor can't treat teeth.,nhs_tooth
+tooth_broken_care,do,"Keep any broken piece in milk, or in a little of {their} own spit in a cup, and take it with you.",nhs_tooth
+tooth_broken_care,note,"A dentist can often glue the piece back. If it's lost, they can build the tooth up with a filling.",inform_tooth
+body_knock_care,do,"See a doctor today to get it checked. A hard knock can hurt something inside, like a lung, the liver or the spleen.",nhs_ribs
+body_knock_care,do,"Hold an ice pack or frozen peas, wrapped in a tea towel, on it for no more than 20 minutes at a time.",sja_bruise
+body_knock_care,do,"For the chest: breathe normally, cough when you need to (hugging a pillow helps), and take slow, deep breaths now and then.",nhs_ribs
+body_knock_care,do,"Go to a hospital now if breathing gets harder, the pain gets worse, the belly or shoulder starts hurting, or {they} cough up blood.",nhs_ribs
+body_knock_care,dont,"Don't lie still for a long time, lift heavy things, or play sports that make it hurt more.",nhs_ribs
+body_knock_care,note,Bruised or broken ribs usually get better on their own in 2 to 6 weeks.,nhs_ribs
+face_knock_care,do,"Hold an ice pack or frozen peas, wrapped in a tea towel, on the nose for up to 15 minutes, a few times a day.",nhs_broken_nose
+face_knock_care,do,Paracetamol can help with the pain.,nhs_broken_nose
+face_knock_care,do,Use an extra pillow at night to keep the head up. It helps the swelling go down.,nhs_broken_nose
+face_knock_care,dont,Don't pick or blow the nose until it's healed.,nhs_broken_nose
+face_knock_care,dont,Don't try to straighten the nose if it looks bent.,nhs_broken_nose
+face_knock_care,note,"See a doctor if the nose looks crooked, the swelling hasn't started going down after 3 days, or it's still hard to breathe through.",nhs_broken_nose
+rabies_risk,do,"Wash the bite or scratch with soap and running water for at least 15 minutes, straight away.",who_rabies
+rabies_risk,do,"If it's bleeding a lot, press a clean cloth firmly on it. Then pat it dry and cover it with a clean dressing.",nhs_bites
+rabies_risk,do,"See a doctor today about the rabies vaccine, even for a small scratch. Scratches and nibbles that break the skin need it too.",who_rabies
+rabies_risk,do,Go even if the animal looks healthy. Animals with rabies may not show any signs.,nhs_rabies
+rabies_risk,do,"Paracetamol or ibuprofen can help with pain and swelling. Never give aspirin to anyone under 16.",nhs_bites
+rabies_risk,dont,Don't wait to see if the animal gets sick. Rabies can't be treated once symptoms start.,nhs_rabies
+rabies_risk,dont,Don't try to catch the animal yourself.,mlp_bites
+rabies_risk,note,"A lick on unbroken skin is safe. A lick on broken skin, or in the eyes or mouth, needs the vaccine.",who_rabies
+rat_bite_care,do,"Wash it with soap and warm water. Gently squeeze it so it bleeds a little, unless it's already bleeding.",nhs_bites
+rat_bite_care,do,Pat it dry and cover it with a clean dressing.,nhs_bites
+rat_bite_care,do,See a doctor today. {They} may need antibiotics or a tetanus injection.,nhs_bites
+rat_bite_care,do,"Paracetamol or ibuprofen can help with pain and swelling. Never give aspirin to anyone under 16.",nhs_bites
+rat_bite_care,note,"Rat and mouse bites aren't known to spread rabies, so the rabies vaccine usually isn't needed.",who_rabies
+human_bite_care,do,"Wash it with soap and warm water. Gently squeeze it so it bleeds a little, unless it's already bleeding.",nhs_bites
+human_bite_care,do,Pat it dry and cover it with a clean dressing.,nhs_bites
+human_bite_care,do,"See a doctor today. Human bites can get infected, so {they} may need antibiotics. The doctor may also offer a blood test for hepatitis and HIV.",nhs_bites
+human_bite_care,do,"Paracetamol or ibuprofen can help with pain and swelling. Never give aspirin to anyone under 16.",nhs_bites
+snake_bite,do,"Go straight to a hospital, or call 108. Go to a hospital, not a healer: home remedies don't work and lose precious time.",ncdc_snake
+snake_bite,do,Stay calm. About 7 in 10 snakebites are from snakes that aren't venomous.,ncdc_snake
+snake_bite,do,"Keep the bitten arm or leg still, like a broken bone, with a stick or rolled-up newspaper along it. {They} shouldn't walk, run or drive.",ncdc_snake
+snake_bite,do,"Take off rings, bangles, anklets, watches, shoes and tight clothes near the bite before it swells.",ncdc_snake
+snake_bite,do,"On the way, notice any new signs, like drooping eyelids or the swelling spreading, and tell the doctor.",ncdc_snake
+snake_bite,dont,"Don't cut it, suck it, rub it, wash it, or put ice, herbs or chemicals on it.",ncdc_snake
+snake_bite,dont,Don't tie anything tight around it.,ncdc_snake
+snake_bite,dont,Don't try to kill or catch the snake. Take a photo from a safe distance if you can.,nhs_snake
+snake_bite,dont,"Nothing to eat or drink until the hospital, and no aspirin or ibuprofen. They can make bleeding worse.",nhs_snake
+insect_bite_care,do,Wash it with soap and water.,nhs_insect
+insect_bite_care,do,"If it's swollen, hold an ice pack wrapped in a cloth, or a cold wet cloth, on it for up to 20 minutes. Raise that part of the body if you can.",nhs_insect
+insect_bite_care,do,"For itching, a chemist can give antihistamine tablets or hydrocortisone cream.",nhs_insect
+insect_bite_care,do,Paracetamol or ibuprofen can help if it hurts.,nhs_insect
+insect_bite_care,dont,Don't scratch it. Scratching can let germs in.,nhs_insect
+insect_bite_care,note,Most bites get better in a few days. A baby under 1 with a bite or sting should see a doctor.,nhs_insect
+sting_care,do,"If the stinger is still in the skin, scrape it out sideways with a fingernail or the edge of a card.",nhs_insect
+sting_care,do,Wash it with soap and water.,nhs_insect
+sting_care,do,"Hold an ice pack wrapped in a cloth, or a cold wet cloth, on it for up to 20 minutes. Raise that part of the body if you can.",nhs_insect
+sting_care,do,"If the sting is in the mouth or throat, suck an ice cube or sip cold water, and watch the breathing.",sja_insect
+sting_care,do,"For itching, a chemist can give antihistamine tablets or hydrocortisone cream. Paracetamol or ibuprofen can help with the pain.",nhs_insect
+sting_care,dont,Don't pull the stinger out with tweezers or fingers. Squeezing it pushes more poison in.,nhs_insect
+sting_care,dont,Don't scratch it. Scratching can let germs in.,nhs_insect
+sting_care,note,Most stings get better in a few days. A baby under 1 with a bite or sting should see a doctor.,nhs_insect
+scorpion_sting,do,"Go to a hospital now, or call 108, even if the sting looks small. Children are hit hardest, and getting treatment within a few hours saves lives.",pmc_scorpion
+scorpion_sting,do,"Wash the sting with soap and water. Hold ice wrapped in a cloth on it, 10 minutes on and 10 minutes off.",mlp_scorpion
+scorpion_sting,do,"Keep the stung part still, and take off rings and tight clothes.",mlp_scorpion
+scorpion_sting,do,"Watch for vomiting, heavy sweating, or cold hands and feet. These are early signs that it's getting dangerous.",pmc_scorpion
+scorpion_sting,dont,"Don't go to a healer or try home remedies first. Getting to hospital late is what makes scorpion stings deadly.",pmc_scorpion
+chilblains_care,do,"Dry the skin and let it warm up slowly.",nhs_chilblains
+chilblains_care,do,"When going out in the cold or damp, wear warm, waterproof clothes, gloves and thick socks.",nhs_chilblains
+chilblains_care,do,A chemist can suggest a lotion to calm the itching.,nhs_chilblains
+chilblains_care,dont,"Don't put {their} hands or feet on a heater or under hot water to warm them.",nhs_chilblains
+chilblains_care,dont,Don't scratch or pick at the skin.,nhs_chilblains
+chilblains_care,dont,"Avoid smoking, caffeine (tea, coffee, cola) and blocked-nose medicines. They slow the blood flow to fingers and toes.",nhs_chilblains
+chilblains_care,note,Chilblains usually go away on their own in 2 to 3 weeks.,nhs_chilblains
+frostbite_early_care,do,"Get indoors or somewhere sheltered. Take off rings, gloves and wet socks or shoes, and wrap up in a blanket. A warm drink helps.",nhs_frostbite
+frostbite_early_care,do,"Warm the cold part slowly: tuck cold hands into the armpits, or put the part in warm (not hot) water. Then dry it gently and raise it.",nhs_frostbite
+frostbite_early_care,do,"See a doctor today, even if it starts to feel better. Paracetamol can help with the pain. Never give aspirin to anyone under 16.",nhs_frostbite
+frostbite_early_care,do,"Go to a hospital now if the skin is hard, swollen and numb, blisters, or turns white, blue or black.",nhs_frostbite
+frostbite_early_care,dont,"Don't rub it, and don't warm it at a fire or heater, with a hot water bottle, or in a hot bath.",nhs_frostbite
+frostbite_early_care,dont,Don't drink alcohol.,nhs_frostbite

@@ -8,6 +8,9 @@ const HI = {
   "Myth": "मिथक",
   "Fact": "सच",
   "Next": "अगला",
+  "Yes": "हाँ",
+  "Not sure": "पक्का नहीं",
+  "No": "नहीं",
   "See my score": "मेरा स्कोर देखें",
   "Photo ready: tap Check photo": "फ़ोटो तैयार है: फ़ोटो जांचें दबाएं",
   "Take or choose a photo": "फ़ोटो लें या चुनें",
@@ -403,95 +406,138 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
   update();
 })();
 
-// Guess the injury: show clues one by one; fewer clues used = more points (max + 1 - clues shown).
+// Guess the injury: Patti secretly picks one card; the player asks her real questions and cards turn down.
+// The score is just how many questions it took. why: the user wanted a game you play, not a race against Patti.
 (() => {
-  const game = document.querySelector("[data-guess-game]");
+  const game = document.querySelector("[data-akin]");
   if (!game) return;
-  const cards = [...game.querySelectorAll("[data-puzzle]")];
-  const ROUNDS = Number(game.dataset.rounds);
-  const score = game.querySelector("[data-guess-score]");
-  const end = game.querySelector("[data-guess-end]");
-  let round = [];
-  let at = 0;
-  let points = 0;
+  const secrets = game.dataset.secrets.split(" ").filter(Boolean);
+  const cards = [...game.querySelectorAll("[data-card]")];
+  const asks = [...game.querySelectorAll("[data-ask]")];
+  const log = game.querySelector("[data-akin-log]");
+  const BOARD = Number(game.dataset.board);
+  // why: with nothing to play, stay hidden instead of showing buttons that do nothing
+  if (!secrets.length || cards.length < 2) return;
   game.hidden = false;
-  if (!cards.length) return;  // the template shows a "no puzzles" note instead
 
-  const shown = (card) => card.querySelectorAll(".clues li:not([hidden])").length;
-  // why: a follow-up clue can bring its parent along, so a puzzle may have one clue more than max; never score below 1
-  const worth = (card) => Math.max(1, Number(game.dataset.max) + 1 - shown(card));
+  const shuffle = (list) => {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+  const ids = (button, key) => button.dataset[key].split(" ");
+  let secret = "";
+  let board = [];
+  let down = new Set();
+  let asked = [];
+  let wrong = 0;
+  let over = false;
 
-  const reset = (card) => {
-    card.classList.remove("right", "wrong", "done");
-    [...card.querySelectorAll(".clues li")].forEach((li, i) => { li.hidden = i > 0; });
-    const more = card.querySelector("[data-more]");
-    if (more) more.hidden = false;
-    card.querySelectorAll("[data-pick]").forEach((b) => { b.disabled = false; b.classList.remove("picked", "is-answer"); });
-    card.querySelector("[data-reveal]").hidden = true;
+  const up = () => board.filter((id) => !down.has(id));
+  // why: offer every question that would split the cards still up, whatever Patti's card is, so which
+  // questions are shown never gives the answer away. If her table isn't clear for her card, she says "Not sure".
+  const useful = (button) => {
+    const yes = ids(button, "yes");
+    const no = ids(button, "no");
+    const left = up();
+    return left.some((id) => yes.includes(id)) && left.some((id) => no.includes(id));
   };
 
-  const show = () => {
-    cards.forEach((card) => { card.hidden = true; });
-    if (at >= round.length) {
-      end.hidden = false;
-      score.textContent = "";
-      const best = round.length * Number(game.dataset.max);
-      game.querySelector("[data-guess-final]").textContent = HINDI ? `${best} में से ${points} अंक` : `${points} of ${best} points`;
-      game.querySelector("[data-guess-final]").focus();
-      game.querySelector("[data-guess-note]").textContent = t(points >= best * 0.7
-        ? "You'd make a good first-aider: you spot the signs that matter."
-        : "Each wrong guess shows a sign worth knowing. Play again to get faster.");
-      return;
-    }
-    end.hidden = true;
-    const card = round[at];
-    reset(card);
-    card.hidden = false;
-    // why: the button that was pressed is now hidden; move focus to the new puzzle instead of losing it
-    if (at > 0 || document.activeElement?.closest("[data-guess-game]")) card.querySelector("h2").focus();
-    score.textContent = HINDI ? `पहेली ${at + 1} / ${round.length} · ${points} अंक` : `Puzzle ${at + 1} of ${round.length} · ${points} points`;
+  const update = () => {
+    cards.forEach((li) => {
+      const isDown = down.has(li.dataset.card);
+      li.classList.toggle("down", isDown);
+      li.querySelector("button").disabled = isDown || over;
+    });
+    let offered = 0;
+    asks.forEach((button) => {
+      const show = !over && !asked.some((a) => a.id === button.dataset.ask) && useful(button);
+      button.closest("[data-ask-wrap]").hidden = !show;
+      if (show) offered += 1;
+    });
+    game.querySelector("[data-akin-noasks]").hidden = over || offered > 0;
+    game.querySelector("[data-akin-asked]").textContent = asked.length;
+    game.querySelector("[data-akin-asked-word]").textContent = HINDI ? "सवाल पूछे" : asked.length === 1 ? "question asked" : "questions asked";
+    game.querySelector("[data-akin-left]").textContent = up().length;
+    game.querySelector("[data-akin-left-word]").textContent = HINDI ? "कार्ड बचे" : up().length === 1 ? "card still up" : "cards still up";
   };
 
   const start = () => {
-    round = [...cards].sort(() => Math.random() - 0.5).slice(0, ROUNDS);
-    at = 0;
-    points = 0;
-    show();
+    secret = secrets[Math.floor(Math.random() * secrets.length)];
+    const others = shuffle(cards.map((li) => li.dataset.card).filter((id) => id !== secret)).slice(0, BOARD - 1);
+    board = shuffle([secret, ...others]);
+    down = new Set();
+    asked = [];
+    wrong = 0;
+    over = false;
+    log.replaceChildren();
+    cards.forEach((li) => { li.hidden = !board.includes(li.dataset.card); });
+    // why: keep the shuffled order on screen, so the answer isn't always in the same place
+    const list = cards[0].parentElement;
+    board.forEach((id) => list.append(cards.find((li) => li.dataset.card === id)));
+    game.querySelectorAll("[data-reveal]").forEach((section) => { section.hidden = true; });
+    game.querySelector(".akin-play").hidden = false;
+    update();
   };
 
-  cards.forEach((card) => {
-    const more = card.querySelector("[data-more]");
-    if (more) more.addEventListener("click", () => {
-      const next = card.querySelector(".clues li[hidden]");
-      if (next) next.hidden = false;
-      if (!card.querySelector(".clues li[hidden]")) {
-        more.hidden = true;
-        card.querySelector("[data-pick]").focus();
-      }
-    });
-    card.querySelectorAll("[data-pick]").forEach((button) => button.addEventListener("click", () => {
-      if (card.classList.contains("done")) return;
-      const correct = button.dataset.pick === card.dataset.answer;
-      const gained = correct ? worth(card) : 0;
-      points += gained;
-      card.classList.add("done", correct ? "right" : "wrong");
-      button.classList.add("picked");
-      card.querySelector(`[data-pick="${card.dataset.answer}"]`).classList.add("is-answer");
-      card.querySelectorAll("[data-pick]").forEach((b) => { b.disabled = true; });
-      // why: after a guess, show every clue, so a wrong guesser sees what pointed to the answer
-      card.querySelectorAll(".clues li").forEach((li) => { li.hidden = false; });
-      if (more) more.hidden = true;
-      card.querySelector("[data-verdict]").textContent = correct
-        ? (HINDI ? `सही! +${gained} अंक` : `Right! +${gained} points`)
-        : t("Not this time. Here's what it was:");
-      card.querySelector("[data-reveal]").hidden = false;
-      const next = card.querySelector("[data-next]");
-      next.textContent = t(at + 1 >= round.length ? "See my score" : "Next");
-      next.focus();
-    }));
-    card.querySelector("[data-next]").addEventListener("click", () => { at += 1; show(); });
-  });
-  game.querySelector("[data-guess-again]").addEventListener("click", start);
+  const answerWord = (a) => t(a.answer === "yes" ? "Yes" : a.answer === "no" ? "No" : "Not sure");
+  const clueItem = (a) => {
+    const item = document.createElement("li");
+    item.innerHTML = "<span></span> <b></b>";
+    item.querySelector("span").textContent = a.text;
+    item.querySelector("b").textContent = answerWord(a);
+    item.querySelector("b").className = a.answer === "yes" ? "clue-yes" : "clue-no";
+    return item;
+  };
+
+  asks.forEach((button) => button.addEventListener("click", () => {
+    const yes = ids(button, "yes");
+    const no = ids(button, "no");
+    const answer = yes.includes(secret) ? "yes" : no.includes(secret) ? "no" : "unsure";
+    // why: "not sure" turns nothing down, since any card could still be the one
+    const turnDown = answer === "yes" ? no : answer === "no" ? yes : [];
+    up().forEach((id) => { if (turnDown.includes(id)) down.add(id); });
+    const a = { id: button.dataset.ask, text: button.textContent.trim(), answer };
+    asked.push(a);
+    log.append(clueItem(a));
+    update();
+    // why: the pressed button is now hidden; keep keyboard focus in the question list
+    const next = game.querySelector("[data-ask-wrap]:not([hidden]) button");
+    (next || game.querySelector("[data-akin-noasks]")).focus?.();
+  }));
+
+  const win = () => {
+    over = true;
+    update();
+    game.querySelector(".akin-play").hidden = true;
+    const reveal = game.querySelector(`[data-reveal="${secret}"]`);
+    const n = asked.length;
+    const misses = wrong ? (HINDI ? `, और ${wrong} गलत अंदाज़े` : `, and ${wrong} wrong guess${wrong === 1 ? "" : "es"}`) : "";
+    reveal.querySelector("[data-verdict]").textContent = HINDI ? `आपने ${n} सवालों में पहचान लिया${misses}।` : `You found it with ${n} question${n === 1 ? "" : "s"}${misses}.`;
+    const clues = reveal.querySelector("[data-clues]");
+    clues.replaceChildren(...asked.filter((a) => a.answer !== "unsure").map(clueItem));
+    clues.closest(".more-section").hidden = clues.children.length === 0;
+    reveal.hidden = false;
+    reveal.focus();
+  };
+
+  cards.forEach((li) => li.querySelector("button").addEventListener("click", () => {
+    if (over) return;
+    if (li.dataset.card === secret) { win(); return; }
+    wrong += 1;
+    down.add(li.dataset.card);
+    update();
+    game.querySelector("[data-card]:not([hidden]):not(.down) button")?.focus();
+  }));
+  game.querySelectorAll("[data-akin-again]").forEach((button) => button.addEventListener("click", () => {
+    start();
+    const count = game.querySelector(".akin-count");
+    count.scrollIntoView({ block: "start" });
+    count.focus();
+  }));
   start();
 })();
 
@@ -518,3 +564,38 @@ document.querySelectorAll("[data-body-map]").forEach((map) => {
     });
   });
 });
+
+// Graphic photos start blurred; one tap shows them. why: nobody should see a wound they didn't choose to see
+document.querySelectorAll("[data-reveal-photo]").forEach((button) => {
+  button.hidden = false;
+  button.closest("[data-graphic]").classList.add("veiled");
+  button.addEventListener("click", () => {
+    button.closest("[data-graphic]").classList.add("shown");
+    button.remove();
+  });
+});
+
+// The guide's filter box: hide injuries whose name doesn't match, and groups left empty.
+(() => {
+  const input = document.querySelector("[data-guide-search]");
+  if (!input) return;
+  document.querySelector("[data-guide-search-wrap]").hidden = false; // why: without JavaScript the box would do nothing
+  const none = document.querySelector("[data-guide-none]");
+  input.addEventListener("input", () => {
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    document.querySelectorAll("[data-guide-group]").forEach((group) => {
+      let inGroup = 0;
+      group.querySelectorAll("[data-guide-entry]").forEach((entry) => {
+        // why: on Hindi pages the names are translated, so match the visible name as well as the English words
+        const text = `${entry.dataset.words} ${entry.querySelector("h3").textContent.toLowerCase()}`;
+        const match = words.every((word) => text.includes(word));
+        entry.hidden = !match;
+        if (match) inGroup += 1;
+      });
+      group.hidden = inGroup === 0;
+      shown += inGroup;
+    });
+    none.hidden = shown > 0;
+  });
+})();

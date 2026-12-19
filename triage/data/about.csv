@@ -1,17 +1,17 @@
-advice_group,what_it_is,need
-wound_clean_cover,"The top layer of skin is cut or rubbed off. It may bleed a little and sting. Small cuts and scrapes heal well on their own if they're kept clean and covered.",plasters|dressings|paracetamol
-wound_stitches,"A cut that's long or gaping heals better, and leaves less of a scar, when a doctor closes it with stitches, glue or strips. Until then, press on it until the bleeding stops and keep it covered.",dressings|tape|gloves
-bruise_care,"A knock broke tiny blood vessels under the skin, and the blood shows through. It starts red or purple, then turns blue, green and yellow as it heals.",ice_pack|paracetamol
-sprain_care,"The tough bands that hold a joint together got stretched or torn when it twisted or bent the wrong way. It swells, can bruise, and hurts to move or put weight on.",ice_pack|bandage|paracetamol|ibuprofen|diclofenac_gel
-broken_care,"The bone may be cracked or broken. Only an X-ray can tell for sure. Keeping it still stops it getting worse on the way to the doctor.",bandage|ice_pack
-burn_cool_cover,"Only the top layer of skin is burned: it's red, sore and dry, with no blisters. Cooling it under running water straight away, for the full 20 minutes, makes the biggest difference.",cling_film|paracetamol
-burn_blister_care,"The burn went a bit deeper, so the skin made blisters to protect itself. The blisters keep germs out, so leave them closed.",cling_film|dressings|paracetamol
-sunburn_care,"Too much sun burned the top layer of skin. It's red, hot and sore, and may peel after a few days.",paracetamol|ibuprofen
-splinter_care,"A small piece of wood or a thorn is stuck just under the skin. Small ones can usually come out at home. Glass needs a doctor.",tweezers|plasters
-insect_bite_care,"A small red lump that itches or stings, from a mosquito, ant, flea or similar. Most are harmless and settle on their own.",antihistamine|ice_pack
-sting_care,"Bee and wasp stings hurt, go red and swell. A bee often leaves its stinger behind in the skin.",ice_pack|antihistamine|paracetamol
-head_bump_care,"A knock to the head that left a lump, bruise or headache, but none of the warning signs. Most are not serious.",ice_pack|paracetamol
-black_eye_care,"A bruise around the eye after a knock. It looks bad, but it usually heals on its own.",ice_pack|paracetamol
-nosebleed_care,"A knock can burst the small blood vessels inside the nose. Pressing on the soft part usually stops it.",gloves
-face_knock_care,"A knock to the nose or mouth that left it sore or swollen, without heavy bleeding or a broken tooth.",ice_pack|paracetamol
-chilblains_care,"Small itchy, red or purple patches that come up after the skin gets cold, often on fingers and toes.",
+advice_group,what_it_is,need,source
+wound_clean_cover,"The skin is cut, or its top layers are rubbed off. Most cuts and grazes can be treated at home and start to heal in a few days.",plasters|dressings|paracetamol,nhs_cuts
+wound_stitches,"A deep or long cut may need a doctor to close it with stitches, strips or special glue. Until then, press on it and keep it covered.",dressings|tape|gloves,nhs_cuts
+bruise_care,"A knock broke tiny blood vessels, and blood leaked under the skin. It starts pinkish-red, then turns blue, green and yellow as it heals.",ice_pack|paracetamol,mlp_bruise
+sprain_care,"A ligament, the tissue that holds a joint together, got twisted or torn. It swells, can bruise, and hurts to move or put weight on.",ice_pack|bandage|paracetamol|ibuprofen|diclofenac_gel,nhs_sprains
+broken_care,"The bone may be cracked or broken. It can be hard to tell from a bad sprain, and only an X-ray tells for sure.",bandage|ice_pack,nhs_broken_arm
+burn_cool_cover,"Only the top layer of skin is burned: it's red, sore and tender, with no blisters.",cling_film|paracetamol,sja_severe_burn
+burn_blister_care,"The burn went a bit deeper, so the skin is red and raw and blisters have formed.",cling_film|dressings|paracetamol,sja_severe_burn
+sunburn_care,"Too much sun damaged the skin. It feels hot and sore, and may flake or peel after a few days.",paracetamol|ibuprofen,nhs_sunburn
+splinter_care,"A small piece of wood, glass or metal is stuck in the skin. Small ones come out with tweezers. Deep ones are best left for a doctor.",tweezers|plasters,sja_splinter
+insect_bite_care,"A small swollen lump that itches or hurts, from a mosquito, flea, midge or similar. Most get better in a few days.",antihistamine|ice_pack,nhs_insect
+sting_care,"Bee and wasp stings hurt, swell and go red. A bee often leaves its stinger in the skin.",ice_pack|antihistamine|paracetamol,sja_insect
+head_bump_care,"A knock to the head that left a lump, bruise or headache, but none of the warning signs. Most head injuries aren't serious.",ice_pack|paracetamol,nhs_head
+black_eye_care,Bruising and swelling around the eye after a knock. It usually gets better on its own in 2 to 3 weeks.,ice_pack|paracetamol,nhs_black_eye
+nosebleed_care,A knock can burst the small blood vessels inside the nose. Pinching the soft part usually stops it.,gloves,sja_nosebleed
+face_knock_care,A knock to the nose or mouth that left it sore or swollen. A broken nose usually heals on its own within 3 weeks.,ice_pack|paracetamol,nhs_broken_nose
+chilblains_care,"Small itchy patches that come up after the skin gets cold, often on fingers and toes.",,nhs_chilblains
