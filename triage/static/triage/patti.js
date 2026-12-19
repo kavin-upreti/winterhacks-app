@@ -494,3 +494,24 @@ document.querySelectorAll("[data-myth-game]").forEach((game) => {
   game.querySelector("[data-guess-again]").addEventListener("click", start);
   start();
 })();
+
+// Where does it hurt: tapping a body part presses the button with the same place, so the form works the same either way.
+document.querySelectorAll("[data-body-map]").forEach((map) => {
+  const form = document.querySelector("[data-where-form]");
+  const name = map.querySelector(".body-map-name");
+  if (!form) return;
+  const buttonFor = (part) => form.querySelector(`button[name="place"][value="${part.dataset.place}"]`);
+  map.querySelectorAll(".part").forEach((part) => {
+    const button = buttonFor(part);
+    if (!button) return;
+    // why: on a computer the name shows on hover, so a near-miss on a small part (eye vs head) is easy to spot
+    part.addEventListener("pointerenter", () => { name.textContent = button.textContent; });
+    part.addEventListener("click", (event) => {
+      event.stopPropagation();
+      map.querySelectorAll(".part.on").forEach((other) => other.classList.remove("on"));
+      part.classList.add("on");
+      name.textContent = button.textContent;
+      button.click();
+    });
+  });
+});

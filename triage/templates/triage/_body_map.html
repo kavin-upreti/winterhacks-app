@@ -1,0 +1,24 @@
+{# A tappable body. why: "where does it hurt?" is faster to point at than to read; each part presses the matching button below (patti.js), so the buttons stay the accessible way in. #}
+<figure class="body-map" data-body-map>
+<svg viewBox="0 0 220 420" role="presentation" aria-hidden="true" focusable="false">
+  <g class="part" data-place="arm">
+    <path d="M70 96 C50 100 40 118 36 150 L28 214 C27 224 44 226 46 216 L58 156 C60 140 66 128 72 120 Z"/>
+    <path d="M150 96 C170 100 180 118 184 150 L192 214 C193 224 176 226 174 216 L162 156 C160 140 154 128 148 120 Z"/>
+    <ellipse cx="36" cy="232" rx="13" ry="16"/>
+    <ellipse cx="184" cy="232" rx="13" ry="16"/>
+  </g>
+  <g class="part" data-place="leg">
+    <rect x="66" y="232" width="38" height="160" rx="19"/>
+    <rect x="116" y="232" width="38" height="160" rx="19"/>
+    <ellipse cx="80" cy="402" rx="22" ry="11"/>
+    <ellipse cx="140" cy="402" rx="22" ry="11"/>
+    <path class="mark" d="M74 312 q11 7 22 0 M124 312 q11 7 22 0"/>
+  </g>
+  <g class="part" data-place="body"><rect x="58" y="88" width="104" height="160" rx="26"/></g>
+  <g class="part" data-place="head"><circle cx="110" cy="46" r="38"/><rect x="98" y="78" width="24" height="16" rx="6"/></g>
+  <g class="part small" data-place="eye"><ellipse cx="95" cy="40" rx="9" ry="6"/><ellipse cx="125" cy="40" rx="9" ry="6"/></g>
+  <g class="part small" data-place="nose"><path d="M110 44 l-7 14 h14 z"/></g>
+  <g class="part small" data-place="mouth"><ellipse cx="110" cy="68" rx="12" ry="5"/></g>
+</svg>
+<figcaption class="body-map-name" aria-hidden="true"></figcaption>
+</figure>
