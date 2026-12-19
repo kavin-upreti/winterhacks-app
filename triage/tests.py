@@ -960,7 +960,10 @@ class TappedPartAndPhotoTests(TestCase):
 
     def test_a_sure_photo_answers_its_question_and_an_unsure_one_does_not(self):
         from triage import views
-        sure = {"photo_scores": {"abrasion": 0.9, "bruise": 0.1}, "photo_sure": True}
+        sure = {"photo_scores": {"abrasion": 0.9, "bruise": 0.1}, "photo_sure": True, "category": "fell"}
+        # why: the model can read a mild burn as a graze; in a burn check that "graze" must not count
+        self.assertEqual(views.photo_given({**sure, "category": "burned"}), {})
+        self.assertIsNone(views.photo_top({**sure, "category": "burned"}))
         self.assertEqual(views.photo_given(sure), {"cut_q": "yes", "scrape_q": "yes"})
         self.assertEqual(views.photo_given({**sure, "photo_sure": False}), {})
         self.assertEqual(views.photo_given({"photo_scores": {"burn": 0.9}, "photo_sure": True}), {})

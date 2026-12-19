@@ -74,7 +74,8 @@ def begin_questions(request, known_injury: str | None = None):
             category=flow.get("category"),
             child=flow.get("child", False),
             photo_scores=flow.get("photo_scores"),
-            photo_sure=flow.get("photo_sure", False),
+            # why: a sure photo that doesn't fit what happened only nudges, like an unsure one
+            photo_sure=photo_top(flow) is not None,
             ruled_out=ruled_out_for(flow),
             ask_first=flow.get("story_ask_first") or [],
             # why: where_given only counts for the categories that ask "Where does it hurt?"
@@ -100,12 +101,22 @@ PHOTO_ANSWERS = {
 PHOTO_WORDS = {"abrasion": "a graze (skin rubbed off)", "cut": "a cut", "bruise": "a bruise", "burn": "a burn", "insect_bite": "an insect bite"}
 
 
+# why: the model's biggest mix-up is a mild burn read as a graze; what the person told us outranks the photo,
+# so a "sure" photo only counts as sure when it fits what happened
+PHOTO_FITS = {
+    "abrasion": {"cut", "fell", "hit"}, "cut": {"cut", "fell", "hit"}, "bruise": {"fell", "hit", "cut"},
+    "burn": {"burned"}, "insect_bite": {"bitten"},
+}
+
+
 def photo_top(flow: dict) -> str | None:
-    """What a sure photo showed ("abrasion"), or None when there was no photo or the model wasn't sure."""
+    """What a sure photo showed ("abrasion"), or None when there was no photo, the model wasn't sure,
+    or the photo doesn't fit what happened (a "graze" photo in a burn check)."""
     scores = flow.get("photo_scores") or {}
     if not flow.get("photo_sure") or not scores:
         return None
-    return max(scores, key=scores.get)
+    top = max(scores, key=scores.get)
+    return top if flow.get("category") in PHOTO_FITS.get(top, set()) else None
 
 
 def photo_given(flow: dict) -> dict[str, str]:
