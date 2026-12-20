@@ -60,8 +60,8 @@ class FlowTests(TestCase):
 
     def test_full_burn_check_reaches_advice(self):
         self.start()
-        self.assertRedirects(self.answer_danger("no"), reverse("triage:photo"))
-        self.client.post(reverse("triage:photo"), {"skip": "1"})
+        # why: a photo can only say "burn", which they already told us, so burns skip the photo step
+        self.assertRedirects(self.answer_danger("no"), reverse("triage:question"))
         for _ in range(30):  # answer "no" until the advice appears
             page = self.client.get(reverse("triage:question"))
             if page.status_code == 302:
